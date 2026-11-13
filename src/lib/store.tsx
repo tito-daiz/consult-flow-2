@@ -1,0 +1,309 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { trackCrmEvent } from "./crm.functions";
+import { loadState, saveState, freshDemoState, resetState, daysSince } from "./demo-store";
+import type { Student, CallOutcome, ProgressRating } from "./types";
+import type { DemoState } from "./demo-store";
+import { TOTAL_WEEKS } from "./program-data";
+
+interface StoreCtx {
+  state: DemoState;
+  reset: () => void;
+  getStudent: (id: string) => Student | undefined;
+  bookCoachingCall: (studentId: string, week: number, slot: string) => void;
+  bookCsmCall: (studentId: string, slot: string) => void;
+  submitHomework: (
+    studentId: string,
+    week: number,
+    data: { written: string; link: string; stuckOn: string; fileName?: string | undefined },
+  ) => void;
+  submitFeedback: (
+    studentId: string,
+    week: number,
+    rating: number,
+    clear: string,
+    comment: string,
+  ) => void;
+  logSessionNote: (
+    studentId: string,
+    week: number,
+    outcome: CallOutcome,
+    progress: ProgressRating,
+    notes: string,
+  ) => void;
+  logIntervention: (
+    studentId: string,
+    reason: string,
+    action: string,
+    outcome: string,
+    followUp?: string,
+  ) => void;
+  markRecovery: (studentId: string) => void;
+}
+
+const Ctx = createContext<StoreCtx | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<DemoState>(() => freshDemoState());
+  const track = useServerFn(trackCrmEvent);
+
+  useEffect(() => {
+    setState(loadState());
+  }, []);
+
+  const fire = (student: Student, eventKey: string, fields: Record<string, string>) => {
+    track({
+      data: {
+        eventKey,
+        contactEmail: student.email,
+        contactName: student.name,
+        contactPhone: student.phone,
+        fields,
+      },
+    }).catch(() => {});
+  };
+
+  const getStudent = (id: string) => state.students.find((s) => s.id === id);
+
+  const updateStudent = (id: string, fn: (s: Student) => Student) => {
+    setState((prev) => {
+      const next: DemoState = {
+        ...prev,
+        students: prev.students.map((s) => (s.id === id ? fn(s) : s)),
+      };
+      saveState(next);
+      return next;
+    });
+  };
+
+  const bookCoachingCall: StoreCtx["bookCoachingCall"] = (id, week, slot) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    if (s.weekStatus !== "Ready to Book") return;
+    updateStudent(id, (s) => ({
+      ...s,
+      weekStatus: "Call Booked",
+      lastActivityDate: new Date().toISOString(),
+      sessionNotes: s.sessionNotes,
+    }));
+    fire(s, "coaching_call_booked", {
+      week: String(week),
+      slot,
+      coachId: s.coachId,
+    });
+  };
+
+  const bookCsmCall: StoreCtx["bookCsmCall"] = (id, slot) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    fire(s, "csm_call_booked", { slot, csmId: s.csmId });
+  };
+
+  const submitHomework: StoreCtx["submitHomework"] = (id, week, data) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    let recovered = false;
+    updateStudent(id, (s) => {
+      const wasRed = s.healthStatus === "Red";
+      const wasYellowOrRed = s.healthStatus !== "Green";
+      const nextWeek = s.currentWeek + 1;
+      const completed = s.weeksCompleted + 1;
+      let health = s.healthStatus;
+      let reason = s.healthReason;
+      let recoveredCount = s.recoveredCount;
+      if (wasYellowOrRed) {
+        health = "Green";
+        reason = "";
+        if (wasRed) {
+          recoveredCount += 1;
+          recovered = true;
+        }
+      }
+      return {
+        ...s,
+        weekStatus: nextWeek > TOTAL_WEEKS ? "Complete" : "Ready to Book",
+        currentWeek: nextWeek > TOTAL_WEEKS ? TOTAL_WEEKS : nextWeek,
+        weeksCompleted: completed,
+        weekStartedDate: nowIso,
+        lastActivityDate: nowIso,
+        healthStatus: health,
+        healthReason: reason,
+        recoveredCount,
+        atRiskSince: health === "Green" ? null : s.atRiskSince,
+        homework: {
+          ...s.homework,
+          [week]: {
+            week,
+            written: data.written,
+            link: data.link,
+            stuckOn: data.stuckOn,
+            fileName: data.fileName ?? undefined,
+            submittedAt: nowIso,
+          },
+        },
+        pipelineStage:
+          nextWeek > TOTAL_WEEKS ? "Completed" : `Week ${Math.min(nextWeek, TOTAL_WEEKS)}`,
+      };
+    });
+    fire(s, "homework_submitted", {
+      week: String(week),
+      weeksCompleted: String(s.weeksCompleted + 1),
+    });
+    if (recovered) {
+      fire(s, "student_recovered", { from: "Red", to: "Green" });
+    }
+    if (s.currentWeek + 1 > TOTAL_WEEKS) {
+      fire(s, "program_complete", { weeksCompleted: String(s.weeksCompleted + 1) });
+    }
+  };
+
+  const submitFeedback: StoreCtx["submitFeedback"] = (id, week, rating, clear, comment) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    updateStudent(id, (s) => {
+      const ratings = [...s.feedbackRatings, rating];
+      const avg = Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10;
+      let health = s.healthStatus;
+      let reason = s.healthReason;
+      let atRisk = s.atRiskSince;
+      if (rating <= 2) {
+        health = "Red";
+        reason = `Low session rating (${rating}/5)`;
+        atRisk = new Date().toISOString();
+      }
+      return {
+        ...s,
+        lastSessionRating: rating,
+        avgSessionRating: avg,
+        feedbackRatings: ratings,
+        lastActivityDate: new Date().toISOString(),
+        healthStatus: health,
+        healthReason: reason,
+        atRiskSince: atRisk,
+      };
+    });
+    fire(s, "feedback_received", {
+      week: String(week),
+      rating: String(rating),
+      clear,
+      lowFlag: rating <= 2 ? "true" : "false",
+    });
+  };
+
+  const logSessionNote: StoreCtx["logSessionNote"] = (id, week, outcome, progress, notes) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    updateStudent(id, (s) => {
+      let noShow = s.noShowCount;
+      let health = s.healthStatus;
+      let reason = s.healthReason;
+      let atRisk = s.atRiskSince;
+      if (outcome === "No-Show") {
+        noShow += 1;
+        if (noShow >= 2) {
+          health = "Red";
+          reason = `${noShow} no-shows`;
+          atRisk = new Date().toISOString();
+        } else if (noShow >= 1 && health === "Green") {
+          health = "Yellow";
+          reason = `${noShow} no-show`;
+        }
+      }
+      if (progress === "Off Track") {
+        health = "Red";
+        reason = "Coach marked Off Track";
+        atRisk = new Date().toISOString();
+      }
+      return {
+        ...s,
+        noShowCount: noShow,
+        healthStatus: health,
+        healthReason: reason,
+        atRiskSince: atRisk,
+        lastActivityDate: new Date().toISOString(),
+        sessionNotes: [
+          ...s.sessionNotes,
+          {
+            id: `n-${Date.now()}`,
+            week,
+            outcome,
+            progress,
+            notes,
+            coachId: s.coachId,
+            at: new Date().toISOString(),
+          },
+        ],
+      };
+    });
+    fire(s, "session_notes_logged", {
+      week: String(week),
+      outcome,
+      progress,
+    });
+  };
+
+  const logIntervention: StoreCtx["logIntervention"] = (id, reason, action, outcome, followUp) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    updateStudent(id, (s) => ({
+      ...s,
+      interventions: [
+        ...s.interventions,
+        {
+          id: `i-${Date.now()}`,
+          reason,
+          action,
+          outcome,
+          followUpDate: followUp ?? undefined,
+          csmId: s.csmId,
+          at: new Date().toISOString(),
+        },
+      ],
+      lastActivityDate: new Date().toISOString(),
+    }));
+    fire(s, "intervention_logged", { reason, action, outcome });
+  };
+
+  const markRecovery: StoreCtx["markRecovery"] = (id) => {
+    updateStudent(id, (s) => ({
+      ...s,
+      healthStatus: "Green",
+      healthReason: "",
+      atRiskSince: null,
+      recoveredCount: s.recoveredCount + 1,
+    }));
+  };
+
+  const reset = () => {
+    resetState();
+    setState(freshDemoState());
+  };
+
+  return (
+    <Ctx.Provider
+      value={{
+        state,
+        reset,
+        getStudent,
+        bookCoachingCall,
+        bookCsmCall,
+        submitHomework,
+        submitFeedback,
+        logSessionNote,
+        logIntervention,
+        markRecovery,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export function useStore() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  return ctx;
+}
+
+export { daysSince };
