@@ -1,9 +1,16 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { MessageCircle, LogOut, Compass, BarChart3, Home } from "lucide-react";
+import { LogOut, Compass, BarChart3, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -15,13 +22,53 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <div className="min-h-screen bg-background">{children}</div>;
   }
 
-  const isOps = user.role === "leadership" || user.role === "coach" || user.role === "csm";
   const isStudent = user.role === "student";
 
   const handleLogout = () => {
     logout();
     void navigate({ to: "/auth" });
   };
+
+  if (isStudent) {
+    return (
+      <div className="portal flex min-h-screen flex-col bg-background">
+        <header className="sticky top-0 z-30 border-b border-border bg-background">
+          <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-4 sm:px-6">
+            <Link to="/" className="flex items-center gap-2">
+              <Compass className="h-[18px] w-[18px] text-foreground" strokeWidth={1.5} />
+              <span className="font-display text-lg font-medium text-foreground">Ascend</span>
+            </Link>
+            <div className="flex items-center gap-3">
+              <span className="hidden text-sm font-medium text-foreground sm:inline">
+                {user.name}
+              </span>
+              <div
+                className="portal-avatar flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium"
+                aria-hidden
+              >
+                {initials(user.name)}
+              </div>
+              <button
+                onClick={handleLogout}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-12 sm:px-6">{children}</main>
+        <footer className="border-t border-border py-6">
+          <div className="mx-auto w-full max-w-[1200px] px-4 text-sm text-muted-foreground sm:px-6">
+            © Ascend Coaching
+          </div>
+        </footer>
+      </div>
+    );
+  }
+
+  /* ---------- Operations shell (unchanged visual language) ---------- */
+  const isOps = user.role === "leadership" || user.role === "coach" || user.role === "csm";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -45,9 +92,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="flex items-center gap-1">
-            {isStudent && (
-              <NavLink to="/portal" label="Dashboard" icon={<Home className="h-4 w-4" />} />
-            )}
             {isOps && (
               <>
                 {user.role === "leadership" && (

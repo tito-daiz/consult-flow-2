@@ -1,22 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Lock,
-  CheckCircle2,
-  CalendarPlus,
-  FileText,
-  MessageCircle,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
+import { Lock, MessageCircle, ChevronRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
-import { programPct, weekLocked } from "@/lib/metrics";
-import { WeekStatusBadge } from "@/components/status";
+import { weekLocked } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
-import type { Student, WeekStatus } from "@/lib/types";
+import type { Student } from "@/lib/types";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
-  const { getStudent, state } = useStore();
+  const { getStudent, state, bookCsmCall } = useStore();
   const student = getStudent(studentId);
 
   if (!student) {
@@ -25,291 +23,262 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 
   const coach = state.staff.find((s) => s.id === student.coachId);
   const csm = state.staff.find((s) => s.id === student.csmId);
-  const pct = programPct(student);
-  const nextStep = computeNextStep(student);
+  const content = getWeekContent(student.currentWeek);
+  const firstName = student.name.split(" ")[0];
+  const started = new Date(student.weekStartedDate).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+  const ctaLabel = weekCtaLabel(student);
 
   return (
-    <div className="space-y-6">
-      {/* Welcome */}
-      <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-sm text-muted-foreground">Welcome back,</p>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              {student.name}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {student.program} · Week {student.currentWeek} of {TOTAL_WEEKS}
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="font-display text-3xl font-semibold text-primary">{pct}%</div>
-            <div className="text-xs text-muted-foreground">complete</div>
-          </div>
+    <div className="space-y-12">
+      {/* Welcome block — full width, no card */}
+      <div>
+        <div className="section-label">
+          WEEK {student.currentWeek} OF {TOTAL_WEEKS}
         </div>
-        <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${pct}%` }}
-          />
+        <h1 className="mt-2 font-display text-4xl font-medium leading-tight text-foreground sm:text-[40px]">
+          Welcome back, {firstName}
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">{student.program}</p>
+
+        {/* 12-segment progress track */}
+        <div className="mt-6 flex gap-1">
+          {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => {
+            const state =
+              w < student.currentWeek ? "done" : w === student.currentWeek ? "current" : "future";
+            return (
+              <div
+                key={w}
+                className={cn(
+                  "h-1.5 flex-1 rounded-[2px]",
+                  state === "done" && "bg-primary",
+                  state === "current" && "bg-primary/40",
+                  state === "future" && "bg-border",
+                )}
+              />
+            );
+          })}
         </div>
+        <p className="mt-3 text-sm tabular-nums text-muted-foreground">
+          {student.weeksCompleted} of {TOTAL_WEEKS} weeks complete
+        </p>
       </div>
 
-      {/* Next step */}
-      <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Sparkles className="h-5 w-5" />
+      {/* Two-column layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.86fr_1fr]">
+        {/* ---------- LEFT COLUMN ---------- */}
+        <div className="space-y-6">
+          {/* THIS WEEK — the most prominent element */}
+          <div className="rounded-lg border border-border border-l-[3px] border-l-primary bg-card p-6">
+            <div className="section-label">THIS WEEK</div>
+            <h2 className="mt-2 font-display text-2xl font-medium text-foreground">
+              Week {student.currentWeek} · {content.title}
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-foreground">
+              {content.homeworkPrompt}
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">Started {started}</p>
+            <Link
+              to="/portal/week/$week"
+              params={{ week: String(student.currentWeek) }}
+              className="btn-primary mt-6"
+            >
+              {ctaLabel}
+            </Link>
           </div>
-          <div className="flex-1">
-            <div className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Your next step
+
+          {/* ROADMAP — compact list */}
+          <div className="rounded-lg border border-border bg-card p-6">
+            <div className="section-label">ROADMAP</div>
+            <div className="mt-4 -mx-6">
+              {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((week, i) => (
+                <RoadmapRow key={week} week={week} student={student} first={i === 0} />
+              ))}
             </div>
-            <p className="mt-1 text-base font-medium text-foreground">{nextStep.text}</p>
-            {nextStep.ctaTo && (
-              <Link
-                to="/portal/week/$week"
-                params={{ week: String(student.currentWeek) }}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          </div>
+        </div>
+
+        {/* ---------- RIGHT COLUMN ---------- */}
+        <div className="space-y-6">
+          <div className="section-label">YOUR SUPPORT</div>
+
+          {/* Coach */}
+          <div className="rounded-lg border border-border bg-card p-6">
+            <div className="flex items-center gap-3">
+              <div
+                className="portal-avatar flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium"
+                aria-hidden
               >
-                {nextStep.ctaLabel}
-                <ChevronRight className="h-4 w-4" />
-              </Link>
+                {coach ? initials(coach.name) : "—"}
+              </div>
+              <div>
+                <div className="text-[15px] font-medium text-foreground">{coach?.name}</div>
+                <div className="text-sm text-muted-foreground">Coach</div>
+              </div>
+            </div>
+            {coach?.email && (
+              <a
+                href={`mailto:${coach.email}`}
+                className="mt-3 inline-block text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {coach.email}
+              </a>
             )}
           </div>
-        </div>
-      </div>
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <a
-          href="#csm-booking"
-          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-            <CalendarPlus className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-foreground">Book a call with your CSM</div>
-            <div className="text-xs text-muted-foreground">Support call · always available</div>
-          </div>
-        </a>
-        <a
-          href={student.whatsappLink}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/15 text-success">
-            <MessageCircle className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-foreground">WhatsApp group</div>
-            <div className="text-xs text-muted-foreground">Your private support channel</div>
-          </div>
-        </a>
-      </div>
-
-      {/* Week grid */}
-      <div>
-        <h2 className="mb-3 font-display text-lg font-semibold text-foreground">
-          Your 12-week roadmap
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((week) => (
-            <WeekCard key={week} week={week} student={student} />
-          ))}
-        </div>
-      </div>
-
-      {/* CSM booking */}
-      <div id="csm-booking" className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-display text-lg font-semibold text-foreground">
-          Book a call with your CSM
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {csm?.name} is your Customer Success Manager. This call is always available, independent
-          of your weekly progression.
-        </p>
-        <CsmBookingEmbed studentId={student.id} />
-      </div>
-
-      {/* Team */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-4">
-          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Your Coach
-          </div>
-          <div className="mt-1 flex items-center gap-2">
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white"
-              style={{ backgroundColor: coach?.color }}
-            >
-              {coach?.name.slice(0, 1)}
+          {/* CSM */}
+          <div className="rounded-lg border border-border bg-card p-6">
+            <div className="flex items-center gap-3">
+              <div
+                className="portal-avatar flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium"
+                aria-hidden
+              >
+                {csm ? initials(csm.name) : "—"}
+              </div>
+              <div>
+                <div className="text-[15px] font-medium text-foreground">{csm?.name}</div>
+                <div className="text-sm text-muted-foreground">Customer Success Manager</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">{coach?.name}</div>
-              <div className="text-xs text-muted-foreground">{coach?.email}</div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              This call is always available, independent of your weekly progression.
+            </p>
+            <div className="mt-4 space-y-2">
+              {CSM_SLOTS.map((slot) => (
+                <button
+                  key={slot}
+                  onClick={() => bookCsmCall(studentId, slot)}
+                  className="slot-btn tabular-nums"
+                >
+                  {slot}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-4">
-          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Your CSM
-          </div>
-          <div className="mt-1 flex items-center gap-2">
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white"
-              style={{ backgroundColor: csm?.color }}
-            >
-              {csm?.name.slice(0, 1)}
+
+          {/* WhatsApp */}
+          <a
+            href={student.whatsappLink}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary"
+          >
+            <MessageCircle className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.5} />
+            <div className="flex-1">
+              <div className="text-[15px] font-medium text-foreground">WhatsApp group</div>
+              <div className="text-sm text-muted-foreground">Your private support channel</div>
             </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">{csm?.name}</div>
-              <div className="text-xs text-muted-foreground">{csm?.email}</div>
-            </div>
-          </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+          </a>
         </div>
       </div>
     </div>
   );
 }
 
-function WeekCard({ week, student }: { week: number; student: Student }) {
+const CSM_SLOTS = [
+  "Tomorrow · 10:00 AM",
+  "Tomorrow · 2:00 PM",
+  "Friday · 11:00 AM",
+  "Friday · 3:30 PM",
+];
+
+function weekCtaLabel(student: Student): string {
+  switch (student.weekStatus) {
+    case "Ready to Book":
+      return "Book your call";
+    case "Call Booked":
+      return "Open week";
+    case "Homework Open":
+      return "Submit homework";
+    case "Homework Submitted":
+      return "Open week";
+    case "Complete":
+      return "Open week";
+    default:
+      return "Open week";
+  }
+}
+
+type RoadmapState = "complete" | "current" | "ready" | "locked";
+
+function roadmapState(student: Student, week: number): RoadmapState {
+  if (week < student.currentWeek) return "complete";
+  if (week === student.currentWeek) return "current";
+  if (weekLocked(student, week)) return "locked";
+  return "ready";
+}
+
+function RoadmapRow({ week, student, first }: { week: number; student: Student; first: boolean }) {
   const content = getWeekContent(week);
-  const locked = weekLocked(student, week);
-  const isCurrent = week === student.currentWeek;
-  const status = weekStatusFor(student, week);
+  const state = roadmapState(student, week);
+  const isCurrent = state === "current";
+  const isLocked = state === "locked";
 
   return (
     <Link
       to="/portal/week/$week"
       params={{ week: String(week) }}
       className={cn(
-        "group relative flex flex-col rounded-xl border p-3 transition-all",
-        locked
-          ? "border-border bg-muted/40 opacity-70"
-          : "border-border bg-card hover:border-primary/40 hover:shadow-sm",
-        isCurrent && "ring-2 ring-primary/40",
+        "flex items-center justify-between px-6 py-3.5 transition-colors",
+        !first && "border-t border-border",
+        isCurrent && "bg-background",
+        !isLocked && "hover:bg-background",
       )}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Week {week}
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
+          {String(week).padStart(2, "0")}
         </span>
-        {locked ? (
-          <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-        ) : status === "Complete" ? (
-          <CheckCircle2 className="h-4 w-4 text-success" />
-        ) : (
-          <span
-            className={cn(
-              "h-2.5 w-2.5 rounded-full",
-              status === "Ready to Book" && "bg-primary",
-              status === "Call Booked" && "bg-accent",
-              status === "Homework Open" && "bg-warning",
-              status === "Homework Submitted" && "bg-secondary-foreground",
-            )}
-          />
-        )}
+        <span
+          className={cn(
+            "truncate text-[15px]",
+            isCurrent
+              ? "font-semibold text-foreground"
+              : isLocked
+                ? "text-locked"
+                : "text-foreground",
+          )}
+        >
+          {content.title}
+        </span>
       </div>
-      <div
-        className={cn(
-          "mt-1.5 text-sm font-semibold leading-snug",
-          locked ? "text-muted-foreground" : "text-foreground",
-        )}
-      >
-        {content.title}
-      </div>
-      <div className="mt-2">
-        {locked ? (
-          <span className="text-[11px] text-muted-foreground">Locked</span>
-        ) : (
-          <WeekStatusBadge status={status} />
-        )}
-      </div>
+      <StatusIndicator state={state} />
     </Link>
   );
 }
 
-function weekStatusFor(student: Student, week: number): WeekStatus {
-  if (week < student.currentWeek) return "Complete";
-  if (week > student.currentWeek) return "Ready to Book";
-  return student.weekStatus;
-}
-
-function computeNextStep(student: Student): {
-  text: string;
-  ctaTo?: string;
-  ctaLabel?: string;
-} {
-  const week = student.currentWeek;
-  const content = getWeekContent(week);
-  switch (student.weekStatus) {
-    case "Ready to Book":
-      return {
-        text: `Book your Week ${week} coaching call to unlock this week's homework.`,
-        ctaTo: "week",
-        ctaLabel: `Book Week ${week} call`,
-      };
-    case "Call Booked":
-      return {
-        text: `Your Week ${week} call is booked. Review the homework brief and prepare.`,
-        ctaTo: "week",
-        ctaLabel: `Open Week ${week}`,
-      };
-    case "Homework Open":
-      return {
-        text: `Submit your Week ${week} homework: "${content.homeworkPrompt}"`,
-        ctaTo: "week",
-        ctaLabel: `Submit homework`,
-      };
-    case "Homework Submitted":
-      return {
-        text: `Week ${week} homework received. Your next session unlocks shortly.`,
-      };
-    case "Complete":
-      return week >= TOTAL_WEEKS
-        ? {
-            text: "🎉 You've completed the program! Watch for your final survey.",
-          }
-        : {
-            text: `Week ${week} complete. Book your Week ${week + 1} call to continue.`,
-            ctaTo: "week",
-            ctaLabel: `Book Week ${week + 1}`,
-          };
-    default:
-      return { text: "Continue your journey." };
+function StatusIndicator({ state }: { state: RoadmapState }) {
+  if (state === "complete") {
+    return (
+      <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+        Complete
+      </span>
+    );
   }
-}
-
-function CsmBookingEmbed({ studentId }: { studentId: string }) {
-  const { bookCsmCall, getStudent } = useStore();
-  const student = getStudent(studentId);
-  const slots = [
-    "Tomorrow · 10:00 AM",
-    "Tomorrow · 2:00 PM",
-    "Friday · 11:00 AM",
-    "Friday · 3:30 PM",
-  ];
+  if (state === "current") {
+    return (
+      <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-primary">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+        In progress
+      </span>
+    );
+  }
+  if (state === "ready") {
+    return (
+      <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+        Ready to book
+      </span>
+    );
+  }
   return (
-    <div className="mt-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {slots.map((slot) => (
-          <button
-            key={slot}
-            onClick={() => bookCsmCall(studentId, slot)}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-secondary/50"
-          >
-            {slot}
-          </button>
-        ))}
-      </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">
-        {student
-          ? `Routes to ${student.csmId}. In production this embeds your live CSM calendar.`
-          : ""}
-      </p>
-    </div>
+    <span className="flex shrink-0 items-center gap-2 text-sm text-locked">
+      <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
+      Locked
+    </span>
   );
 }

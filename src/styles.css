@@ -137,6 +137,116 @@
   --chart-5: oklch(0.65 0.1 250);
 }
 
+/* ---------- Student Portal scope ---------- */
+/* Overrides the semantic tokens so the student portal reads as a calm,
+   editorial coaching workbook. Scoped to `.portal` so the Operations
+   Command Center keeps its own visual language. */
+.portal {
+  --radius: 0.5rem; /* rounded-lg = 8px, rounded-md = 6px — cards / buttons */
+
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* surfaces */
+  --background: oklch(0.981 0.006 90); /* #FAF9F6 */
+  --foreground: oklch(0.205 0 0); /* #1C1C1C */
+  --card: oklch(1 0 0); /* #FFFFFF */
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+
+  /* the only accent colour */
+  --primary: oklch(0.435 0.092 162); /* #1F4D3A */
+  --primary-hover: oklch(0.365 0.072 162); /* #173B2C */
+  --primary-foreground: oklch(0.99 0 0);
+
+  --secondary: oklch(0.953 0.006 85); /* #EFEDE7 — neutral avatar */
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.953 0.006 85);
+  --muted-foreground: oklch(0.485 0 0); /* #6B6B6B */
+  --accent: oklch(0.943 0.012 150); /* #E8EFEB — completed states */
+  --accent-foreground: oklch(0.435 0.092 162);
+
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.908 0.008 85); /* #E6E3DC */
+  --input: oklch(0.908 0.008 85);
+  --ring: oklch(0.435 0.092 162);
+
+  --success: oklch(0.435 0.092 162);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.435 0.092 162);
+  --warning-foreground: oklch(0.99 0 0);
+  --danger: oklch(0.58 0.22 27);
+  --danger-foreground: oklch(0.99 0 0);
+
+  /* locked / muted-locked text */
+  --locked: oklch(0.705 0.008 85); /* #A8A49B */
+
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.portal .section-label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+}
+
+.portal .text-locked {
+  color: var(--locked);
+}
+
+.portal .portal-avatar {
+  background-color: oklch(0.953 0.006 85); /* #EFEDE7 */
+  color: oklch(0.205 0 0); /* #1C1C1C */
+}
+
+.portal .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 6px;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 150ms ease;
+}
+.portal .btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.portal .slot-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.portal .slot-btn:hover {
+  border-color: var(--primary);
+}
+
+.portal :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
