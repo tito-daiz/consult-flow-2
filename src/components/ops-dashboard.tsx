@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Star,
   ChevronRight,
+  UserPlus,
 } from "lucide-react";
 import {
   PieChart,
@@ -23,6 +24,7 @@ import {
   Tooltip,
 } from "recharts";
 import { useStore } from "@/lib/store";
+import { OnboardingModal } from "@/components/onboarding-modal";
 import {
   healthCounts,
   noActivity7d,
@@ -37,7 +39,7 @@ import {
   studentsByCsm,
 } from "@/lib/metrics";
 import { HealthBadge } from "@/components/status";
-import { PIPELINE_STAGES, TOTAL_WEEKS } from "@/lib/program-data";
+import { PIPELINE_STAGES, TOTAL_WEEKS, PROGRAM_NAME } from "@/lib/program-data";
 import { daysSince } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import type { Student, Staff } from "@/lib/types";
@@ -52,6 +54,7 @@ const HEALTH_COLORS = {
 export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: string | undefined }) {
   const { state } = useStore();
   const [tab, setTab] = useState("overview");
+  const [showOnboard, setShowOnboard] = useState(false);
 
   const scopedStudents = useMemo(() => {
     if (role === "leadership") return state.students;
@@ -72,15 +75,23 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-[24px] font-extrabold leading-[1.25] text-foreground">
-          {role === "leadership" ? "Operations Command Center" : "My Students"}
-        </h1>
-        <p className="mt-1.5 text-[15px] text-muted-foreground">
-          {role === "leadership"
-            ? "Full visibility across all students, coaches, and CSMs."
-            : `Scoped to your assigned students (${scopedStudents.length}).`}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[24px] font-extrabold leading-[1.25] text-foreground">
+            {role === "leadership" ? "Operations Command Center" : "My Students"}
+          </h1>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">
+            {role === "leadership"
+              ? "Full visibility across all students, coaches, and CSMs."
+              : `Scoped to your assigned students (${scopedStudents.length}).`}
+          </p>
+        </div>
+        {(role === "leadership" || role === "csm") && (
+          <button onClick={() => setShowOnboard(true)} className="btn-primary">
+            <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            Onboard student
+          </button>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-1 border-b border-border">
@@ -112,6 +123,15 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
       )}
       {tab === "coaches" && <CoachPerformance students={state.students} staff={state.staff} />}
       {tab === "csms" && <CsmProductivity students={state.students} staff={state.staff} />}
+
+      {showOnboard && (
+        <OnboardingModal
+          role={role}
+          staffId={staffId}
+          staff={state.staff}
+          onClose={() => setShowOnboard(false)}
+        />
+      )}
     </div>
   );
 }

@@ -39,6 +39,16 @@ interface StoreCtx {
     followUp?: string,
   ) => void;
   markRecovery: (studentId: string) => void;
+  onboardStudent: (input: {
+    name: string;
+    email: string;
+    phone: string;
+    program: string;
+    startDate: string;
+    coachId: string;
+    csmId: string;
+    whatsappLink: string;
+  }) => void;
 }
 
 const Ctx = createContext<StoreCtx | null>(null);
@@ -275,6 +285,54 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const onboardStudent: StoreCtx["onboardStudent"] = (input) => {
+    const id = `stu-${Date.now()}`;
+    const nowIso = new Date().toISOString();
+    const newStudent: Student = {
+      id,
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      program: input.program,
+      startDate: input.startDate,
+      coachId: input.coachId,
+      csmId: input.csmId,
+      currentWeek: 1,
+      weekStatus: "Ready to Book",
+      weekStartedDate: nowIso,
+      lastActivityDate: nowIso,
+      weeksCompleted: 0,
+      noShowCount: 0,
+      lateHomeworkCount: 0,
+      lastSessionRating: 0,
+      avgSessionRating: 0,
+      healthStatus: "Green",
+      healthReason: "",
+      atRiskSince: null,
+      recoveredCount: 0,
+      whatsappLink: input.whatsappLink || "https://chat.whatsapp.com/demo-group-link",
+      pipelineStage: "Week 1",
+      homework: {},
+      sessionNotes: [],
+      interventions: [],
+      feedbackRatings: [],
+    };
+    setState((prev) => {
+      const next: DemoState = {
+        ...prev,
+        students: [newStudent, ...prev.students],
+      };
+      saveState(next);
+      return next;
+    });
+    fire(newStudent, "student_onboarded", {
+      program: input.program,
+      coachId: input.coachId,
+      csmId: input.csmId,
+      week: "1",
+    });
+  };
+
   const reset = () => {
     resetState();
     setState(freshDemoState());
@@ -293,6 +351,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logSessionNote,
         logIntervention,
         markRecovery,
+        onboardStudent,
       }}
     >
       {children}
