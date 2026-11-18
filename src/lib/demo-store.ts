@@ -306,7 +306,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v1";
+const STORAGE_KEY = "ascend-demo-data-v2";
 
 export interface DemoState {
   students: Student[];
