@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { LogOut, Compass, BarChart3, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
+import { PROGRAM_NAME } from "@/lib/program-data";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -32,35 +33,38 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isStudent) {
     return (
       <div className="portal flex min-h-screen flex-col bg-background">
-        <header className="sticky top-0 z-30 border-b border-border bg-background">
-          <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-4 sm:px-6">
-            <Link to="/" className="flex items-center gap-2">
-              <Compass className="h-[18px] w-[18px] text-foreground" strokeWidth={1.5} />
-              <span className="font-display text-lg font-medium text-foreground">Ascend</span>
+        <header className="sticky top-0 z-30 border-b border-border bg-card">
+          <div className="mx-auto flex h-[72px] w-full max-w-[1120px] items-center justify-between px-5 sm:px-6">
+            <Link to="/" className="flex items-center gap-2.5">
+              <Compass className="h-[20px] w-[20px] text-foreground" strokeWidth={1.75} />
+              <span className="font-display text-xl font-extrabold tracking-tight text-foreground">
+                {PROGRAM_NAME.replace(" Coaching Program", "")}
+              </span>
             </Link>
             <div className="flex items-center gap-3">
-              <span className="hidden text-sm font-medium text-foreground sm:inline">
+              <span className="hidden text-[15px] font-medium text-foreground sm:inline">
                 {user.name}
               </span>
               <div
-                className="portal-avatar flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium"
+                className="portal-avatar flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold"
                 aria-hidden
               >
                 {initials(user.name)}
               </div>
               <button
                 onClick={handleLogout}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 Sign out
               </button>
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-12 sm:px-6">{children}</main>
-        <footer className="border-t border-border py-6">
-          <div className="mx-auto w-full max-w-[1200px] px-4 text-sm text-muted-foreground sm:px-6">
-            © Ascend Coaching
+        <main className="flex-1">{children}</main>
+        <footer className="border-t border-border bg-background py-6">
+          <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-5 text-[13px] text-muted-foreground sm:px-6">
+            <span>{PROGRAM_NAME}</span>
+            <span>© 2026</span>
           </div>
         </footer>
       </div>

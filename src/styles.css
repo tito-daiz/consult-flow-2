@@ -137,60 +137,72 @@
   --chart-5: oklch(0.65 0.1 250);
 }
 
-/* ---------- Student Portal scope ---------- */
-/* Overrides the semantic tokens so the student portal reads as a calm,
-   editorial coaching workbook. Scoped to `.portal` so the Operations
-   Command Center keeps its own visual language. */
+/* ---------- Student Portal scope (Lime & Ink) ---------- */
+/* Scoped to `.portal` so the Operations Command Center keeps its own
+   visual language. */
 .portal {
-  --radius: 0.5rem; /* rounded-lg = 8px, rounded-md = 6px — cards / buttons */
+  --radius: 0.5rem;
 
-  --font-display: "Newsreader", ui-serif, Georgia, serif;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* surfaces */
-  --background: oklch(0.981 0.006 90); /* #FAF9F6 */
-  --foreground: oklch(0.205 0 0); /* #1C1C1C */
+  --background: oklch(0.972 0.005 107.2); /* #F6F6F2 */
+  --foreground: oklch(0.221 0.028 175.3); /* #0B1F1A — Ink */
   --card: oklch(1 0 0); /* #FFFFFF */
-  --card-foreground: oklch(0.205 0 0);
+  --card-foreground: oklch(0.221 0.028 175.3);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.221 0.028 175.3);
 
-  /* the only accent colour */
-  --primary: oklch(0.435 0.092 162); /* #1F4D3A */
-  --primary-hover: oklch(0.365 0.072 162); /* #173B2C */
-  --primary-foreground: oklch(0.99 0 0);
+  /* Ink as the primary action colour */
+  --primary: oklch(0.221 0.028 175.3); /* #0B1F1A */
+  --primary-hover: oklch(0.319 0.045 174.5); /* #163A31 */
+  --primary-foreground: oklch(0.801 0.166 118.6); /* lime on ink */
 
-  --secondary: oklch(0.953 0.006 85); /* #EFEDE7 — neutral avatar */
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.953 0.006 85);
-  --muted-foreground: oklch(0.485 0 0); /* #6B6B6B */
-  --accent: oklch(0.943 0.012 150); /* #E8EFEB — completed states */
-  --accent-foreground: oklch(0.435 0.092 162);
+  --secondary: oklch(0.918 0.022 115.6); /* #E3E6D6 */
+  --secondary-foreground: oklch(0.221 0.028 175.3);
+  --muted: oklch(0.918 0.022 115.6);
+  --muted-foreground: oklch(0.508 0.011 107); /* #66665F */
+  --accent: oklch(0.801 0.166 118.6); /* lime */
+  --accent-foreground: oklch(0.221 0.028 175.3);
 
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.908 0.008 85); /* #E6E3DC */
-  --input: oklch(0.908 0.008 85);
-  --ring: oklch(0.435 0.092 162);
+  --destructive: oklch(0.221 0.028 175.3);
+  --destructive-foreground: oklch(0.801 0.166 118.6);
+  --border: oklch(0.918 0.022 115.6); /* #E3E6D6 */
+  --input: oklch(0.918 0.022 115.6);
+  --ring: oklch(0.221 0.028 175.3);
 
-  --success: oklch(0.435 0.092 162);
-  --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.435 0.092 162);
-  --warning-foreground: oklch(0.99 0 0);
-  --danger: oklch(0.58 0.22 27);
-  --danger-foreground: oklch(0.99 0 0);
+  --success: oklch(0.604 0.14 124.8); /* signal #6F8F1E */
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.604 0.14 124.8);
+  --warning-foreground: oklch(1 0 0);
+  --danger: oklch(0.221 0.028 175.3);
+  --danger-foreground: oklch(0.801 0.166 118.6);
 
-  /* locked / muted-locked text */
-  --locked: oklch(0.705 0.008 85); /* #A8A49B */
+  /* brand extras */
+  --lime: oklch(0.801 0.166 118.6); /* #B4CC3C */
+  --lime-deep: oklch(0.758 0.16 119.1); /* #A6BE33 */
+  --ink: oklch(0.221 0.028 175.3); /* #0B1F1A */
+  --ink-hover: oklch(0.319 0.045 174.5); /* #163A31 */
+  --ink-muted: oklch(0.359 0.065 126.5); /* #34431B */
+  --signal: oklch(0.604 0.14 124.8); /* #6F8F1E */
+  --locked: oklch(0.508 0.011 107); /* secondary text */
 
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Lime band with chevron texture */
+.portal .lime-band {
+  background-color: var(--lime);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0 24 L24 0 L48 24 L72 0 L96 24 M0 72 L24 48 L48 72 L72 48 L96 72' fill='none' stroke='%23a6be33' stroke-width='1.25' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
 }
 
 .portal .section-label {
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted-foreground);
@@ -201,29 +213,37 @@
 }
 
 .portal .portal-avatar {
-  background-color: oklch(0.953 0.006 85); /* #EFEDE7 */
-  color: oklch(0.205 0 0); /* #1C1C1C */
+  background-color: var(--ink);
+  color: var(--lime);
 }
 
+.portal .card-ink {
+  background-color: var(--ink);
+  color: oklch(1 0 0);
+}
+
+/* Primary button: ink bg, lime text, arrow */
 .portal .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding: 0 20px;
+  gap: 8px;
+  height: 48px;
+  padding: 14px 22px;
   border-radius: 6px;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--ink);
+  color: var(--lime);
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   transition: background-color 150ms ease;
 }
 .portal .btn-primary:hover {
-  background-color: var(--primary-hover);
+  background-color: var(--ink-hover);
 }
 
-.portal .slot-btn {
+/* Secondary button: white, border, ink text */
+.portal .btn-secondary {
   display: block;
   width: 100%;
   text-align: left;
@@ -233,18 +253,28 @@
   background-color: var(--card);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-size: 14px;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 150ms ease;
 }
-.portal .slot-btn:hover {
-  border-color: var(--primary);
+.portal .btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+/* This-week card shadow (the only shadow allowed) */
+.portal .card-shadow {
+  box-shadow:
+    0 1px 2px oklch(0.221 0.028 175.3 / 0.06),
+    0 12px 32px oklch(0.221 0.028 175.3 / 0.1);
 }
 
 .portal :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.portal .tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
@@ -265,5 +295,6 @@
   .font-display {
     font-family: var(--font-display);
     font-optical-sizing: auto;
+    letter-spacing: -0.02em;
   }
 }
