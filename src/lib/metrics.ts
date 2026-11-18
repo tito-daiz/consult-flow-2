@@ -15,8 +15,10 @@ export function programPct(s: Student) {
 }
 
 export function weekLocked(s: Student, week: number) {
-  if (week <= s.currentWeek) return false;
-  if (week === s.currentWeek + 1 && s.weekStatus === "Ready to Book") return false;
+  // A student cannot skip ahead: only the current week and completed weeks
+  // are accessible. The next week unlocks only after homework is submitted
+  // (which advances currentWeek), never while the current week is merely
+  // "Ready to Book".
   return week > s.currentWeek;
 }
 
