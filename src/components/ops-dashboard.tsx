@@ -44,9 +44,9 @@ import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 
 const HEALTH_COLORS = {
-  Green: "oklch(0.6 0.13 150)",
-  Yellow: "oklch(0.8 0.15 75)",
-  Red: "oklch(0.58 0.22 27)",
+  Green: "oklch(0.604 0.14 124.8)", // signal
+  Yellow: "oklch(0.78 0.14 75)", // semantic ochre
+  Red: "oklch(0.55 0.18 27)", // semantic red
 };
 
 export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: string | undefined }) {
@@ -73,14 +73,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          {role === "leadership"
-            ? "Operations Command Center"
-            : role === "coach"
-              ? "My Students"
-              : "My Students"}
+        <h1 className="font-display text-[24px] font-extrabold leading-[1.25] text-foreground">
+          {role === "leadership" ? "Operations Command Center" : "My Students"}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1.5 text-[15px] text-muted-foreground">
           {role === "leadership"
             ? "Full visibility across all students, coaches, and CSMs."
             : `Scoped to your assigned students (${scopedStudents.length}).`}
@@ -213,7 +209,7 @@ function LeadershipOverview({ students, staff }: { students: Student[]; staff: S
                 />
                 <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="students" fill="oklch(0.52 0.11 162)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="students" fill="oklch(0.221 0.028 175.3)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -513,12 +509,14 @@ function CsmProductivity({ students, staff }: { students: Student[]; staff: Staf
 
 function StatCard({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-[14px] border border-border bg-card p-5">
       <div className="flex items-center gap-2 text-muted-foreground">
         {icon}
-        <span className="text-xs font-medium">{label}</span>
+        <span className="text-[12px] font-medium uppercase tracking-[0.08em]">{label}</span>
       </div>
-      <div className="mt-1.5 font-display text-2xl font-semibold text-foreground">{value}</div>
+      <div className="mt-2 font-display text-[28px] font-extrabold leading-none tabular-nums text-foreground">
+        {value}
+      </div>
     </div>
   );
 }
@@ -537,13 +535,15 @@ function Panel({
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-card p-5",
-        accent === "danger" ? "border-danger/20" : "border-border",
+        "rounded-[14px] border bg-card p-6",
+        accent === "danger" ? "border-danger/30" : "border-border",
       )}
     >
-      <div className="mb-3">
-        <h2 className="font-display text-base font-semibold text-foreground">{title}</h2>
-        {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+      <div className="mb-4">
+        <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
+          {title}
+        </h2>
+        {subtitle && <p className="text-[13px] text-muted-foreground">{subtitle}</p>}
       </div>
       {children}
     </div>

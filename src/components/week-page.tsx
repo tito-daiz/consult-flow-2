@@ -55,20 +55,20 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
       </Link>
 
       {/* Week header */}
-      <div className="rounded-lg border border-border bg-card p-6">
+      <div className="rounded-[14px] border border-border bg-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="section-label">
               WEEK {week} OF {TOTAL_WEEKS}
             </div>
-            <h1 className="mt-2 font-display text-2xl font-medium text-foreground">
+            <h1 className="mt-2 font-display text-[24px] font-extrabold leading-tight text-foreground">
               {content.title}
             </h1>
             <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">{content.goal}</p>
           </div>
           {isCurrent && (
-            <span className="flex items-center gap-2 text-sm font-medium text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
               {STATUS_LABEL[student.weekStatus]}
             </span>
           )}
@@ -174,7 +174,7 @@ function Section({
   return (
     <div
       className={cn(
-        "rounded-lg border bg-card p-6",
+        "rounded-[14px] border bg-card p-6",
         locked ? "border-border opacity-80" : "border-border",
       )}
     >
@@ -182,7 +182,9 @@ function Section({
         {icon}
         <div>
           <div className="section-label">SECTION {step}</div>
-          <h2 className="mt-1 font-display text-lg font-medium text-foreground">{title}</h2>
+          <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
+            {title}
+          </h2>
         </div>
       </div>
       {children}
@@ -219,9 +221,9 @@ function LockedHint({ text }: { text: string }) {
 
 function LockedNotice({ week, currentWeek }: { week: number; currentWeek: number }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-12 text-center">
+    <div className="rounded-[14px] border border-border bg-card p-12 text-center">
       <Lock className="mx-auto h-8 w-8 text-locked" strokeWidth={1.5} />
-      <h2 className="mt-4 font-display text-xl font-medium text-foreground">
+      <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">
         Week {week} is locked
       </h2>
       <p className="mt-2 text-[15px] text-muted-foreground">

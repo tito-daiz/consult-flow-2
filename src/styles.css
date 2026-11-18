@@ -51,96 +51,8 @@
   --font-sans: var(--font-sans);
 }
 
+/* ---------- Lime & Ink — global brand system ---------- */
 :root {
-  --radius: 0.75rem;
-
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-
-  /* warm paper background */
-  --background: oklch(0.985 0.008 95);
-  --foreground: oklch(0.22 0.03 160);
-
-  --card: oklch(1 0.006 95);
-  --card-foreground: oklch(0.22 0.03 160);
-  --popover: oklch(1 0.006 95);
-  --popover-foreground: oklch(0.22 0.03 160);
-
-  /* deep emerald — growth / motivation */
-  --primary: oklch(0.52 0.11 162);
-  --primary-foreground: oklch(0.98 0.01 95);
-
-  --secondary: oklch(0.95 0.02 150);
-  --secondary-foreground: oklch(0.35 0.06 162);
-
-  --muted: oklch(0.95 0.012 95);
-  --muted-foreground: oklch(0.5 0.02 160);
-
-  /* warm amber accent */
-  --accent: oklch(0.93 0.05 75);
-  --accent-foreground: oklch(0.4 0.1 60);
-
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.98 0.01 95);
-
-  --border: oklch(0.9 0.012 95);
-  --input: oklch(0.9 0.012 95);
-  --ring: oklch(0.52 0.11 162);
-
-  /* health semantics */
-  --success: oklch(0.6 0.13 150);
-  --success-foreground: oklch(0.98 0.01 95);
-  --warning: oklch(0.8 0.15 75);
-  --warning-foreground: oklch(0.3 0.08 60);
-  --danger: oklch(0.58 0.22 27);
-  --danger-foreground: oklch(0.98 0.01 95);
-
-  --chart-1: oklch(0.6 0.13 150);
-  --chart-2: oklch(0.8 0.15 75);
-  --chart-3: oklch(0.58 0.22 27);
-  --chart-4: oklch(0.55 0.11 162);
-  --chart-5: oklch(0.7 0.1 250);
-}
-
-.dark {
-  --background: oklch(0.18 0.02 165);
-  --foreground: oklch(0.96 0.01 95);
-  --card: oklch(0.23 0.025 165);
-  --card-foreground: oklch(0.96 0.01 95);
-  --popover: oklch(0.23 0.025 165);
-  --popover-foreground: oklch(0.96 0.01 95);
-  --primary: oklch(0.7 0.12 162);
-  --primary-foreground: oklch(0.18 0.02 165);
-  --secondary: oklch(0.3 0.03 165);
-  --secondary-foreground: oklch(0.96 0.01 95);
-  --muted: oklch(0.3 0.02 165);
-  --muted-foreground: oklch(0.72 0.02 160);
-  --accent: oklch(0.4 0.06 75);
-  --accent-foreground: oklch(0.9 0.12 75);
-  --destructive: oklch(0.68 0.2 25);
-  --destructive-foreground: oklch(0.98 0.01 95);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.7 0.12 162);
-
-  --success: oklch(0.68 0.14 150);
-  --success-foreground: oklch(0.15 0.02 165);
-  --warning: oklch(0.78 0.15 75);
-  --warning-foreground: oklch(0.2 0.05 60);
-  --danger: oklch(0.68 0.2 25);
-  --danger-foreground: oklch(0.98 0.01 95);
-
-  --chart-1: oklch(0.68 0.14 150);
-  --chart-2: oklch(0.78 0.15 75);
-  --chart-3: oklch(0.68 0.2 25);
-  --chart-4: oklch(0.7 0.12 162);
-  --chart-5: oklch(0.65 0.1 250);
-}
-
-/* ---------- Student Portal scope (Lime & Ink) ---------- */
-/* Scoped to `.portal` so the Operations Command Center keeps its own
-   visual language. */
-.portal {
   --radius: 0.5rem;
 
   --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -154,7 +66,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.221 0.028 175.3);
 
-  /* Ink as the primary action colour */
+  /* Ink is the primary action colour; lime is its foreground */
   --primary: oklch(0.221 0.028 175.3); /* #0B1F1A */
   --primary-hover: oklch(0.319 0.045 174.5); /* #163A31 */
   --primary-foreground: oklch(0.801 0.166 118.6); /* lime on ink */
@@ -166,18 +78,25 @@
   --accent: oklch(0.801 0.166 118.6); /* lime */
   --accent-foreground: oklch(0.221 0.028 175.3);
 
-  --destructive: oklch(0.221 0.028 175.3);
-  --destructive-foreground: oklch(0.801 0.166 118.6);
+  --destructive: oklch(0.55 0.18 27); /* semantic red */
+  --destructive-foreground: oklch(0.98 0.01 95);
   --border: oklch(0.918 0.022 115.6); /* #E3E6D6 */
   --input: oklch(0.918 0.022 115.6);
   --ring: oklch(0.221 0.028 175.3);
 
+  /* health semantics — data viz + small status dots only */
   --success: oklch(0.604 0.14 124.8); /* signal #6F8F1E */
   --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.604 0.14 124.8);
-  --warning-foreground: oklch(1 0 0);
-  --danger: oklch(0.221 0.028 175.3);
-  --danger-foreground: oklch(0.801 0.166 118.6);
+  --warning: oklch(0.78 0.14 75); /* semantic ochre */
+  --warning-foreground: oklch(0.25 0.05 60);
+  --danger: oklch(0.55 0.18 27); /* semantic red */
+  --danger-foreground: oklch(1 0 0);
+
+  --chart-1: oklch(0.604 0.14 124.8);
+  --chart-2: oklch(0.78 0.14 75);
+  --chart-3: oklch(0.55 0.18 27);
+  --chart-4: oklch(0.221 0.028 175.3);
+  --chart-5: oklch(0.801 0.166 118.6);
 
   /* brand extras */
   --lime: oklch(0.801 0.166 118.6); /* #B4CC3C */
@@ -187,19 +106,51 @@
   --ink-muted: oklch(0.359 0.065 126.5); /* #34431B */
   --signal: oklch(0.604 0.14 124.8); /* #6F8F1E */
   --locked: oklch(0.508 0.011 107); /* secondary text */
+}
 
-  font-size: 16px;
-  line-height: 1.6;
+.dark {
+  --background: oklch(0.16 0.02 175);
+  --foreground: oklch(0.94 0.02 107);
+  --card: oklch(0.2 0.025 175);
+  --card-foreground: oklch(0.94 0.02 107);
+  --popover: oklch(0.2 0.025 175);
+  --popover-foreground: oklch(0.94 0.02 107);
+  --primary: oklch(0.801 0.166 118.6);
+  --primary-foreground: oklch(0.16 0.02 175);
+  --secondary: oklch(0.28 0.03 175);
+  --secondary-foreground: oklch(0.94 0.02 107);
+  --muted: oklch(0.25 0.02 175);
+  --muted-foreground: oklch(0.7 0.02 107);
+  --accent: oklch(0.801 0.166 118.6);
+  --accent-foreground: oklch(0.16 0.02 175);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.98 0.01 95);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.801 0.166 118.6);
+
+  --success: oklch(0.68 0.15 124);
+  --success-foreground: oklch(0.16 0.02 175);
+  --warning: oklch(0.8 0.14 75);
+  --warning-foreground: oklch(0.2 0.05 60);
+  --danger: oklch(0.65 0.2 25);
+  --danger-foreground: oklch(0.98 0.01 95);
+
+  --chart-1: oklch(0.68 0.15 124);
+  --chart-2: oklch(0.8 0.14 75);
+  --chart-3: oklch(0.65 0.2 25);
+  --chart-4: oklch(0.94 0.02 107);
+  --chart-5: oklch(0.801 0.166 118.6);
 }
 
 /* Lime band with chevron texture */
-.portal .lime-band {
+.lime-band {
   background-color: var(--lime);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0 24 L24 0 L48 24 L72 0 L96 24 M0 72 L24 48 L48 72 L72 48 L96 72' fill='none' stroke='%23a6be33' stroke-width='1.25' opacity='.55'/%3E%3C/svg%3E");
   background-size: 96px 96px;
 }
 
-.portal .section-label {
+.section-label {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
@@ -208,22 +159,22 @@
   color: var(--muted-foreground);
 }
 
-.portal .text-locked {
+.text-locked {
   color: var(--locked);
 }
 
-.portal .portal-avatar {
+.portal-avatar {
   background-color: var(--ink);
   color: var(--lime);
 }
 
-.portal .card-ink {
+.card-ink {
   background-color: var(--ink);
   color: oklch(1 0 0);
 }
 
 /* Primary button: ink bg, lime text, arrow */
-.portal .btn-primary {
+.btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -238,12 +189,12 @@
   font-weight: 600;
   transition: background-color 150ms ease;
 }
-.portal .btn-primary:hover {
+.btn-primary:hover {
   background-color: var(--ink-hover);
 }
 
 /* Secondary button: white, border, ink text */
-.portal .btn-secondary {
+.btn-secondary {
   display: block;
   width: 100%;
   text-align: left;
@@ -257,23 +208,41 @@
   font-weight: 500;
   transition: border-color 150ms ease;
 }
-.portal .btn-secondary:hover {
+.btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+/* Booking slot button (week pages) */
+.slot-btn {
+  display: block;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 150ms ease;
+}
+.slot-btn:hover {
   border-color: var(--ink);
 }
 
 /* This-week card shadow (the only shadow allowed) */
-.portal .card-shadow {
+.card-shadow {
   box-shadow:
     0 1px 2px oklch(0.221 0.028 175.3 / 0.06),
     0 12px 32px oklch(0.221 0.028 175.3 / 0.1);
 }
 
-.portal :focus-visible {
+:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-.portal .tabular-nums {
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
@@ -286,6 +255,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
