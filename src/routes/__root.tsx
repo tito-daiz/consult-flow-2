@@ -80,15 +80,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ascend Coaching — Student Portal & Command Center" },
+      { title: "Khallek Msaytar — Student Portal & Command Center" },
       {
         name: "description",
         content: "Private 12-week coaching student portal and operations command center.",
       },
-      { name: "author", content: "Ascend Coaching" },
+      { name: "author", content: "Khallek Msaytar" },
       {
         property: "og:title",
-        content: "Ascend Coaching — Student Portal & Command Center",
+        content: "Khallek Msaytar — Student Portal & Command Center",
       },
       {
         property: "og:description",

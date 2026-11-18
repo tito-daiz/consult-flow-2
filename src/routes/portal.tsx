@@ -5,12 +5,12 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/portal")({
   head: () => ({
     meta: [
-      { title: "My Portal — Ascend Coaching" },
+      { title: "My Portal — Khallek Msaytar" },
       {
         name: "description",
         content: "Your 12-week coaching roadmap, bookings, and homework.",
       },
-      { property: "og:title", content: "My Portal — Ascend Coaching" },
+      { property: "og:title", content: "My Portal — Khallek Msaytar" },
       {
         property: "og:description",
         content: "Your 12-week coaching roadmap, bookings, and homework.",

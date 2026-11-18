@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/" className="flex items-center gap-2.5">
               <Compass className="h-[20px] w-[20px] text-foreground" strokeWidth={1.75} />
               <span className="font-display text-xl font-extrabold tracking-tight text-foreground">
-                {PROGRAM_NAME.replace(" Coaching Program", "")}
+                {PROGRAM_NAME}
               </span>
             </Link>
             <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/" className="flex items-center gap-2.5">
             <Compass className="h-[20px] w-[20px] text-foreground" strokeWidth={1.75} />
             <span className="font-display text-xl font-extrabold tracking-tight text-foreground">
-              Ascend
+              {PROGRAM_NAME}
             </span>
             <span className="ml-1 hidden text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground sm:inline">
               Operations

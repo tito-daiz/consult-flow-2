@@ -39,7 +39,7 @@ export const DEMO_PERSONAS: {
   {
     id: "coach-1",
     name: "Maya Chen",
-    email: "maya@ascend.co",
+    email: "maya@khallekmsaytar.com",
     role: "coach",
     staffId: "coach-1",
     blurb: "Coach — sees only assigned students",
@@ -47,7 +47,7 @@ export const DEMO_PERSONAS: {
   {
     id: "csm-1",
     name: "Priya Patel",
-    email: "priya@ascend.co",
+    email: "priya@khallekmsaytar.com",
     role: "csm",
     staffId: "csm-1",
     blurb: "CSM — monitors at-risk students",
@@ -55,7 +55,7 @@ export const DEMO_PERSONAS: {
   {
     id: "leadership",
     name: "Ops Lead",
-    email: "ops@ascend.co",
+    email: "ops@khallekmsaytar.com",
     role: "leadership",
     blurb: "Leadership — full Command Center",
   },

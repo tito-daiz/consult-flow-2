@@ -6,15 +6,15 @@ import { useAuth, DEMO_PERSONAS } from "@/lib/auth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Ascend Coaching" },
+      { title: "Sign in — Khallek Msaytar" },
       {
         name: "description",
-        content: "Sign in to the Ascend student portal or operations command center.",
+        content: "Sign in to the Khallek Msaytar student portal or operations command center.",
       },
-      { property: "og:title", content: "Sign in — Ascend Coaching" },
+      { property: "og:title", content: "Sign in — Khallek Msaytar" },
       {
         property: "og:description",
-        content: "Sign in to the Ascend student portal or operations command center.",
+        content: "Sign in to the Khallek Msaytar student portal or operations command center.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -56,7 +56,7 @@ function AuthPage() {
             className="mt-4 font-display text-[40px] font-extrabold leading-[1.05]"
             style={{ color: "var(--ink)" }}
           >
-            Ascend
+            Khallek Msaytar
           </h1>
           <p className="mt-2 text-[15px]" style={{ color: "var(--ink-muted)" }}>
             12-week coaching portal & operations command center
@@ -97,7 +97,7 @@ function AuthPage() {
             ))}
           </div>
         </div>
-        <p className="mt-6 text-center text-[13px] text-muted-foreground">© 2026 Ascend Coaching</p>
+        <p className="mt-6 text-center text-[13px] text-muted-foreground">© 2026 Khallek Msaytar</p>
       </div>
     </div>
   );

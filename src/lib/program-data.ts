@@ -1,6 +1,6 @@
 import type { WeekContent } from "./types";
 
-export const PROGRAM_NAME = "Ascend Coaching Program";
+export const PROGRAM_NAME = "Khallek Msaytar";
 export const TOTAL_WEEKS = 12;
 
 const RAW_WEEKS: Omit<WeekContent, "week">[] = [

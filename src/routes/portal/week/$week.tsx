@@ -5,7 +5,7 @@ import { WeekPage } from "@/components/week-page";
 export const Route = createFileRoute("/portal/week/$week")({
   head: () => ({
     meta: [
-      { title: "Week — Ascend Coaching" },
+      { title: "Week — Khallek Msaytar" },
       { name: "description", content: "Weekly coaching call and homework." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

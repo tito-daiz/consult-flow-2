@@ -6,12 +6,12 @@ import { OpsDashboard } from "@/components/ops-dashboard";
 export const Route = createFileRoute("/ops")({
   head: () => ({
     meta: [
-      { title: "Command Center — Ascend Coaching" },
+      { title: "Command Center — Khallek Msaytar" },
       {
         name: "description",
         content: "Operations command center: student health, coach performance, CSM productivity.",
       },
-      { property: "og:title", content: "Command Center — Ascend Coaching" },
+      { property: "og:title", content: "Command Center — Khallek Msaytar" },
       {
         property: "og:description",
         content: "Operations command center: student health, coach performance, CSM productivity.",

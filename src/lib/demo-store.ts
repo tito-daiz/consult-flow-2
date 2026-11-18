@@ -9,28 +9,28 @@ export const DEMO_STAFF: Staff[] = [
   {
     id: "coach-1",
     name: "Maya Chen",
-    email: "maya@ascend.co",
+    email: "maya@khallekmsaytar.com",
     role: "coach",
     color: "oklch(0.6 0.13 162)",
   },
   {
     id: "coach-2",
     name: "Diego Rivera",
-    email: "diego@ascend.co",
+    email: "diego@khallekmsaytar.com",
     role: "coach",
     color: "oklch(0.65 0.15 250)",
   },
   {
     id: "csm-1",
     name: "Priya Patel",
-    email: "priya@ascend.co",
+    email: "priya@khallekmsaytar.com",
     role: "csm",
     color: "oklch(0.7 0.15 75)",
   },
   {
     id: "csm-2",
     name: "Jordan Lee",
-    email: "jordan@ascend.co",
+    email: "jordan@khallekmsaytar.com",
     role: "csm",
     color: "oklch(0.6 0.18 330)",
   },
@@ -39,7 +39,7 @@ export const DEMO_STAFF: Staff[] = [
 const base = (
   over: Partial<Student> & Pick<Student, "id" | "name" | "email" | "phone" | "coachId" | "csmId">,
 ): Student => ({
-  program: "Ascend Coaching Program",
+  program: "Khallek Msaytar",
   startDate: iso(-30),
   currentWeek: 1,
   weekStatus: "Ready to Book",
