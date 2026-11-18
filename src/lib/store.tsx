@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useServerFn } from "@tanstack/react-start";
 import { trackCrmEvent } from "./crm.functions";
 import { loadState, saveState, freshDemoState, resetState, daysSince } from "./demo-store";
-import type { Student, CallOutcome, ProgressRating } from "./types";
+import type { Student, Staff, CallOutcome, ProgressRating } from "./types";
 import type { DemoState } from "./demo-store";
 import { TOTAL_WEEKS } from "./program-data";
 
@@ -49,6 +49,7 @@ interface StoreCtx {
     csmId: string;
     whatsappLink: string;
   }) => void;
+  onboardStaff: (input: { name: string; email: string; role: "coach" | "csm" }) => void;
 }
 
 const Ctx = createContext<StoreCtx | null>(null);
@@ -333,6 +334,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const onboardStaff: StoreCtx["onboardStaff"] = (input) => {
+    const id = `${input.role}-${Date.now()}`;
+    const newStaff: Staff = {
+      id,
+      name: input.name,
+      email: input.email,
+      role: input.role,
+      color: "oklch(0.5 0.01 107)",
+    };
+    setState((prev) => {
+      const next: DemoState = { ...prev, staff: [...prev.staff, newStaff] };
+      saveState(next);
+      return next;
+    });
+  };
+
   const reset = () => {
     resetState();
     setState(freshDemoState());
@@ -352,6 +369,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logIntervention,
         markRecovery,
         onboardStudent,
+        onboardStaff,
       }}
     >
       {children}

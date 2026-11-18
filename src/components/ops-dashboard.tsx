@@ -25,6 +25,7 @@ import {
 } from "recharts";
 import { useStore } from "@/lib/store";
 import { OnboardingModal } from "@/components/onboarding-modal";
+import { TeamModal } from "@/components/team-modal";
 import {
   healthCounts,
   noActivity7d,
@@ -55,6 +56,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
   const { state } = useStore();
   const [tab, setTab] = useState("overview");
   const [showOnboard, setShowOnboard] = useState(false);
+  const [showTeam, setShowTeam] = useState(false);
 
   const scopedStudents = useMemo(() => {
     if (role === "leadership") return state.students;
@@ -86,12 +88,23 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               : `Scoped to your assigned students (${scopedStudents.length}).`}
           </p>
         </div>
-        {(role === "leadership" || role === "csm") && (
-          <button onClick={() => setShowOnboard(true)} className="btn-primary">
-            <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            Onboard student
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {role === "leadership" && (
+            <button
+              onClick={() => setShowTeam(true)}
+              className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              <Users className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Manage team
+            </button>
+          )}
+          {(role === "leadership" || role === "csm") && (
+            <button onClick={() => setShowOnboard(true)} className="btn-primary">
+              <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Onboard student
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1 border-b border-border">
@@ -132,6 +145,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
           onClose={() => setShowOnboard(false)}
         />
       )}
+      {showTeam && <TeamModal staff={state.staff} onClose={() => setShowTeam(false)} />}
     </div>
   );
 }
