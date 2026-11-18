@@ -26,6 +26,7 @@ import {
 import { useStore } from "@/lib/store";
 import { OnboardingModal } from "@/components/onboarding-modal";
 import { TeamModal } from "@/components/team-modal";
+import { CoachWorkspace } from "@/components/coach-workspace";
 import {
   healthCounts,
   noActivity7d,
@@ -64,6 +65,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
     if (role === "csm" && staffId) return studentsByCsm(state.students, staffId);
     return state.students;
   }, [state.students, role, staffId]);
+
+  if (role === "coach" && staffId) {
+    return <CoachWorkspace staffId={staffId} />;
+  }
 
   const tabs =
     role === "leadership"
