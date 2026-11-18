@@ -6,6 +6,11 @@ import type { Student, Staff, CallOutcome, ProgressRating } from "./types";
 import type { DemoState } from "./demo-store";
 import { TOTAL_WEEKS } from "./program-data";
 
+function makeVideoLink(studentId: string, week: number): string {
+  const token = Math.random().toString(36).slice(2, 8);
+  return `https://meet.northouse.co/room/${studentId}-w${week}-${token}`;
+}
+
 interface StoreCtx {
   state: DemoState;
   reset: () => void;
@@ -91,16 +96,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
     if (s.weekStatus !== "Ready to Book") return;
+    const videoLink = makeVideoLink(id, week);
     updateStudent(id, (s) => ({
       ...s,
       weekStatus: "Call Booked",
       lastActivityDate: new Date().toISOString(),
+      bookedCall: { week, slot, videoLink },
       sessionNotes: s.sessionNotes,
     }));
     fire(s, "coaching_call_booked", {
       week: String(week),
       slot,
       coachId: s.coachId,
+      videoLink,
     });
   };
 
@@ -138,6 +146,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         weeksCompleted: completed,
         weekStartedDate: nowIso,
         lastActivityDate: nowIso,
+        bookedCall: null,
         healthStatus: health,
         healthReason: reason,
         recoveredCount,
@@ -233,6 +242,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         healthReason: reason,
         atRiskSince: atRisk,
         lastActivityDate: new Date().toISOString(),
+        bookedCall: null,
         sessionNotes: [
           ...s.sessionNotes,
           {
@@ -313,6 +323,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       recoveredCount: 0,
       whatsappLink: input.whatsappLink || "https://chat.whatsapp.com/demo-group-link",
       pipelineStage: "Week 1",
+      bookedCall: null,
       homework: {},
       sessionNotes: [],
       interventions: [],

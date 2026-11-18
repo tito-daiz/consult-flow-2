@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Paperclip,
   FileText,
+  Video,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCoach, coachMetrics } from "@/lib/metrics";
@@ -141,13 +142,26 @@ export function CoachWorkspace({ staffId }: { staffId: string }) {
                     <div className="text-xs text-muted-foreground">Week {s.currentWeek}</div>
                   </div>
                 </div>
-                <button
-                  onClick={() => setSelectedId(s.id)}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:opacity-70"
-                >
-                  Log outcome
-                  <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
-                </button>
+                <div className="flex items-center gap-3">
+                  {s.bookedCall && (
+                    <a
+                      href={s.bookedCall.videoLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:opacity-70"
+                    >
+                      <Video className="h-4 w-4" strokeWidth={1.75} />
+                      Join
+                    </a>
+                  )}
+                  <button
+                    onClick={() => setSelectedId(s.id)}
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:opacity-70"
+                  >
+                    Log outcome
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -216,6 +230,18 @@ function StudentDetailModal({ student, onClose }: { student: Student; onClose: (
             Week {weekContent.week} · {weekContent.title}
           </h3>
           <p className="mt-1 text-[14px] text-muted-foreground">{weekContent.goal}</p>
+          {student.bookedCall && (
+            <a
+              href={student.bookedCall.videoLink}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Join video call
+              <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </a>
+          )}
         </div>
 
         {/* Homework */}

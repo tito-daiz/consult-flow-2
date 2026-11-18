@@ -67,6 +67,7 @@ export interface Student {
   atRiskSince: string | null;
   recoveredCount: number;
   whatsappLink: string;
+  bookedCall: { week: number; slot: string; videoLink: string } | null;
   pipelineStage: string;
   homework: Record<number, HomeworkSubmission>;
   sessionNotes: SessionNote[];

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, MessageCircle, ChevronRight, Calendar, ArrowRight } from "lucide-react";
+import { Lock, MessageCircle, ChevronRight, Calendar, ArrowRight, Video } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS, PROGRAM_NAME } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
@@ -87,6 +87,32 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 <Calendar className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
                 <span className="tabular-nums">Started {started}</span>
               </p>
+              {student.bookedCall && (
+                <a
+                  href={student.bookedCall.videoLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 flex items-center gap-3 rounded-[10px] border border-border bg-background px-4 py-3 transition-colors hover:border-foreground"
+                >
+                  <Video
+                    className="h-[18px] w-[18px] shrink-0 text-foreground"
+                    strokeWidth={1.75}
+                  />
+                  <span className="flex-1">
+                    <span className="block text-[15px] font-semibold text-foreground">
+                      Coaching call booked
+                    </span>
+                    <span className="block text-[13px] tabular-nums text-muted-foreground">
+                      {student.bookedCall.slot}
+                    </span>
+                  </span>
+                  <span className="text-[13px] font-semibold text-foreground">Join</span>
+                  <ArrowRight
+                    className="h-[18px] w-[18px] text-muted-foreground"
+                    strokeWidth={1.75}
+                  />
+                </a>
+              )}
               <Link
                 to="/portal/week/$week"
                 params={{ week: String(student.currentWeek) }}

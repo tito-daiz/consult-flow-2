@@ -60,6 +60,7 @@ const base = (
   sessionNotes: [],
   interventions: [],
   feedbackRatings: [],
+  bookedCall: null,
   ...over,
 });
 
@@ -110,6 +111,11 @@ export const DEMO_STUDENTS: Student[] = [
     avgSessionRating: 4.5,
     feedbackRatings: [4, 5, 4, 5, 4, 5, 4],
     pipelineStage: "Week 7",
+    bookedCall: {
+      week: 7,
+      slot: "Tomorrow · 1:00 PM",
+      videoLink: "https://meet.northouse.co/room/stu-2-w7-demo01",
+    },
   }),
   // Yellow — stalled 8 days, week 3
   base({
@@ -155,6 +161,11 @@ export const DEMO_STUDENTS: Student[] = [
     healthReason: "Stalled 15+ days, 2 no-shows, rating 2",
     atRiskSince: iso(-3),
     pipelineStage: "Week 2",
+    bookedCall: {
+      week: 2,
+      slot: "Friday · 10:30 AM",
+      videoLink: "https://meet.northouse.co/room/stu-4-w2-demo02",
+    },
   }),
   // Red — off track, week 5
   base({
@@ -306,7 +317,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v2";
+const STORAGE_KEY = "ascend-demo-data-v3";
 
 export interface DemoState {
   students: Student[];

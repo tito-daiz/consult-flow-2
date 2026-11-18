@@ -10,6 +10,7 @@ import {
   Lock,
   Send,
   ChevronRight,
+  Video,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
@@ -92,9 +93,23 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
               week's booking.
             </p>
             {callBooked ? (
-              <div className="mt-4 flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
-                <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-                Call booked — homework is now unlocked below.
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
+                  <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
+                  Call booked — homework is now unlocked below.
+                </div>
+                {student.bookedCall && (
+                  <a
+                    href={student.bookedCall.videoLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                  >
+                    <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                    Join video call
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                  </a>
+                )}
               </div>
             ) : (
               <BookingSlots onBook={(slot) => bookCoachingCall(studentId, week, slot)} />
