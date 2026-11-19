@@ -39,6 +39,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {PROGRAM_NAME}
               </span>
             </Link>
+            <nav className="hidden items-center gap-1 sm:flex">
+              <StudentNavLink to="/portal" label="Home" />
+              <StudentNavLink to="/portal/program" label="Program" />
+              <StudentNavLink to="/portal/sessions" label="Sessions" />
+              <StudentNavLink to="/portal/support" label="Support" />
+            </nav>
             <div className="flex items-center gap-3">
               <span className="hidden text-[15px] font-medium text-foreground sm:inline">
                 {user.name}
@@ -58,13 +64,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-border bg-background py-6">
+        <main className="flex-1 pb-20 sm:pb-0">{children}</main>
+        <footer className="hidden border-t border-border bg-background py-6 sm:block">
           <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between px-5 text-[13px] text-muted-foreground sm:px-6">
             <span>{PROGRAM_NAME}</span>
             <span>© 2026</span>
           </div>
         </footer>
+        {/* Mobile bottom nav */}
+        <nav className="fixed bottom-0 left-0 right-0 z-30 flex border-t border-border bg-card sm:hidden">
+          <StudentNavLink to="/portal" label="Home" />
+          <StudentNavLink to="/portal/program" label="Program" />
+          <StudentNavLink to="/portal/sessions" label="Sessions" />
+          <StudentNavLink to="/portal/support" label="Support" />
+        </nav>
       </div>
     );
   }
@@ -142,6 +155,21 @@ function NavLink({ to, label, icon }: { to: string; label: string; icon: ReactNo
       activeProps={{ "data-status": "active" }}
     >
       {icon}
+      {label}
+    </Link>
+  );
+}
+
+function StudentNavLink({ to, label }: { to: string; label: string }) {
+  return (
+    <Link
+      to={to}
+      className={cn(
+        "flex flex-1 items-center justify-center px-2 py-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground",
+        "data-[status=active]:text-foreground data-[status=active]:bg-secondary/60",
+      )}
+      activeProps={{ "data-status": "active" }}
+    >
       {label}
     </Link>
   );

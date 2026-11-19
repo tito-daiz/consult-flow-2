@@ -192,12 +192,12 @@ export function computeHealth(s: Student): {
     status = "Red";
     reason = "Coach marked Off Track";
   }
-  // Low rating
+  // Low rating (from session or weekly check-in — both write to feedbackRatings)
   if (s.lastSessionRating > 0 && s.lastSessionRating <= 2) {
     status = "Red";
     reason = reason
       ? `${reason}, rating ${s.lastSessionRating}/5`
-      : `Low session rating (${s.lastSessionRating}/5)`;
+      : `Low rating (${s.lastSessionRating}/5)`;
   }
   // No-shows
   if (s.noShowCount >= 2) {
@@ -249,7 +249,7 @@ export function coachMetrics(coach: Staff, students: Student[], all: Student[]):
   const active = mine.length;
   const hc = healthCounts(mine);
   const greenPct = active ? Math.round((hc.green / active) * 100) : 0;
-  const ratings = mine.filter((s) => s.feedbackRatings.length).flatMap((s) => s.feedbackRatings);
+  const ratings = mine.filter((s) => s.feedbackRatings.length).flatMap((s) => s.feedbackRatings.map((f) => f.rating));
   const avgRating = ratings.length
     ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10
     : 0;
@@ -325,7 +325,7 @@ export function showRateAll(students: Student[]) {
 export function avgRatingAll(students: Student[]) {
   const ratings = students
     .filter((s) => s.feedbackRatings.length)
-    .flatMap((s) => s.feedbackRatings);
+    .flatMap((s) => s.feedbackRatings.map((f) => f.rating));
   return ratings.length
     ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10
     : 0;
@@ -343,4 +343,30 @@ export function studentsPerStage(students: Student[]) {
     stages[s.pipelineStage] = (stages[s.pipelineStage] ?? 0) + 1;
   }
   return stages;
+}
+
+/**
+ * Coach review overdue — refinement D (CSM dashboard, later phase).
+ * A submission still in "Submitted" state (no feedback) past the promised
+ * turnaround (48 hours for now). Returns the list of overdue submissions.
+ */
+export function coachReviewOverdue(students: Student[], turnaroundHours = 48) {
+  const out: { studentId: string; studentName: string; week: number; hoursLate: number }[] = [];
+  const now = Date.now();
+  for (const s of students) {
+    for (const hw of Object.values(s.homework)) {
+      if (hw.reviewStatus === "Submitted" && !hw.coachFeedback) {
+        const hours = (now - new Date(hw.submittedAt).getTime()) / 3600000;
+        if (hours >= turnaroundHours) {
+          out.push({
+            studentId: s.id,
+            studentName: s.name,
+            week: hw.week,
+            hoursLate: Math.round(hours),
+          });
+        }
+      }
+    }
+  }
+  return out;
 }

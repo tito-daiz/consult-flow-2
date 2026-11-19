@@ -15,8 +15,8 @@
  *   borderline — it is a publishable tracking identifier, NOT an API key or
  *   token — but it is only ever used server-side (in crm.functions.ts), so
  *   it stays server-only to keep it out of the client bundle entirely.
- *   No API key, token, OAuth secret, or service-role credential ever uses a
- *   `VITE_` prefix or appears in client code.
+ *   No API key, token, OAuth secret, or service-role credential ever uses
+ *   a `VITE_` prefix or appears in client code.
  */
 
 /** Read a required env var, throwing a clear error if it is missing. */
@@ -79,6 +79,11 @@ export const publicConfig = {
 
   /** Program display name shown in headers, the login screen, and meta. */
   programName: optionalEnv("VITE_PROGRAM_NAME", "Khallek Msaytar"),
+
+  /** Weekly check-in form/survey ID (production). Used by the check-in
+   *  workflow to write ratings to the contact record. Publishable (form
+   *  embeds are public). Empty in the prototype. */
+  checkinFormId: optionalEnv("VITE_CHECKIN_FORM_ID", ""),
 } as const;
 
 /**

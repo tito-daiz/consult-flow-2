@@ -39,6 +39,7 @@ export function OnboardingModal({
   const [phone, setPhone] = useState("");
   const [program, setProgram] = useState(PROGRAM_NAME);
   const [startDate, setStartDate] = useState(today);
+  const [goal, setGoal] = useState("");
   const [coachId, setCoachId] = useState(coaches[0]?.id ?? "");
   const [csmId, setCsmId] = useState((lockedCsm || csms[0]?.id) ?? "");
   const [whatsappLink, setWhatsappLink] = useState("");
@@ -58,6 +59,7 @@ export function OnboardingModal({
       phone: phone.trim() || "+1 555-0000",
       program,
       startDate: new Date(startDate).toISOString(),
+      goal: goal.trim(),
       coachId,
       csmId,
       whatsappLink: whatsappLink.trim(),
@@ -188,6 +190,14 @@ export function OnboardingModal({
                 </option>
               ))}
             </select>
+          </Field>
+          <Field label="Onboarding goal (their own words)">
+            <input
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+              placeholder="e.g. Land a senior marketing role by June"
+              className={inputCls}
+            />
           </Field>
           <Field label="WhatsApp group link (optional)">
             <input

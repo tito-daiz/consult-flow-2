@@ -19,6 +19,8 @@ interface StoreCtx {
     week: number,
     data: { written: string; link: string; stuckOn: string; fileName?: string | undefined },
   ) => void;
+  submitCheckin: (studentId: string, week: number, rating: number) => void;
+  addCoachFeedback: (studentId: string, week: number, feedback: string) => void;
   submitFeedback: (
     studentId: string,
     week: number,
@@ -48,6 +50,7 @@ interface StoreCtx {
     phone: string;
     program: string;
     startDate: string;
+    goal: string;
     coachId: string;
     csmId: string;
     whatsappLink: string;
@@ -158,6 +161,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             stuckOn: data.stuckOn,
             fileName: data.fileName ?? undefined,
             submittedAt: nowIso,
+            reviewStatus: "Submitted",
           },
         },
         pipelineStage:
@@ -176,26 +180,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const submitFeedback: StoreCtx["submitFeedback"] = (id, week, rating, clear, comment) => {
+  const submitCheckin: StoreCtx["submitCheckin"] = (id, week, rating) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
+    const nowIso = new Date().toISOString();
     updateStudent(id, (s) => {
-      const ratings = [...s.feedbackRatings, rating];
-      const avg = Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10;
+      const ratings = [...s.feedbackRatings, { rating, source: "weekly_checkin" as const, at: nowIso }];
+      const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
       let health = s.healthStatus;
       let reason = s.healthReason;
       let atRisk = s.atRiskSince;
       if (rating <= 2) {
         health = "Red";
-        reason = `Low session rating (${rating}/5)`;
-        atRisk = new Date().toISOString();
+        reason = `Low check-in rating (${rating}/5)`;
+        atRisk = nowIso;
       }
       return {
         ...s,
         lastSessionRating: rating,
         avgSessionRating: avg,
         feedbackRatings: ratings,
-        lastActivityDate: new Date().toISOString(),
+        lastActivityDate: nowIso,
         healthStatus: health,
         healthReason: reason,
         atRiskSince: atRisk,
@@ -204,6 +209,65 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     fire(s, "feedback_received", {
       week: String(week),
       rating: String(rating),
+      source: "weekly_checkin",
+      lowFlag: rating <= 2 ? "true" : "false",
+    });
+  };
+
+  const addCoachFeedback: StoreCtx["addCoachFeedback"] = (id, week, feedback) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    updateStudent(id, (s) => {
+      const hw = s.homework[week];
+      if (!hw) return s;
+      return {
+        ...s,
+        homework: {
+          ...s.homework,
+          [week]: {
+            ...hw,
+            reviewStatus: "Feedback ready",
+            coachFeedback: feedback,
+            feedbackAt: nowIso,
+          },
+        },
+        lastActivityDate: nowIso,
+      };
+    });
+    fire(s, "feedback_ready", { week: String(week) });
+  };
+
+  const submitFeedback: StoreCtx["submitFeedback"] = (id, week, rating, clear, comment) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    updateStudent(id, (s) => {
+      const ratings = [...s.feedbackRatings, { rating, source: "session" as const, at: nowIso }];
+      const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
+      let health = s.healthStatus;
+      let reason = s.healthReason;
+      let atRisk = s.atRiskSince;
+      if (rating <= 2) {
+        health = "Red";
+        reason = `Low session rating (${rating}/5)`;
+        atRisk = nowIso;
+      }
+      return {
+        ...s,
+        lastSessionRating: rating,
+        avgSessionRating: avg,
+        feedbackRatings: ratings,
+        lastActivityDate: nowIso,
+        healthStatus: health,
+        healthReason: reason,
+        atRiskSince: atRisk,
+      };
+    });
+    fire(s, "feedback_received", {
+      week: String(week),
+      rating: String(rating),
+      source: "session",
       clear,
       lowFlag: rating <= 2 ? "true" : "false",
     });
@@ -312,6 +376,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       phone: input.phone,
       program: input.program,
       startDate: input.startDate,
+      goal: input.goal || undefined,
       coachId: input.coachId,
       csmId: input.csmId,
       currentWeek: 1,
@@ -382,6 +447,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         bookCoachingCall,
         bookCsmCall,
         submitHomework,
+        submitCheckin,
+        addCoachFeedback,
         submitFeedback,
         logSessionNote,
         logIntervention,

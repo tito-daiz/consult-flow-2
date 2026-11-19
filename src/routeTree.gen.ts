@@ -14,6 +14,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
+import { Route as PortalProgramRouteImport } from './routes/portal/program'
+import { Route as PortalSessionsRouteImport } from './routes/portal/sessions'
+import { Route as PortalSupportRouteImport } from './routes/portal/support'
 import { Route as PortalWeekWeekRouteImport } from './routes/portal/week/$week'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +44,21 @@ const PortalIndexRoute = PortalIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PortalRoute,
 } as any)
+const PortalProgramRoute = PortalProgramRouteImport.update({
+  id: '/program',
+  path: '/program',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalSessionsRoute = PortalSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalSupportRoute = PortalSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => PortalRoute,
+} as any)
 const PortalWeekWeekRoute = PortalWeekWeekRouteImport.update({
   id: '/week/$week',
   path: '/week/$week',
@@ -52,6 +70,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/ops': typeof OpsRoute
   '/portal': typeof PortalRouteWithChildren
+  '/portal/program': typeof PortalProgramRoute
+  '/portal/sessions': typeof PortalSessionsRoute
+  '/portal/support': typeof PortalSupportRoute
   '/portal/': typeof PortalIndexRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
@@ -59,6 +80,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/ops': typeof OpsRoute
+  '/portal/program': typeof PortalProgramRoute
+  '/portal/sessions': typeof PortalSessionsRoute
+  '/portal/support': typeof PortalSupportRoute
   '/portal': typeof PortalIndexRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
@@ -68,21 +92,43 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/ops': typeof OpsRoute
   '/portal': typeof PortalRouteWithChildren
+  '/portal/program': typeof PortalProgramRoute
+  '/portal/sessions': typeof PortalSessionsRoute
+  '/portal/support': typeof PortalSupportRoute
   '/portal/': typeof PortalIndexRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/ops' | '/portal' | '/portal/' | '/portal/week/$week'
+    | '/'
+    | '/auth'
+    | '/ops'
+    | '/portal'
+    | '/portal/program'
+    | '/portal/sessions'
+    | '/portal/support'
+    | '/portal/'
+    | '/portal/week/$week'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/ops' | '/portal' | '/portal/week/$week'
+  to:
+    | '/'
+    | '/auth'
+    | '/ops'
+    | '/portal/program'
+    | '/portal/sessions'
+    | '/portal/support'
+    | '/portal'
+    | '/portal/week/$week'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/ops'
     | '/portal'
+    | '/portal/program'
+    | '/portal/sessions'
+    | '/portal/support'
     | '/portal/'
     | '/portal/week/$week'
   fileRoutesById: FileRoutesById
@@ -131,6 +177,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/portal/program': {
+      id: '/portal/program'
+      path: '/program'
+      fullPath: '/portal/program'
+      preLoaderRoute: typeof PortalProgramRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/sessions': {
+      id: '/portal/sessions'
+      path: '/sessions'
+      fullPath: '/portal/sessions'
+      preLoaderRoute: typeof PortalSessionsRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/support': {
+      id: '/portal/support'
+      path: '/support'
+      fullPath: '/portal/support'
+      preLoaderRoute: typeof PortalSupportRouteImport
+      parentRoute: typeof PortalRoute
+    }
     '/portal/week/$week': {
       id: '/portal/week/$week'
       path: '/week/$week'
@@ -142,11 +209,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface PortalRouteChildren {
+  PortalProgramRoute: typeof PortalProgramRoute
+  PortalSessionsRoute: typeof PortalSessionsRoute
+  PortalSupportRoute: typeof PortalSupportRoute
   PortalIndexRoute: typeof PortalIndexRoute
   PortalWeekWeekRoute: typeof PortalWeekWeekRoute
 }
 
 const PortalRouteChildren: PortalRouteChildren = {
+  PortalProgramRoute: PortalProgramRoute,
+  PortalSessionsRoute: PortalSessionsRoute,
+  PortalSupportRoute: PortalSupportRoute,
   PortalIndexRoute: PortalIndexRoute,
   PortalWeekWeekRoute: PortalWeekWeekRoute,
 }

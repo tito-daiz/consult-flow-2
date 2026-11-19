@@ -1,7 +1,11 @@
 export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
 
 export type WeekStatus =
-  "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
+  | "Ready to Book"
+  | "Call Booked"
+  | "Homework Open"
+  | "Homework Submitted"
+  | "Complete";
 
 export type HealthStatus = "Green" | "Yellow" | "Red";
 export type CallOutcome = "Showed" | "No-Show" | "Rescheduled";
@@ -15,6 +19,8 @@ export interface Staff {
   color: string;
 }
 
+export type ReviewStatus = "Submitted" | "Feedback ready";
+
 export interface HomeworkSubmission {
   week: number;
   written: string;
@@ -22,6 +28,15 @@ export interface HomeworkSubmission {
   stuckOn: string;
   fileName?: string | undefined;
   submittedAt: string;
+  reviewStatus?: ReviewStatus;
+  coachFeedback?: string;
+  feedbackAt?: string;
+}
+
+export interface FeedbackEntry {
+  rating: number;
+  source: "session" | "weekly_checkin";
+  at: string;
 }
 
 export interface SessionNote {
@@ -51,6 +66,7 @@ export interface Student {
   phone: string;
   program: string;
   startDate: string;
+  goal?: string | undefined;
   coachId: string;
   csmId: string;
   currentWeek: number;
@@ -73,13 +89,20 @@ export interface Student {
   homework: Record<number, HomeworkSubmission>;
   sessionNotes: SessionNote[];
   interventions: Intervention[];
-  feedbackRatings: number[];
+  feedbackRatings: FeedbackEntry[];
 }
 
 export interface WeekContent {
   week: number;
   title: string;
   goal: string;
+  intro?: string;
+  lesson?: {
+    type: "video" | "text";
+    embedUrl?: string;
+    body?: string;
+  };
+  materials?: { label: string; url: string }[];
   homeworkPrompt: string;
   resources: { label: string; type: string }[];
 }
