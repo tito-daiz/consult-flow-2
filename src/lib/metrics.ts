@@ -1,4 +1,4 @@
-import type { Student, Staff, HealthStatus, Announcement } from "./types";
+import type { Student, Staff, HealthStatus, Announcement, HomeworkSubmission } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { daysSince } from "./demo-store";
 

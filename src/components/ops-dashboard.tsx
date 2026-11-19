@@ -50,7 +50,7 @@ import type { AuthRole } from "@/lib/auth";
 
 const HEALTH_COLORS = {
   Green: "oklch(0.604 0.14 124.8)", // signal
-  Yellow: "oklch(0.78 0.14 75)", // semantic ochre
+  Yellow: "oklch(0.508 0.011 107)", // neutral muted (no ochre in the palette)
   Red: "oklch(0.55 0.18 27)", // semantic red
 };
 
@@ -416,10 +416,10 @@ function StudentHealth({
               {recovered.map((s) => (
                 <li
                   key={s.id}
-                  className="flex items-center justify-between rounded-lg bg-success/5 px-3 py-2"
+                  className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2"
                 >
                   <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-success" />
+                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
                     {s.name}
                   </span>
                   <span className="text-xs text-muted-foreground">

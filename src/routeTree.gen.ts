@@ -13,10 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as OpsIndexRouteImport } from './routes/ops.index'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalProgramRouteImport } from './routes/portal/program'
 import { Route as PortalSessionsRouteImport } from './routes/portal/sessions'
 import { Route as PortalSupportRouteImport } from './routes/portal/support'
+import { Route as OpsStudentIdRouteImport } from './routes/ops/student.$id'
 import { Route as PortalWeekWeekRouteImport } from './routes/portal/week/$week'
 
 const IndexRoute = IndexRouteImport.update({
@@ -39,6 +41,11 @@ const PortalRoute = PortalRouteImport.update({
   path: '/portal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpsIndexRoute = OpsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OpsRoute,
+} as any)
 const PortalIndexRoute = PortalIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -59,6 +66,11 @@ const PortalSupportRoute = PortalSupportRouteImport.update({
   path: '/support',
   getParentRoute: () => PortalRoute,
 } as any)
+const OpsStudentIdRoute = OpsStudentIdRouteImport.update({
+  id: '/student/$id',
+  path: '/student/$id',
+  getParentRoute: () => OpsRoute,
+} as any)
 const PortalWeekWeekRoute = PortalWeekWeekRouteImport.update({
   id: '/week/$week',
   path: '/week/$week',
@@ -68,34 +80,39 @@ const PortalWeekWeekRoute = PortalWeekWeekRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/ops': typeof OpsRoute
+  '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/portal/program': typeof PortalProgramRoute
   '/portal/sessions': typeof PortalSessionsRoute
   '/portal/support': typeof PortalSupportRoute
+  '/ops/': typeof OpsIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/ops/student/$id': typeof OpsStudentIdRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/ops': typeof OpsRoute
   '/portal/program': typeof PortalProgramRoute
   '/portal/sessions': typeof PortalSessionsRoute
   '/portal/support': typeof PortalSupportRoute
+  '/ops': typeof OpsIndexRoute
   '/portal': typeof PortalIndexRoute
+  '/ops/student/$id': typeof OpsStudentIdRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/ops': typeof OpsRoute
+  '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/portal/program': typeof PortalProgramRoute
   '/portal/sessions': typeof PortalSessionsRoute
   '/portal/support': typeof PortalSupportRoute
+  '/ops/': typeof OpsIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/ops/student/$id': typeof OpsStudentIdRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
 export interface FileRouteTypes {
@@ -108,17 +125,20 @@ export interface FileRouteTypes {
     | '/portal/program'
     | '/portal/sessions'
     | '/portal/support'
+    | '/ops/'
     | '/portal/'
+    | '/ops/student/$id'
     | '/portal/week/$week'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/ops'
     | '/portal/program'
     | '/portal/sessions'
     | '/portal/support'
+    | '/ops'
     | '/portal'
+    | '/ops/student/$id'
     | '/portal/week/$week'
   id:
     | '__root__'
@@ -129,14 +149,16 @@ export interface FileRouteTypes {
     | '/portal/program'
     | '/portal/sessions'
     | '/portal/support'
+    | '/ops/'
     | '/portal/'
+    | '/ops/student/$id'
     | '/portal/week/$week'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
-  OpsRoute: typeof OpsRoute
+  OpsRoute: typeof OpsRouteWithChildren
   PortalRoute: typeof PortalRouteWithChildren
 }
 
@@ -170,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ops/': {
+      id: '/ops/'
+      path: '/'
+      fullPath: '/ops/'
+      preLoaderRoute: typeof OpsIndexRouteImport
+      parentRoute: typeof OpsRoute
+    }
     '/portal/': {
       id: '/portal/'
       path: '/'
@@ -198,6 +227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalSupportRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/ops/student/$id': {
+      id: '/ops/student/$id'
+      path: '/student/$id'
+      fullPath: '/ops/student/$id'
+      preLoaderRoute: typeof OpsStudentIdRouteImport
+      parentRoute: typeof OpsRoute
+    }
     '/portal/week/$week': {
       id: '/portal/week/$week'
       path: '/week/$week'
@@ -207,6 +243,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface OpsRouteChildren {
+  OpsIndexRoute: typeof OpsIndexRoute
+  OpsStudentIdRoute: typeof OpsStudentIdRoute
+}
+
+const OpsRouteChildren: OpsRouteChildren = {
+  OpsIndexRoute: OpsIndexRoute,
+  OpsStudentIdRoute: OpsStudentIdRoute,
+}
+
+const OpsRouteWithChildren = OpsRoute._addFileChildren(OpsRouteChildren)
 
 interface PortalRouteChildren {
   PortalProgramRoute: typeof PortalProgramRoute
@@ -230,7 +278,7 @@ const PortalRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
-  OpsRoute: OpsRoute,
+  OpsRoute: OpsRouteWithChildren,
   PortalRoute: PortalRouteWithChildren,
 }
 export const routeTree = rootRouteImport

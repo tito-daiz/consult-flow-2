@@ -106,6 +106,17 @@ export const DEMO_STUDENTS: Student[] = [
         at: iso(-7),
       },
     ],
+    homework: {
+      3: {
+        week: 3,
+        written:
+          "Built my vision board and identified 3 target companies. Drafted outreach messages for each.",
+        link: "",
+        stuckOn: "Not sure how to tailor my resume for each company.",
+        submittedAt: iso(-1),
+        reviewStatus: "Submitted",
+      },
+    },
   }),
   // Green — week 7
   base({
@@ -137,6 +148,7 @@ export const DEMO_STUDENTS: Student[] = [
       week: 7,
       slot: "Tomorrow · 1:00 PM",
       videoLink: "https://meet.northouse.co/room/stu-2-w7-demo01",
+      at: iso(1),
     },
   }),
   // Yellow — stalled 8 days, week 3
@@ -200,6 +212,7 @@ export const DEMO_STUDENTS: Student[] = [
       week: 2,
       slot: "Friday · 10:30 AM",
       videoLink: "https://meet.northouse.co/room/stu-4-w2-demo02",
+      at: iso(-15),
     },
   }),
   // Red — off track, week 5
@@ -392,7 +405,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v8";
+const STORAGE_KEY = "ascend-demo-data-v9";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {
@@ -449,6 +462,28 @@ export function resetState() {
 
 export function daysSince(dateIso: string): number {
   return Math.floor((now - new Date(dateIso).getTime()) / day);
+}
+
+/** Derive an ISO datetime from a human-readable slot label (e.g. "Tomorrow · 1:00 PM"). */
+export function slotToIso(slot: string): string {
+  const d = new Date();
+  const lower = slot.toLowerCase();
+  let days = 2;
+  if (lower.includes("today")) days = 0;
+  else if (lower.includes("tomorrow")) days = 1;
+  d.setTime(d.getTime() + days * day);
+  const m = slot.match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
+  if (m) {
+    const hh = m[1] ?? "9";
+    const mm = m[2] ?? "00";
+    const ap = (m[3] ?? "am").toUpperCase();
+    let h = parseInt(hh, 10);
+    const min = parseInt(mm, 10);
+    if (ap === "PM" && h < 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    d.setHours(h, min, 0, 0);
+  }
+  return d.toISOString();
 }
 
 export { TOTAL_WEEKS };

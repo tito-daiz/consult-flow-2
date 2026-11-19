@@ -1,29 +1,16 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
-import { OpsDashboard } from "@/components/ops-dashboard";
 
 export const Route = createFileRoute("/ops")({
-  head: () => ({
-    meta: [
-      { title: "Command Center — Khallek Msaytar" },
-      {
-        name: "description",
-        content: "Operations command center: student health, coach performance, CSM productivity.",
-      },
-      { property: "og:title", content: "Command Center — Khallek Msaytar" },
-      {
-        property: "og:description",
-        content: "Operations command center: student health, coach performance, CSM productivity.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: OpsRoute,
+  component: OpsLayout,
 });
 
-function OpsRoute() {
+/**
+ * Layout for all /ops routes. Owns the staff-only auth gate and renders
+ * <Outlet /> so nested pages (/ops and /ops/student/$id) can mount.
+ */
+function OpsLayout() {
   const { user, ready } = useAuth();
   const navigate = useNavigate();
 
@@ -41,5 +28,5 @@ function OpsRoute() {
     );
   }
 
-  return <OpsDashboard role={user.role} staffId={user.staffId} />;
+  return <Outlet />;
 }

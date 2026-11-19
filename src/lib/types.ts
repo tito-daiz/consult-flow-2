@@ -13,6 +13,8 @@ export interface Staff {
   email: string;
   role: "coach" | "csm";
   color: string;
+  /** Phase 3: "I'm away" date ranges for availability. */
+  awayDates?: { from: string; to: string }[] | undefined;
 }
 
 export type ReviewStatus = "Submitted" | "Feedback ready";
@@ -28,6 +30,10 @@ export interface HomeworkSubmission {
   coachFeedback?: string;
   feedbackAt?: string;
   feedbackViewedAt?: string;
+  /** Phase 4: "one thing to focus on" line. */
+  feedbackFocusPoint?: string | undefined;
+  /** Phase 4: optional video feedback URL. */
+  feedbackVideoUrl?: string | undefined;
 }
 
 /** Program lifecycle status, shared by the portal and the CSM dashboard. */
@@ -62,6 +68,8 @@ export interface FeedbackEntry {
   rating: number;
   source: "session" | "weekly_checkin";
   at: string;
+  /** Which week this rating belongs to (weekly check-ins). */
+  week?: number | undefined;
 }
 
 export interface SessionNote {
@@ -72,6 +80,10 @@ export interface SessionNote {
   notes: string;
   coachId: string;
   at: string;
+  /** Phase 2: shared summary the student sees on their week page. */
+  sharedSummary?: string | undefined;
+  /** Phase 2: up to 3 action items the student sees. */
+  actionItems?: string[] | undefined;
 }
 
 /** A coach's handoff flag to the CSM (open until resolved). */
@@ -80,6 +92,8 @@ export interface CoachFlag {
   flaggedAt: string;
   flaggedBy: string;
   resolvedAt?: string | undefined;
+  /** Phase 2: CSM's note when resolving the flag. */
+  resolutionNote?: string | undefined;
 }
 
 export interface Intervention {
@@ -90,6 +104,8 @@ export interface Intervention {
   followUpDate?: string | undefined;
   csmId: string;
   at: string;
+  /** Phase 2: whether to share this intervention note with the coach. */
+  shareWithCoach?: boolean | undefined;
 }
 
 export interface Student {
@@ -117,7 +133,7 @@ export interface Student {
   atRiskSince: string | null;
   recoveredCount: number;
   whatsappLink: string;
-  bookedCall: { week: number; slot: string; videoLink: string } | null;
+  bookedCall: { week: number; slot: string; videoLink: string; at?: string | undefined } | null;
   pipelineStage: string;
   homework: Record<number, HomeworkSubmission>;
   sessionNotes: SessionNote[];

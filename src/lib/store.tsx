@@ -1,7 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { trackCrmEvent } from "./crm.functions";
-import { loadState, saveState, freshDemoState, resetState, daysSince } from "./demo-store";
+import {
+  loadState,
+  saveState,
+  freshDemoState,
+  resetState,
+  daysSince,
+  slotToIso,
+} from "./demo-store";
 import type { Student, Staff, CallOutcome, ProgressRating } from "./types";
 import type { DemoState } from "./demo-store";
 import { TOTAL_WEEKS } from "./program-data";
@@ -115,7 +122,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...s,
       weekStatus: "Call Booked",
       lastActivityDate: new Date().toISOString(),
-      bookedCall: { week, slot, videoLink },
+      bookedCall: { week, slot, videoLink, at: slotToIso(slot) },
       sessionNotes: s.sessionNotes,
       // Auto-resolve an open time request when a coaching call is booked (Part B1).
       timeRequest:
@@ -205,7 +212,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateStudent(id, (s) => {
       const ratings = [
         ...s.feedbackRatings,
-        { rating, source: "weekly_checkin" as const, at: nowIso },
+        { rating, source: "weekly_checkin" as const, at: nowIso, week },
       ];
       const avg =
         Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
@@ -327,7 +334,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         healthReason: reason,
         atRiskSince: atRisk,
         lastActivityDate: new Date().toISOString(),
-        bookedCall: null,
         sessionNotes: [
           ...s.sessionNotes,
           {
