@@ -7,7 +7,7 @@ export type WeekStatus =
   | "Homework Submitted"
   | "Complete";
 
-export type HealthStatus = "Green" | "Yellow" | "Red";
+export type HealthStatus = "Green" | "Yellow" | "Red" | "Paused";
 export type CallOutcome = "Showed" | "No-Show" | "Rescheduled";
 export type ProgressRating = "On Track" | "Needs Support" | "Off Track";
 
@@ -31,6 +31,35 @@ export interface HomeworkSubmission {
   reviewStatus?: ReviewStatus;
   coachFeedback?: string;
   feedbackAt?: string;
+  feedbackViewedAt?: string;
+}
+
+/** Program lifecycle status, shared by the portal and the CSM dashboard. */
+export type ProgramStatus = "active" | "paused" | "complete";
+
+/** A student's request for a different coaching-call time (Part B1). */
+export interface TimeRequest {
+  week: number;
+  requestedAt: string;
+  preferredTimes: string;
+  note: string;
+  /** Set when a coaching call is booked, so the request auto-resolves. */
+  resolvedAt?: string | undefined;
+}
+
+/** A CSM/admin manual homework unlock without a booked call (Part B2). */
+export interface ManualUnlock {
+  week: number;
+  unlockedAt: string;
+  reason: string;
+  csmId: string;
+}
+
+/** A program-wide announcement shown on the student home screen. */
+export interface Announcement {
+  id: string;
+  text: string;
+  activeUntil: string;
 }
 
 export interface FeedbackEntry {
@@ -90,6 +119,11 @@ export interface Student {
   sessionNotes: SessionNote[];
   interventions: Intervention[];
   feedbackRatings: FeedbackEntry[];
+  /** Program lifecycle (Level 1: active / paused / complete). */
+  programStatus: ProgramStatus;
+  pausedUntil?: string | undefined;
+  timeRequest?: TimeRequest | null;
+  manualUnlock?: ManualUnlock | null;
 }
 
 export interface WeekContent {
@@ -115,4 +149,10 @@ export interface Session {
   type: "coaching" | "csm";
   at: string;
   outcome: CallOutcome | "Upcoming";
+  /** Human-readable slot label, e.g. "Tomorrow · 10:00 AM". */
+  slot?: string | undefined;
+  /** Per-appointment video link. */
+  videoLink?: string | undefined;
+  /** Staff id for a CSM support call (coaching calls use coachId). */
+  csmId?: string | undefined;
 }

@@ -44,6 +44,17 @@ interface StoreCtx {
   ) => void;
   markRecovery: (studentId: string) => void;
   stampLogin: (studentId: string) => void;
+  markFeedbackViewed: (studentId: string, week: number) => void;
+  requestCoachingTime: (
+    studentId: string,
+    week: number,
+    preferredTimes: string,
+    note: string,
+  ) => void;
+  manualUnlockHomework: (studentId: string, week: number, reason: string) => void;
+  setProgramStatus: (studentId: string, status: "active" | "paused", until?: string) => void;
+  setAnnouncement: (text: string, activeUntil: string) => void;
+  clearAnnouncement: () => void;
   onboardStudent: (input: {
     name: string;
     email: string;
@@ -104,6 +115,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       lastActivityDate: new Date().toISOString(),
       bookedCall: { week, slot, videoLink },
       sessionNotes: s.sessionNotes,
+      // Auto-resolve an open time request when a coaching call is booked (Part B1).
+      timeRequest:
+        s.timeRequest && !s.timeRequest.resolvedAt
+          ? { ...s.timeRequest, resolvedAt: new Date().toISOString() }
+          : s.timeRequest ?? null,
     }));
     fire(s, "coaching_call_booked", {
       week: String(week),
@@ -366,6 +382,110 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const markFeedbackViewed: StoreCtx["markFeedbackViewed"] = (id, week) => {
+    updateStudent(id, (s) => {
+      const hw = s.homework[week];
+      if (!hw) return s;
+      return {
+        ...s,
+        homework: {
+          ...s.homework,
+          [week]: { ...hw, feedbackViewedAt: new Date().toISOString() },
+        },
+      };
+    });
+  };
+
+  const requestCoachingTime: StoreCtx["requestCoachingTime"] = (
+    id,
+    week,
+    preferredTimes,
+    note,
+  ) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    updateStudent(id, (s) => ({
+      ...s,
+      timeRequest: { week, requestedAt: nowIso, preferredTimes, note },
+      lastActivityDate: nowIso,
+    }));
+    fire(s, "coaching_time_requested", {
+      week: String(week),
+      preferredTimes,
+      note,
+      csmId: s.csmId,
+    });
+  };
+
+  const manualUnlockHomework: StoreCtx["manualUnlockHomework"] = (id, week, reason) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    updateStudent(id, (s) => ({
+      ...s,
+      manualUnlock: { week, unlockedAt: nowIso, reason, csmId: s.csmId },
+      lastActivityDate: nowIso,
+    }));
+    logIntervention(id, "Manual homework unlock", "CSM unlocked homework", reason);
+    fire(s, "homework_manually_unlocked", {
+      week: String(week),
+      reason,
+      csmId: s.csmId,
+    });
+  };
+
+  const setProgramStatus: StoreCtx["setProgramStatus"] = (id, status, until) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    updateStudent(id, (s) => {
+      // When pausing, shift the current week's start date forward by the
+      // pause length so the student doesn't instantly appear "behind"
+      // when the pause ends.
+      let weekStartedDate = s.weekStartedDate;
+      if (status === "paused" && until) {
+        const pauseDays =
+          Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
+        weekStartedDate = new Date(
+          new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
+        ).toISOString();
+      }
+      return {
+        ...s,
+        programStatus: status,
+        pausedUntil: status === "paused" ? until ?? undefined : undefined,
+        weekStartedDate,
+      };
+    });
+    fire(
+      s,
+      status === "paused" ? "program_paused" : "program_resumed",
+      status === "paused" ? { until: until ?? "" } : {},
+    );
+  };
+
+  const setAnnouncement: StoreCtx["setAnnouncement"] = (text, activeUntil) => {
+    setState((prev) => {
+      const next: DemoState = {
+        ...prev,
+        announcements: [
+          { id: `ann-${Date.now()}`, text: text.trim(), activeUntil: new Date(activeUntil).toISOString() },
+        ],
+      };
+      saveState(next);
+      return next;
+    });
+  };
+
+  const clearAnnouncement: StoreCtx["clearAnnouncement"] = () => {
+    setState((prev) => {
+      const next: DemoState = { ...prev, announcements: [] };
+      saveState(next);
+      return next;
+    });
+  };
+
   const onboardStudent: StoreCtx["onboardStudent"] = (input) => {
     const id = `stu-${Date.now()}`;
     const nowIso = new Date().toISOString();
@@ -400,6 +520,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sessionNotes: [],
       interventions: [],
       feedbackRatings: [],
+      programStatus: "active",
+      timeRequest: null,
+      manualUnlock: null,
     };
     setState((prev) => {
       const next: DemoState = {
@@ -454,6 +577,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logIntervention,
         markRecovery,
         stampLogin,
+        markFeedbackViewed,
+        requestCoachingTime,
+        manualUnlockHomework,
+        setProgramStatus,
+        setAnnouncement,
+        clearAnnouncement,
         onboardStudent,
         onboardStaff,
       }}

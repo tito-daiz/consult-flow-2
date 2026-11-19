@@ -72,6 +72,19 @@ export function HealthBadge({
       </span>
     );
   }
+  if (status === "Paused") {
+    return (
+      <span className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+        <span
+          className="h-2 w-2 rounded-full border-2 border-muted-foreground"
+          style={{ borderColor: "var(--muted-foreground)" }}
+          aria-hidden
+        />
+        {size === "md" ? "Paused" : "P"}
+        {reason && <span className="font-normal">— {reason}</span>}
+      </span>
+    );
+  }
   // Red
   return (
     <span className="inline-flex items-center gap-2 text-[13px] font-bold uppercase text-foreground">

@@ -38,6 +38,12 @@ truth.
 | `sessionNotes` | (form submissions) | Form: "Coach Session Notes" | Internal form |
 | `interventions` | (tasks + notes) | Tasks + internal notes | CSM Intervention Log |
 | `feedbackRatings` | (survey submissions) | Survey: "Post-Session Feedback" | |
+| `programStatus` | Program Status | Dropdown: Active / Paused / Complete | Drives portal next-step engine + CSM dashboard suppression |
+| `pausedUntil` | Paused Until | Date | Pause end; auto-resume when reached |
+| `timeRequest` | Time Request Status + Time Request Week + Time Request Note | Dropdown: None / Requested / Resolved + Number + Text | Student-requested different coaching time (Part B1) |
+| `manualUnlock` | Homework Manually Unlocked | Dropdown: Yes / No + intervention log | CSM exception unlock (Part B2) |
+| `feedbackViewedAt` (homework) | Feedback Viewed At | Date / tag | Tracks unread feedback for the next-step engine |
+| `announcements` | (manual field or admin tool) | Text + active-until date | Program announcement on Home |
 
 ---
 
@@ -115,6 +121,9 @@ previously Red increments Recovered Count + tags "recovered".
 | Booked call missed | Calendar no-show outcome | No-Show Count +1, task on CSM, rebooking message |
 | Stuck on same week 2+ weeks | Timer off Week Started Date | Task on CSM |
 | Low check-in score | Survey submission, rating ≤ 2 | Set Red, task on CSM + leadership |
+| Time request overdue | Open time request > 1 business day | CSM Today queue item (not a student health flag) |
+| Pause ending | 2 days before pausedUntil | CSM Today queue item: "check in before they restart" |
+| Coach review overdue | Homework "Submitted" > 48 hours, no feedback | CSM Today queue item (refinement D) |
 
 **Delivery:** in-dashboard tasks only (no individual alert emails/SMS).
 Optional: one morning summary email per CSM listing their Today queue.
@@ -168,6 +177,7 @@ per student per reason; auto-close on condition resolution.
 - Green: filled Signal `#6F8F1E` dot + "Green"
 - Amber: hollow circle (2px `#66665F` border) + "Amber"
 - Red: filled `#B3261E` dot + "RED" bold uppercase
+- Paused: hollow circle + "Paused" (excluded from G/Y/R counts)
 - Always followed by the reason string. Status never relies on colour alone.
 - `#B3261E` is used **only** on the CSM/ops dashboard, never in the student
   portal.
@@ -183,14 +193,24 @@ per student per reason; auto-close on condition resolution.
 - Student profile (custom page on contact) ✅ prototype
 - Follow-up tasks (tasks + auto-close) ✅ prototype
 - Login tracking (Last Login field + script) ✅ prototype (simulated)
+- Next-step engine (`computeNextStep`) ✅ prototype
+- Time request fallback (Part B1) ✅ prototype
+- Manual homework unlock (Part B2) ✅ prototype
+- Program pause/resume ✅ prototype
+- Announcements (with active-until) ✅ prototype
+- Homework draft autosave (debounced, localStorage) ✅ prototype
+- Homework form unlocked by coaching call OR manual unlock (display only) ✅ prototype
 
 ### Phase 2 — Communication & milestones (Low–Medium)
 - Segment messaging (smart list + bulk action + merge fields)
 - Call prep brief (pre-appointment workflow summary)
 - Milestone check-ins (workflow off week-unlock events) ✅ prototype
 - Coach handoff flags (Coach Concern field + internal notes)
+- Time zone field (for session times)
 
 ### Phase 3 — Reporting & renewals (Medium)
 - Wins log (custom object or notes tagged "Win" — keeps full history)
 - Renewal pipeline (SECOND pipeline, separate from Student Journey)
 - Program insights (reporting widgets; counts by status, not avg score)
+- Coach review overdue alert (refinement D) ✅ prototype (noted for later phase)
+- Graduation certificate (Level 4)

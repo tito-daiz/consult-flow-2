@@ -1,17 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, MessageCircle, ChevronRight, Calendar, ArrowRight, Video } from "lucide-react";
+import { Lock, MessageCircle, ChevronRight, ArrowRight, Video } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { getWeekContent, TOTAL_WEEKS, PROGRAM_NAME } from "@/lib/program-data";
-import { weekLocked } from "@/lib/metrics";
+import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { weekLocked, computeNextStep } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
-import type { Student } from "@/lib/types";
+import type { Student, Staff } from "@/lib/types";
 
 const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("");
+  name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
   const { getStudent, state, bookCsmCall } = useStore();
@@ -25,11 +21,17 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
   const csm = state.staff.find((s) => s.id === student.csmId);
   const content = getWeekContent(student.currentWeek);
   const firstName = student.name.split(" ")[0];
-  const started = new Date(student.weekStartedDate).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-  const ctaLabel = weekCtaLabel(student);
+  const coachFirst = coach?.name.split(" ")[0] ?? "your coach";
+  const csmFirst = csm?.name.split(" ")[0] ?? "your CSM";
+  const next = computeNextStep(student, coach?.name ?? "", csm?.name ?? "");
+
+  // Active announcement
+  const announcement = state.announcements.find(
+    (a) => new Date(a.activeUntil).getTime() > Date.now(),
+  );
+
+  // Compact "your next call" summary for the right column
+  const nextCall = student.bookedCall;
 
   return (
     <div className="portal">
@@ -42,12 +44,21 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
           <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.05] text-foreground sm:text-[44px]">
             Welcome back, {firstName}
           </h1>
+          {student.goal && (
+            <p className="mt-2 text-[15px] text-foreground/80" style={{ color: "var(--ink-muted)" }}>
+              Your goal: {student.goal}
+            </p>
+          )}
 
           {/* 12-segment progress track */}
           <div className="mt-6 flex gap-1">
             {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => {
               const st =
-                w < student.currentWeek ? "done" : w === student.currentWeek ? "current" : "future";
+                w < student.currentWeek
+                  ? "done"
+                  : w === student.currentWeek
+                    ? "current"
+                    : "future";
               return (
                 <div
                   key={w}
@@ -69,10 +80,18 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 
       {/* ---------- MAIN AREA ---------- */}
       <div className="mx-auto w-full max-w-[1120px] px-5 py-8 sm:px-6">
+        {/* Active announcement */}
+        {announcement && (
+          <div className="mb-6 rounded-[8px] border border-border bg-card px-5 py-3 text-[15px] text-foreground">
+            <span className="section-label mr-2 align-middle">ANNOUNCEMENT</span>
+            {announcement.text}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.86fr_1fr]">
           {/* ---------- LEFT COLUMN ---------- */}
-          <div className="space-y-12">
-            {/* THIS WEEK */}
+          <div className="space-y-6">
+            {/* THIS WEEK — the next-step engine card */}
             <div className="card-shadow rounded-[14px] border border-border bg-card p-6">
               <div className="section-label">THIS WEEK</div>
               <div className="card-ink mt-3 inline-block rounded-lg px-4 pb-2.5 pt-1.5">
@@ -81,64 +100,73 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 </span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
-                {content.homeworkPrompt}
+                {next.message}
               </p>
-              <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                <Calendar className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
-                <span className="tabular-nums">Started {started}</span>
-              </p>
-              {student.bookedCall && (
-                <a
-                  href={student.bookedCall.videoLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 flex items-center gap-3 rounded-[10px] border border-border bg-background px-4 py-3 transition-colors hover:border-foreground"
-                >
-                  <Video
-                    className="h-[18px] w-[18px] shrink-0 text-foreground"
-                    strokeWidth={1.75}
-                  />
-                  <span className="flex-1">
-                    <span className="block text-[15px] font-semibold text-foreground">
-                      Coaching call booked
-                    </span>
-                    <span className="block text-[13px] tabular-nums text-muted-foreground">
-                      {student.bookedCall.slot}
-                    </span>
-                  </span>
-                  <span className="text-[13px] font-semibold text-foreground">Join</span>
-                  <ArrowRight
-                    className="h-[18px] w-[18px] text-muted-foreground"
-                    strokeWidth={1.75}
-                  />
-                </a>
+              {next.secondaryLine && (
+                <p className="mt-2 text-[14px] text-muted-foreground">{next.secondaryLine}</p>
               )}
               <Link
-                to="/portal/week/$week"
-                params={{ week: String(student.currentWeek) }}
+                to={next.ctaTo ?? "/portal/program"}
                 className="btn-primary mt-6 w-full sm:w-auto"
               >
-                {ctaLabel}
+                {next.ctaLabel}
                 <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </Link>
             </div>
 
-            {/* ROADMAP */}
+            {/* "View full program" quiet link — full roadmap lives on Program */}
             <div>
-              <h2 className="font-display text-2xl font-extrabold leading-tight text-foreground">
-                Your 12-week roadmap
-              </h2>
-              <div className="mt-4 overflow-hidden rounded-[14px] border border-border bg-card">
-                {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((week) => (
-                  <RoadmapRow key={week} week={week} student={student} first={week === 1} />
-                ))}
-              </div>
+              <Link
+                to="/portal/program"
+                className="inline-flex items-center gap-1 text-[14px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                View full program
+                <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+              </Link>
             </div>
           </div>
 
           {/* ---------- RIGHT COLUMN ---------- */}
           <div className="space-y-6">
             <div className="section-label">YOUR SUPPORT</div>
+
+            {/* Your next call — compact summary (booking lives on Sessions) */}
+            <div className="rounded-[14px] border border-border bg-card p-6">
+              <div className="section-label">YOUR NEXT CALL</div>
+              {nextCall ? (
+                <div className="mt-3 space-y-3">
+                  <div>
+                    <div className="text-[15px] font-semibold text-foreground">
+                      Coaching call — Week {nextCall.week}
+                    </div>
+                    <div className="text-[13px] tabular-nums text-muted-foreground">
+                      {nextCall.slot}
+                    </div>
+                  </div>
+                  <a
+                    href={nextCall.videoLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:border-foreground"
+                  >
+                    <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                    Join video call
+                  </a>
+                </div>
+              ) : (
+                <p className="mt-3 text-[14px] text-muted-foreground">
+                  No call booked yet. Book your Week {student.currentWeek} coaching call or a
+                  support call on the Sessions page.
+                </p>
+              )}
+              <Link
+                to="/portal/sessions"
+                className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-foreground transition-colors hover:opacity-70"
+              >
+                Book a support call with {csmFirst}
+                <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+              </Link>
+            </div>
 
             {/* Coach */}
             <div className="rounded-[14px] border border-border bg-card p-6">
@@ -185,17 +213,12 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
               <p className="mt-3 text-[15px] text-muted-foreground">
                 Book a support call any time, whatever week you're on.
               </p>
-              <div className="mt-4 space-y-2">
-                {CSM_SLOTS.map((slot) => (
-                  <button
-                    key={slot}
-                    onClick={() => bookCsmCall(studentId, slot)}
-                    className="btn-secondary tabular-nums"
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
+              <Link
+                to="/portal/sessions"
+                className="btn-secondary mt-4 tabular-nums"
+              >
+                Book a support call with {csmFirst}
+              </Link>
             </div>
 
             {/* WhatsApp */}
@@ -224,110 +247,5 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
         </div>
       </div>
     </div>
-  );
-}
-
-const CSM_SLOTS = [
-  "Tomorrow · 10:00 AM",
-  "Tomorrow · 2:00 PM",
-  "Friday · 11:00 AM",
-  "Friday · 3:30 PM",
-];
-
-function weekCtaLabel(student: Student): string {
-  switch (student.weekStatus) {
-    case "Ready to Book":
-      return "Book your call";
-    case "Call Booked":
-      return "Open week";
-    case "Homework Open":
-      return "Submit homework";
-    case "Homework Submitted":
-      return "Open week";
-    case "Complete":
-      return "Open week";
-    default:
-      return "Open week";
-  }
-}
-
-type RoadmapState = "complete" | "current" | "ready" | "locked";
-
-function roadmapState(student: Student, week: number): RoadmapState {
-  if (week < student.currentWeek) return "complete";
-  if (week === student.currentWeek) return "current";
-  if (weekLocked(student, week)) return "locked";
-  return "ready";
-}
-
-function RoadmapRow({ week, student, first }: { week: number; student: Student; first: boolean }) {
-  const content = getWeekContent(week);
-  const state = roadmapState(student, week);
-  const isCurrent = state === "current";
-  const isLocked = state === "locked";
-
-  return (
-    <Link
-      to="/portal/week/$week"
-      params={{ week: String(week) }}
-      className={cn(
-        "flex items-center justify-between px-5 py-3.5 transition-colors",
-        !first && "border-t border-border",
-        isCurrent && "bg-accent/18",
-        !isLocked && "hover:bg-background",
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
-          {String(week).padStart(2, "0")}
-        </span>
-        <span
-          className={cn(
-            "truncate text-[15px]",
-            isCurrent
-              ? "font-semibold text-foreground"
-              : isLocked
-                ? "text-locked"
-                : "text-foreground",
-          )}
-        >
-          {content.title}
-        </span>
-      </div>
-      <StatusIndicator state={state} />
-    </Link>
-  );
-}
-
-function StatusIndicator({ state }: { state: RoadmapState }) {
-  if (state === "complete") {
-    return (
-      <span className="flex shrink-0 items-center gap-2 text-[13px] text-muted-foreground">
-        <span className="h-2 w-2 rounded-full bg-foreground" />
-        Complete
-      </span>
-    );
-  }
-  if (state === "current") {
-    return (
-      <span className="flex shrink-0 items-center gap-2 text-[13px] font-semibold text-foreground">
-        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
-        Homework open
-      </span>
-    );
-  }
-  if (state === "ready") {
-    return (
-      <span className="flex shrink-0 items-center gap-2 text-[13px] text-muted-foreground">
-        <span className="h-2 w-2 rounded-full bg-foreground" />
-        Ready to book
-      </span>
-    );
-  }
-  return (
-    <span className="flex shrink-0 items-center gap-2 text-[13px] text-locked">
-      <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-      Locked
-    </span>
   );
 }

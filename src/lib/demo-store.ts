@@ -1,4 +1,4 @@
-import type { Student, Staff, Session } from "./types";
+import type { Student, Staff, Session, Announcement } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 
 const now = Date.now();
@@ -63,6 +63,9 @@ const base = (
   interventions: [],
   feedbackRatings: [],
   bookedCall: null,
+  programStatus: "active",
+  timeRequest: null,
+  manualUnlock: null,
   ...over,
 });
 
@@ -384,12 +387,21 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v5";
+const STORAGE_KEY = "ascend-demo-data-v6";
+
+export const DEMO_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: "ann-1",
+    text: "No group call this Thursday — enjoy the long weekend.",
+    activeUntil: new Date(now + 5 * 86400000).toISOString(),
+  },
+];
 
 export interface DemoState {
   students: Student[];
   staff: Staff[];
   sessions: Session[];
+  announcements: Announcement[];
 }
 
 export function freshDemoState(): DemoState {
@@ -397,6 +409,7 @@ export function freshDemoState(): DemoState {
     students: structuredClone(DEMO_STUDENTS),
     staff: structuredClone(DEMO_STAFF),
     sessions: structuredClone(DEMO_SESSIONS),
+    announcements: structuredClone(DEMO_ANNOUNCEMENTS),
   };
 }
 

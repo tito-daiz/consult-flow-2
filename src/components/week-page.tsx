@@ -13,12 +13,14 @@ import {
   Video,
   Download,
   MessageSquare,
+  Clock,
+  ArrowRight,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
-import { weekLocked } from "@/lib/metrics";
+import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
-import type { WeekStatus } from "@/lib/types";
+import type { WeekStatus, HomeworkSubmission } from "@/lib/types";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
   "Ready to Book": "Ready to book",
@@ -29,7 +31,8 @@ const STATUS_LABEL: Record<WeekStatus, string> = {
 };
 
 export function WeekPage({ studentId, week }: { studentId: string; week: number }) {
-  const { getStudent, bookCoachingCall, submitHomework, submitCheckin } = useStore();
+  const { getStudent, bookCoachingCall, submitHomework, submitCheckin, requestCoachingTime, markFeedbackViewed } =
+    useStore();
   const student = getStudent(studentId);
   const content = getWeekContent(week);
 
@@ -39,17 +42,21 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
 
   const locked = weekLocked(student, week);
   const isCurrent = week === student.currentWeek;
-  const callBooked =
-    isCurrent &&
-    (student.weekStatus === "Call Booked" ||
-      student.weekStatus === "Homework Open" ||
-      student.weekStatus === "Homework Submitted");
+  const formUnlocked = homeworkFormUnlocked(student, week);
   const homeworkSubmitted = isCurrent && student.weekStatus === "Homework Submitted";
   const alreadySubmitted = !!student.homework[week];
   const hw = student.homework[week];
+  const timeRequested = isCurrent && !!student.timeRequest && !student.timeRequest.resolvedAt;
+
+  // Stamp feedback as viewed when the student opens a week with ready, unread feedback.
+  useEffect(() => {
+    if (hw?.reviewStatus === "Feedback ready" && hw.feedbackAt && (!hw.feedbackViewedAt || hw.feedbackViewedAt < hw.feedbackAt)) {
+      markFeedbackViewed(studentId, week);
+    }
+  }, [hw, studentId, week, markFeedbackViewed]);
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-[820px] space-y-6 px-5 py-8 sm:px-6">
       <Link
         to="/portal/program"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -58,13 +65,11 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
         Back to program
       </Link>
 
-      {/* Week header */}
+      {/* Block 1 — About this week */}
       <div className="rounded-[14px] border border-border bg-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="section-label">
-              WEEK {week} OF {TOTAL_WEEKS}
-            </div>
+            <div className="section-label">WEEK {week} OF {TOTAL_WEEKS}</div>
             <h1 className="mt-2 font-display text-[24px] font-extrabold leading-tight text-foreground">
               {content.title}
             </h1>
@@ -83,15 +88,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
         <LockedNotice week={week} currentWeek={student.currentWeek} />
       ) : (
         <>
-          {/* Intro */}
-          {content.intro && (
-            <div className="rounded-[14px] border border-border bg-card p-6">
-              <div className="section-label">INTRODUCTION</div>
-              <p className="mt-3 text-[16px] leading-relaxed text-foreground">{content.intro}</p>
-            </div>
-          )}
-
-          {/* Lesson */}
+          {/* Block 2 — Lesson */}
           {content.lesson && (
             <div className="rounded-[14px] border border-border bg-card p-6">
               <div className="section-label">LESSON</div>
@@ -109,19 +106,17 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 </div>
               ) : null}
               {content.lesson.body && (
-                <p className="mt-4 text-[16px] leading-relaxed text-foreground">
-                  {content.lesson.body}
-                </p>
+                <p className="mt-4 text-[16px] leading-relaxed text-foreground">{content.lesson.body}</p>
               )}
             </div>
           )}
 
-          {/* Materials */}
-          {content.materials && content.materials.length > 0 && (
+          {/* Block 3 — Materials (one card, merged with resources) */}
+          {(content.materials?.length || content.resources.length > 0) && (
             <div className="rounded-[14px] border border-border bg-card p-6">
               <div className="section-label">MATERIALS</div>
               <div className="mt-4 flex flex-wrap gap-2">
-                {content.materials.map((m) => (
+                {content.materials?.map((m) => (
                   <a
                     key={m.label}
                     href={m.url}
@@ -133,86 +128,99 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                     {m.label}
                   </a>
                 ))}
+                {content.resources.map((r) => (
+                  <span
+                    key={r.label}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3 py-2 text-[14px] text-foreground"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                    {r.label}
+                    <span className="text-xs text-muted-foreground">· {r.type}</span>
+                  </span>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Section A — Book call */}
-          <Section
-            step="A"
-            title="Book this week's coaching call"
-            icon={<CalendarPlus className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.5} />}
-          >
-            <p className="text-[15px] text-muted-foreground">
-              This booking routes to your assigned coach. Submitting your homework unlocks the next
-              week's booking.
+          {/* Block 4 — Book your coaching call */}
+          <div className="rounded-[14px] border border-border bg-card p-6">
+            <div className="section-label">BOOK YOUR COACHING CALL</div>
+            <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
+              Book this week's coaching call with {(student.coachId && "your coach") || "your coach"}
+            </h2>
+            <p className="mt-2 text-[15px] text-muted-foreground">
+              This booking routes to your assigned coach. Booking it unlocks your homework submission.
             </p>
-            {callBooked ? (
+
+            {student.bookedCall && student.bookedCall.week === week ? (
               <div className="mt-4 space-y-3">
                 <div className="flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
                   <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
                   Call booked — homework is now unlocked below.
                 </div>
-                {student.bookedCall && (
-                  <a
-                    href={student.bookedCall.videoLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
-                  >
-                    <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
-                    Join video call
-                    <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
-                  </a>
-                )}
+                <a
+                  href={student.bookedCall.videoLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                >
+                  <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                  Join video call
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                </a>
+              </div>
+            ) : timeRequested ? (
+              <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4" strokeWidth={1.5} />
+                Time requested — your CSM will get back to you within 1 business day.
               </div>
             ) : (
-              <BookingSlots onBook={(slot) => bookCoachingCall(studentId, week, slot)} />
+              <div className="mt-4">
+                <BookingSlots onBook={(slot) => bookCoachingCall(studentId, week, slot)} />
+                <TimeRequestLink
+                  onSubmitted={(preferred, note) =>
+                    requestCoachingTime(studentId, week, preferred, note)
+                  }
+                />
+              </div>
             )}
-          </Section>
+          </div>
 
-          {/* Section B — Homework brief */}
-          <Section
-            step="B"
-            title="Homework & resources"
-            icon={<FileText className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.5} />}
-            locked={!callBooked}
-          >
-            {!callBooked ? (
-              <LockedHint text="Book your coaching call above to unlock this week's homework." />
-            ) : (
-              <div className="space-y-4">
-                <div className="rounded-md border border-border bg-background p-4">
-                  <div className="section-label">ASSIGNMENT</div>
-                  <p className="mt-2 text-[15px] text-foreground">{content.homeworkPrompt}</p>
+          {/* Block 5 — Your homework */}
+          <div className="rounded-[14px] border border-border bg-card p-6">
+            <div className="section-label">YOUR HOMEWORK</div>
+            <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
+              Week {week} assignment
+            </h2>
+
+            {/* The prompt + resources are always shown (Part A #5) */}
+            <div className="mt-3 rounded-md border border-border bg-background p-4">
+              <p className="text-[15px] text-foreground">{content.homeworkPrompt}</p>
+              {content.resources.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {content.resources.map((r) => (
+                    <span
+                      key={r.label}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                      {r.label}
+                      <span className="text-xs text-muted-foreground">· {r.type}</span>
+                    </span>
+                  ))}
                 </div>
-                {content.resources.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {content.resources.map((r) => (
-                      <span
-                        key={r.label}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground"
-                      >
-                        <FileText className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
-                        {r.label}
-                        <span className="text-xs text-muted-foreground">· {r.type}</span>
-                      </span>
-                    ))}
-                  </div>
+              )}
+            </div>
+
+            {/* The submission form is locked until a coaching call is booked or a manual unlock */}
+            {!formUnlocked ? (
+              <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+                <Lock className="h-4 w-4" strokeWidth={1.5} />
+                Book this week's coaching call to unlock submission.
+                {student.manualUnlock?.week === week && (
+                  <span className="ml-1">— or your CSM has unlocked it for you.</span>
                 )}
               </div>
-            )}
-          </Section>
-
-          {/* Section C — Submit homework + status + feedback */}
-          <Section
-            step="C"
-            title="Submit your homework"
-            icon={<Send className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.5} />}
-            locked={!callBooked}
-          >
-            {!callBooked ? (
-              <LockedHint text="Book your coaching call to unlock the submission form." />
             ) : homeworkSubmitted || alreadySubmitted ? (
               <SubmittedState
                 studentId={studentId}
@@ -221,9 +229,13 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 onSubmitCheckin={(rating) => submitCheckin(studentId, week, rating)}
               />
             ) : (
-              <HomeworkForm onSubmit={(data) => submitHomework(studentId, week, data)} />
+              <HomeworkForm
+                studentId={studentId}
+                week={week}
+                onSubmit={(data) => submitHomework(studentId, week, data)}
+              />
             )}
-          </Section>
+          </div>
         </>
       )}
     </div>
@@ -238,18 +250,17 @@ function SubmittedState({
 }: {
   studentId: string;
   week: number;
-  hw: { reviewStatus?: string; coachFeedback?: string; feedbackAt?: string } | undefined;
+  hw: HomeworkSubmission | undefined;
   onSubmitCheckin: (rating: number) => void;
 }) {
   const feedbackReady = hw?.reviewStatus === "Feedback ready";
   return (
-    <div className="space-y-4">
+    <div className="mt-4 space-y-4">
       <div className="flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
         Submitted. Your coach will review it within 48 hours.
       </div>
 
-      {/* Feedback status */}
       {feedbackReady ? (
         <div className="rounded-md border border-border bg-background p-4">
           <div className="flex items-center gap-2">
@@ -267,7 +278,6 @@ function SubmittedState({
         </div>
       )}
 
-      {/* Weekly check-in */}
       <CheckIn week={week} onSubmit={onSubmitCheckin} />
     </div>
   );
@@ -300,9 +310,7 @@ function CheckIn({ week, onSubmit }: { week: number; onSubmit: (rating: number) 
     <div className="rounded-md border border-border bg-background p-4">
       <div className="flex items-center gap-2">
         <MessageSquare className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
-        <span className="text-[14px] font-medium text-foreground">
-          How did this week go? (optional)
-        </span>
+        <span className="text-[14px] font-medium text-foreground">How did this week go? (optional)</span>
       </div>
       <div className="mt-3 flex items-center gap-2">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -340,41 +348,9 @@ function CheckIn({ week, onSubmit }: { week: number; onSubmit: (rating: number) 
           </button>
         )}
       </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">Skip if you'd rather not — it never blocks your progress.</p>
-    </div>
-  );
-}
-
-function Section({
-  step,
-  title,
-  icon,
-  locked,
-  children,
-}: {
-  step: string;
-  title: string;
-  icon: React.ReactNode;
-  locked?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "rounded-[14px] border bg-card p-6",
-        locked ? "border-border opacity-80" : "border-border",
-      )}
-    >
-      <div className="mb-4 flex items-center gap-2.5">
-        {icon}
-        <div>
-          <div className="section-label">SECTION {step}</div>
-          <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
-            {title}
-          </h2>
-        </div>
-      </div>
-      {children}
+      <p className="mt-2 text-[13px] text-muted-foreground">
+        Skip if you'd rather not — it never blocks your progress.
+      </p>
     </div>
   );
 }
@@ -387,7 +363,7 @@ function BookingSlots({ onBook }: { onBook: (slot: string) => void }) {
     "Friday · 4:00 PM",
   ];
   return (
-    <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {slots.map((slot) => (
         <button key={slot} onClick={() => onBook(slot)} className="slot-btn tabular-nums">
           {slot}
@@ -397,12 +373,71 @@ function BookingSlots({ onBook }: { onBook: (slot: string) => void }) {
   );
 }
 
-function LockedHint({ text }: { text: string }) {
+function TimeRequestLink({
+  onSubmitted,
+}: {
+  onSubmitted: (preferred: string, note: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [preferred, setPreferred] = useState("");
+  const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
+
+  if (sent) {
+    return (
+      <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-[13px] text-muted-foreground">
+        <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
+        Request sent. Your CSM will get back to you within 1 business day.
+      </div>
+    );
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="mt-3 text-[13px] text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+      >
+        None of these work? Request another time
+      </button>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
-      <Lock className="h-4 w-4" strokeWidth={1.5} />
-      {text}
-    </div>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!preferred.trim()) return;
+        onSubmitted(preferred.trim(), note.trim());
+        setSent(true);
+      }}
+      className="mt-4 space-y-3 rounded-md border border-border bg-background p-4"
+    >
+      <div>
+        <label className="mb-1 block text-sm font-medium text-foreground">Preferred days/times</label>
+        <input
+          value={preferred}
+          onChange={(e) => setPreferred(e.target.value)}
+          placeholder="e.g. Weekday mornings, or after 3 PM"
+          className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+          required
+        />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-foreground">Note (optional)</label>
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          placeholder="Anything else we should know?"
+          className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+        />
+      </div>
+      <button type="submit" className="btn-primary w-full sm:w-auto">
+        Send request
+        <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+      </button>
+    </form>
   );
 }
 
@@ -410,9 +445,7 @@ function LockedNotice({ week, currentWeek }: { week: number; currentWeek: number
   return (
     <div className="rounded-[14px] border border-border bg-card p-12 text-center">
       <Lock className="mx-auto h-8 w-8 text-locked" strokeWidth={1.5} />
-      <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">
-        Week {week} is locked
-      </h2>
+      <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">Week {week} is locked</h2>
       <p className="mt-2 text-[15px] text-muted-foreground">
         Complete Week {currentWeek} first. You're currently on Week {currentWeek}.
       </p>
@@ -425,8 +458,12 @@ function LockedNotice({ week, currentWeek }: { week: number; currentWeek: number
 }
 
 function HomeworkForm({
+  studentId,
+  week,
   onSubmit,
 }: {
+  studentId: string;
+  week: number;
   onSubmit: (data: {
     written: string;
     link: string;
@@ -434,15 +471,53 @@ function HomeworkForm({
     fileName?: string | undefined;
   }) => void;
 }) {
+  const draftKey = `hw-draft-${studentId}-${week}`;
   const [written, setWritten] = useState("");
   const [link, setLink] = useState("");
   const [stuckOn, setStuckOn] = useState("");
   const [fileName, setFileName] = useState<string | undefined>(undefined);
   const [submitted, setSubmitted] = useState(false);
+  const [restored, setRestored] = useState(false);
+
+  // Restore autosaved draft on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (raw) {
+        const draft = JSON.parse(raw) as { written?: string; link?: string; stuckOn?: string };
+        if (draft.written || draft.link || draft.stuckOn) {
+          setWritten(draft.written ?? "");
+          setLink(draft.link ?? "");
+          setStuckOn(draft.stuckOn ?? "");
+          setRestored(true);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [draftKey]);
+
+  // Debounced autosave
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!written && !link && !stuckOn) return;
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ written, link, stuckOn }),
+        );
+      } catch {
+        // ignore
+      }
+    }, 800);
+    return () => clearTimeout(t);
+  }, [draftKey, written, link, stuckOn]);
 
   if (submitted) {
     return (
-      <div className="flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
+      <div className="mt-4 flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
         Submitted. Your coach will review it within 48 hours.
       </div>
@@ -456,9 +531,19 @@ function HomeworkForm({
         if (!written.trim()) return;
         onSubmit({ written, link, stuckOn, fileName: fileName ?? undefined });
         setSubmitted(true);
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {
+          // ignore
+        }
       }}
-      className="space-y-5"
+      className="mt-4 space-y-5"
     >
+      {restored && (
+        <p className="text-[13px] text-muted-foreground">
+          Restored your draft from last time.
+        </p>
+      )}
       <Field label="Your written answer" required>
         <textarea
           value={written}
@@ -509,7 +594,7 @@ function HomeworkForm({
         />
       </Field>
 
-      <button type="submit" className="btn-primary">
+      <button type="submit" className="btn-primary w-full sm:w-auto">
         <Send className="mr-1.5 h-4 w-4" strokeWidth={1.5} />
         Submit homework
       </button>
