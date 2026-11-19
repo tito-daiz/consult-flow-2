@@ -14,11 +14,7 @@ import type { DemoState } from "./demo-store";
 import { TOTAL_WEEKS } from "./program-data";
 
 import { makeVideoLink } from "./config";
-import {
-  applyRequestPause,
-  applyDecidePauseRequest,
-  applyCompleteOnboarding,
-} from "./pause-store";
+import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding } from "./pause-store";
 
 interface StoreCtx {
   state: DemoState;
@@ -678,9 +674,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         manualUnlockHomework,
         setCoachFlag,
         resolveCoachFlag,
-        setProgramStatus, setAnnouncement, clearAnnouncement,
-        requestPause, decidePauseRequest, completeOnboarding,
-        onboardStudent, onboardStaff,
+        setProgramStatus,
+        setAnnouncement,
+        clearAnnouncement,
+        requestPause,
+        decidePauseRequest,
+        completeOnboarding,
+        onboardStudent,
+        onboardStaff,
       }}
     >
       {children}

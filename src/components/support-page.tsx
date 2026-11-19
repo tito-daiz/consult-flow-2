@@ -204,8 +204,8 @@ function PauseRequestCard({
       <div className="rounded-[14px] border border-border bg-card p-6">
         <div className="section-label">PAUSE REQUEST</div>
         <p className="mt-3 text-[15px] text-muted-foreground">
-          Your pause request wasn't approved this time. {csmFirst} is here to help you keep moving
-          — reach out if something's getting in the way.
+          Your pause request wasn't approved this time. {csmFirst} is here to help you keep moving —
+          reach out if something's getting in the way.
         </p>
       </div>
     );
@@ -260,7 +260,8 @@ function PauseRequestCard({
           <div className="section-label">REQUEST A PAUSE</div>
         </div>
         <p className="text-[15px] text-muted-foreground">
-          Tell {csmFirst} why and when you'd like to resume. They'll review it within 1 business day.
+          Tell {csmFirst} why and when you'd like to resume. They'll review it within 1 business
+          day.
         </p>
         <div>
           <label className="mb-1 block text-[13px] font-medium text-foreground">Reason</label>

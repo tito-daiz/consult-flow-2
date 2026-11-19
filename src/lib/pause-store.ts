@@ -5,11 +5,7 @@ import type { Student } from "./types";
  * The store calls these so it stays thin; the logic lives here.
  */
 
-export function applyRequestPause(
-  s: Student,
-  reason: string,
-  resumeDate: string,
-): Student {
+export function applyRequestPause(s: Student, reason: string, resumeDate: string): Student {
   return {
     ...s,
     pauseRequest: {

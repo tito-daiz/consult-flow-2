@@ -63,13 +63,13 @@ const base = (
   interventions: [],
   feedbackRatings: [],
   bookedCall: null,
-    programStatus: "active",
-    timeRequest: null,
-    manualUnlock: null,
-    pauseRequest: null,
-    onboarded: true,
-    ...over,
-  });
+  programStatus: "active",
+  timeRequest: null,
+  manualUnlock: null,
+  pauseRequest: null,
+  onboarded: true,
+  ...over,
+});
 
 export const DEMO_STUDENTS: Student[] = [
   // Green — on track, week 4
