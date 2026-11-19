@@ -119,7 +119,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       timeRequest:
         s.timeRequest && !s.timeRequest.resolvedAt
           ? { ...s.timeRequest, resolvedAt: new Date().toISOString() }
-          : s.timeRequest ?? null,
+          : (s.timeRequest ?? null),
     }));
     fire(s, "coaching_call_booked", {
       week: String(week),
@@ -201,8 +201,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!s) return;
     const nowIso = new Date().toISOString();
     updateStudent(id, (s) => {
-      const ratings = [...s.feedbackRatings, { rating, source: "weekly_checkin" as const, at: nowIso }];
-      const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
+      const ratings = [
+        ...s.feedbackRatings,
+        { rating, source: "weekly_checkin" as const, at: nowIso },
+      ];
+      const avg =
+        Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
       let health = s.healthStatus;
       let reason = s.healthReason;
       let atRisk = s.atRiskSince;
@@ -260,7 +264,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const nowIso = new Date().toISOString();
     updateStudent(id, (s) => {
       const ratings = [...s.feedbackRatings, { rating, source: "session" as const, at: nowIso }];
-      const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
+      const avg =
+        Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
       let health = s.healthStatus;
       let reason = s.healthReason;
       let atRisk = s.atRiskSince;
@@ -396,12 +401,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const requestCoachingTime: StoreCtx["requestCoachingTime"] = (
-    id,
-    week,
-    preferredTimes,
-    note,
-  ) => {
+  const requestCoachingTime: StoreCtx["requestCoachingTime"] = (id, week, preferredTimes, note) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
     const nowIso = new Date().toISOString();
@@ -445,8 +445,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // when the pause ends.
       let weekStartedDate = s.weekStartedDate;
       if (status === "paused" && until) {
-        const pauseDays =
-          Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
+        const pauseDays = Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
         weekStartedDate = new Date(
           new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
         ).toISOString();
@@ -454,7 +453,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return {
         ...s,
         programStatus: status,
-        pausedUntil: status === "paused" ? until ?? undefined : undefined,
+        pausedUntil: status === "paused" ? (until ?? undefined) : undefined,
         weekStartedDate,
       };
     });
@@ -470,7 +469,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const next: DemoState = {
         ...prev,
         announcements: [
-          { id: `ann-${Date.now()}`, text: text.trim(), activeUntil: new Date(activeUntil).toISOString() },
+          {
+            id: `ann-${Date.now()}`,
+            text: text.trim(),
+            activeUntil: new Date(activeUntil).toISOString(),
+          },
         ],
       };
       saveState(next);

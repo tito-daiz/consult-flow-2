@@ -11,7 +11,11 @@ const CSM_SLOTS = [
 ];
 
 const initials = (name: string) =>
-  name.split(" ").map((p) => p[0]).slice(0, 2).join("");
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
 
 export function SessionsPage({ studentId }: { studentId: string }) {
   const { getStudent, state, bookCsmCall } = useStore();

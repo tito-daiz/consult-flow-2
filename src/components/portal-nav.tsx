@@ -19,9 +19,7 @@ export function PortalNav() {
       <div className="mx-auto flex max-w-[1120px] items-stretch justify-between px-2">
         {NAV.map((item) => {
           const active =
-            item.to === "/portal"
-              ? pathname === "/portal"
-              : pathname.startsWith(item.to);
+            item.to === "/portal" ? pathname === "/portal" : pathname.startsWith(item.to);
           const Icon = item.icon;
           return (
             <Link

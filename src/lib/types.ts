@@ -1,11 +1,7 @@
 export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
 
 export type WeekStatus =
-  | "Ready to Book"
-  | "Call Booked"
-  | "Homework Open"
-  | "Homework Submitted"
-  | "Complete";
+  "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
 
 export type HealthStatus = "Green" | "Yellow" | "Red" | "Paused";
 export type CallOutcome = "Showed" | "No-Show" | "Rescheduled";

@@ -30,7 +30,13 @@ export function ProgramPage({ studentId }: { studentId: string }) {
           const locked = weekLocked(student, week);
           const isCurrent = week === student.currentWeek;
           const submitted = !!student.homework[week];
-          const complete = week < student.currentWeek || (week === student.currentWeek && submitted && student.weekStatus !== "Homework Open" && student.weekStatus !== "Call Booked" && student.weekStatus !== "Ready to Book");
+          const complete =
+            week < student.currentWeek ||
+            (week === student.currentWeek &&
+              submitted &&
+              student.weekStatus !== "Homework Open" &&
+              student.weekStatus !== "Call Booked" &&
+              student.weekStatus !== "Ready to Book");
 
           return (
             <WeekRow

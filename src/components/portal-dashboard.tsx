@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 import type { Student, Staff } from "@/lib/types";
 
 const initials = (name: string) =>
-  name.split(" ").map((p) => p[0]).slice(0, 2).join("");
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
   const { getStudent, state, bookCsmCall } = useStore();
@@ -45,7 +49,10 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
             Welcome back, {firstName}
           </h1>
           {student.goal && (
-            <p className="mt-2 text-[15px] text-foreground/80" style={{ color: "var(--ink-muted)" }}>
+            <p
+              className="mt-2 text-[15px] text-foreground/80"
+              style={{ color: "var(--ink-muted)" }}
+            >
               Your goal: {student.goal}
             </p>
           )}
@@ -54,11 +61,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
           <div className="mt-6 flex gap-1">
             {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => {
               const st =
-                w < student.currentWeek
-                  ? "done"
-                  : w === student.currentWeek
-                    ? "current"
-                    : "future";
+                w < student.currentWeek ? "done" : w === student.currentWeek ? "current" : "future";
               return (
                 <div
                   key={w}
@@ -99,9 +102,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                   Week {student.currentWeek} · {content.title}
                 </span>
               </div>
-              <p className="mt-4 text-base leading-relaxed text-foreground">
-                {next.message}
-              </p>
+              <p className="mt-4 text-base leading-relaxed text-foreground">{next.message}</p>
               {next.secondaryLine && (
                 <p className="mt-2 text-[14px] text-muted-foreground">{next.secondaryLine}</p>
               )}
@@ -213,10 +214,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
               <p className="mt-3 text-[15px] text-muted-foreground">
                 Book a support call any time, whatever week you're on.
               </p>
-              <Link
-                to="/portal/sessions"
-                className="btn-secondary mt-4 tabular-nums"
-              >
+              <Link to="/portal/sessions" className="btn-secondary mt-4 tabular-nums">
                 Book a support call with {csmFirst}
               </Link>
             </div>

@@ -31,8 +31,14 @@ const STATUS_LABEL: Record<WeekStatus, string> = {
 };
 
 export function WeekPage({ studentId, week }: { studentId: string; week: number }) {
-  const { getStudent, bookCoachingCall, submitHomework, submitCheckin, requestCoachingTime, markFeedbackViewed } =
-    useStore();
+  const {
+    getStudent,
+    bookCoachingCall,
+    submitHomework,
+    submitCheckin,
+    requestCoachingTime,
+    markFeedbackViewed,
+  } = useStore();
   const student = getStudent(studentId);
   const content = getWeekContent(week);
 
@@ -50,7 +56,11 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
 
   // Stamp feedback as viewed when the student opens a week with ready, unread feedback.
   useEffect(() => {
-    if (hw?.reviewStatus === "Feedback ready" && hw.feedbackAt && (!hw.feedbackViewedAt || hw.feedbackViewedAt < hw.feedbackAt)) {
+    if (
+      hw?.reviewStatus === "Feedback ready" &&
+      hw.feedbackAt &&
+      (!hw.feedbackViewedAt || hw.feedbackViewedAt < hw.feedbackAt)
+    ) {
       markFeedbackViewed(studentId, week);
     }
   }, [hw, studentId, week, markFeedbackViewed]);
@@ -69,7 +79,9 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
       <div className="rounded-[14px] border border-border bg-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="section-label">WEEK {week} OF {TOTAL_WEEKS}</div>
+            <div className="section-label">
+              WEEK {week} OF {TOTAL_WEEKS}
+            </div>
             <h1 className="mt-2 font-display text-[24px] font-extrabold leading-tight text-foreground">
               {content.title}
             </h1>
@@ -106,7 +118,9 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 </div>
               ) : null}
               {content.lesson.body && (
-                <p className="mt-4 text-[16px] leading-relaxed text-foreground">{content.lesson.body}</p>
+                <p className="mt-4 text-[16px] leading-relaxed text-foreground">
+                  {content.lesson.body}
+                </p>
               )}
             </div>
           )}
@@ -124,7 +138,10 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
                   >
-                    <Download className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
+                    <Download
+                      className="h-[18px] w-[18px] text-muted-foreground"
+                      strokeWidth={1.75}
+                    />
                     {m.label}
                   </a>
                 ))}
@@ -146,10 +163,12 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
           <div className="rounded-[14px] border border-border bg-card p-6">
             <div className="section-label">BOOK YOUR COACHING CALL</div>
             <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
-              Book this week's coaching call with {(student.coachId && "your coach") || "your coach"}
+              Book this week's coaching call with{" "}
+              {(student.coachId && "your coach") || "your coach"}
             </h2>
             <p className="mt-2 text-[15px] text-muted-foreground">
-              This booking routes to your assigned coach. Booking it unlocks your homework submission.
+              This booking routes to your assigned coach. Booking it unlocks your homework
+              submission.
             </p>
 
             {student.bookedCall && student.bookedCall.week === week ? (
@@ -310,7 +329,9 @@ function CheckIn({ week, onSubmit }: { week: number; onSubmit: (rating: number) 
     <div className="rounded-md border border-border bg-background p-4">
       <div className="flex items-center gap-2">
         <MessageSquare className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
-        <span className="text-[14px] font-medium text-foreground">How did this week go? (optional)</span>
+        <span className="text-[14px] font-medium text-foreground">
+          How did this week go? (optional)
+        </span>
       </div>
       <div className="mt-3 flex items-center gap-2">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -414,7 +435,9 @@ function TimeRequestLink({
       className="mt-4 space-y-3 rounded-md border border-border bg-background p-4"
     >
       <div>
-        <label className="mb-1 block text-sm font-medium text-foreground">Preferred days/times</label>
+        <label className="mb-1 block text-sm font-medium text-foreground">
+          Preferred days/times
+        </label>
         <input
           value={preferred}
           onChange={(e) => setPreferred(e.target.value)}
@@ -445,11 +468,17 @@ function LockedNotice({ week, currentWeek }: { week: number; currentWeek: number
   return (
     <div className="rounded-[14px] border border-border bg-card p-12 text-center">
       <Lock className="mx-auto h-8 w-8 text-locked" strokeWidth={1.5} />
-      <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">Week {week} is locked</h2>
+      <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">
+        Week {week} is locked
+      </h2>
       <p className="mt-2 text-[15px] text-muted-foreground">
         Complete Week {currentWeek} first. You're currently on Week {currentWeek}.
       </p>
-      <Link to="/portal/week/$week" params={{ week: String(currentWeek) }} className="btn-primary mt-6">
+      <Link
+        to="/portal/week/$week"
+        params={{ week: String(currentWeek) }}
+        className="btn-primary mt-6"
+      >
         Go to Week {currentWeek}
         <ChevronRight className="ml-1.5 h-4 w-4" strokeWidth={1.5} />
       </Link>
@@ -504,10 +533,7 @@ function HomeworkForm({
     if (!written && !link && !stuckOn) return;
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(
-          draftKey,
-          JSON.stringify({ written, link, stuckOn }),
-        );
+        localStorage.setItem(draftKey, JSON.stringify({ written, link, stuckOn }));
       } catch {
         // ignore
       }
@@ -540,9 +566,7 @@ function HomeworkForm({
       className="mt-4 space-y-5"
     >
       {restored && (
-        <p className="text-[13px] text-muted-foreground">
-          Restored your draft from last time.
-        </p>
+        <p className="text-[13px] text-muted-foreground">Restored your draft from last time.</p>
       )}
       <Field label="Your written answer" required>
         <textarea

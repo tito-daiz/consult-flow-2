@@ -71,7 +71,11 @@ export function activeAnnouncement(announcements: Announcement[]): Announcement 
   const now = Date.now();
   const active = announcements.filter((a) => new Date(a.activeUntil).getTime() > now);
   if (active.length === 0) return null;
-  return active.sort((a, b) => new Date(a.activeUntil).getTime() - new Date(b.activeUntil).getTime())[0] ?? null;
+  return (
+    active.sort(
+      (a, b) => new Date(a.activeUntil).getTime() - new Date(b.activeUntil).getTime(),
+    )[0] ?? null
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -116,11 +120,7 @@ export interface NextStep {
  *
  * Everything is derived from existing fields — no new progression logic.
  */
-export function computeNextStep(
-  s: Student,
-  coachName: string,
-  csmName: string,
-): NextStep {
+export function computeNextStep(s: Student, coachName: string, csmName: string): NextStep {
   const firstName = s.name.split(" ")[0];
   const coachFirst = coachName.split(" ")[0];
   const csmFirst = csmName.split(" ")[0];
@@ -128,7 +128,8 @@ export function computeNextStep(
   const hw = s.homework[s.currentWeek];
   const feedbackReady = hw?.reviewStatus === "Feedback ready";
   const unreadFeedback =
-    feedbackReady && (!hw?.feedbackViewedAt || (hw?.feedbackAt && hw.feedbackViewedAt < hw.feedbackAt));
+    feedbackReady &&
+    (!hw?.feedbackViewedAt || (hw?.feedbackAt && hw.feedbackViewedAt < hw.feedbackAt));
 
   // --- 1. Paused ---
   if (s.programStatus === "paused") {
@@ -154,7 +155,13 @@ export function computeNextStep(
   }
 
   // --- 3. First login ---
-  if (s.currentWeek === 1 && s.weeksCompleted === 0 && s.weekStatus === "Ready to Book" && !s.bookedCall && !s.timeRequest) {
+  if (
+    s.currentWeek === 1 &&
+    s.weeksCompleted === 0 &&
+    s.weekStatus === "Ready to Book" &&
+    !s.bookedCall &&
+    !s.timeRequest
+  ) {
     return {
       state: "first-login",
       message: `Welcome, ${firstName}. Your first step is to book your Week 1 coaching call with ${coachFirst}.`,
@@ -275,9 +282,7 @@ export function healthCounts(students: Student[]): HealthCounts {
 }
 
 export function noActivity7d(students: Student[]) {
-  return students.filter(
-    (s) => s.programStatus !== "paused" && daysSince(s.lastActivityDate) >= 7,
-  );
+  return students.filter((s) => s.programStatus !== "paused" && daysSince(s.lastActivityDate) >= 7);
 }
 
 export function pausedStudents(students: Student[]) {
@@ -322,8 +327,7 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
     // Paused students: only the pause-ending reminder, nothing else.
     if (s.programStatus === "paused") {
       if (s.pausedUntil) {
-        const daysUntilPauseEnds =
-          (new Date(s.pausedUntil).getTime() - now) / 86400000;
+        const daysUntilPauseEnds = (new Date(s.pausedUntil).getTime() - now) / 86400000;
         if (daysUntilPauseEnds <= 2 && daysUntilPauseEnds >= 0) {
           const endDate = new Date(s.pausedUntil).toLocaleDateString(undefined, {
             month: "short",
@@ -453,8 +457,7 @@ export function computeHealth(s: Student): {
   // If there's an open, unresolved time request that isn't yet overdue,
   // don't flag the student as stalled — the delay is the CSM's, not theirs.
   const hasOpenTimeRequest = s.timeRequest && !s.timeRequest.resolvedAt;
-  const timeRequestStillFresh =
-    hasOpenTimeRequest && !timeRequestOverdue(s);
+  const timeRequestStillFresh = hasOpenTimeRequest && !timeRequestOverdue(s);
 
   const stalled = daysSince(s.weekStartedDate);
   let status: HealthStatus = "Green";
@@ -635,7 +638,10 @@ export function studentsPerStage(students: Student[]) {
  * A submission still in "Submitted" state (no feedback) past the promised
  * turnaround (48 hours for now).
  */
-export function coachReviewOverdue(students: Student[], turnaroundHours = FEEDBACK_TURNAROUND_HOURS) {
+export function coachReviewOverdue(
+  students: Student[],
+  turnaroundHours = FEEDBACK_TURNAROUND_HOURS,
+) {
   const out: { studentId: string; studentName: string; week: number; hoursLate: number }[] = [];
   const now = Date.now();
   for (const s of students) {

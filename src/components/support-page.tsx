@@ -4,7 +4,11 @@ import { WEEK_CONTENT } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
 
 const initials = (name: string) =>
-  name.split(" ").map((p) => p[0]).slice(0, 2).join("");
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
 
 export function SupportPage({ studentId }: { studentId: string }) {
   const { getStudent, state } = useStore();
@@ -17,7 +21,8 @@ export function SupportPage({ studentId }: { studentId: string }) {
   // Resources library — derived from WEEK_CONTENT, grouped by week, unlocked weeks only
   const resources = WEEK_CONTENT.filter((w) => !weekLocked(student, w.week)).flatMap((w) => {
     const items: { week: number; label: string; type: string }[] = [];
-    for (const m of w.materials ?? []) items.push({ week: w.week, label: m.label, type: "Download" });
+    for (const m of w.materials ?? [])
+      items.push({ week: w.week, label: m.label, type: "Download" });
     for (const r of w.resources) items.push({ week: w.week, label: r.label, type: r.type });
     return items;
   });
