@@ -298,6 +298,7 @@ export type QueueKind =
   | "coach-flag"
   | "call-today"
   | "time-request"
+  | "pause-request"
   | "overdue-followup"
   | "milestone-due"
   | "pause-ending"
@@ -358,6 +359,23 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
         reason: `Time request overdue: ${s.name} (Week ${s.timeRequest!.week})`,
         priority: 3,
         sortKey: new Date(s.timeRequest!.requestedAt).getTime(),
+      });
+    }
+
+    // Pause request awaiting decision (Level 2) — priority 2, right after coach flags
+    if (s.pauseRequest && s.pauseRequest.status === "request") {
+      const resumeDate = new Date(s.pauseRequest.resumeDate).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      });
+      items.push({
+        id: `${s.id}:pause-request`,
+        studentId: s.id,
+        studentName: s.name,
+        kind: "pause-request",
+        reason: `Pause requested: ${s.pauseRequest.reason} (resume ${resumeDate})`,
+        priority: 2,
+        sortKey: new Date(s.pauseRequest.requestedAt).getTime(),
       });
     }
 

@@ -63,11 +63,13 @@ const base = (
   interventions: [],
   feedbackRatings: [],
   bookedCall: null,
-  programStatus: "active",
-  timeRequest: null,
-  manualUnlock: null,
-  ...over,
-});
+    programStatus: "active",
+    timeRequest: null,
+    manualUnlock: null,
+    pauseRequest: null,
+    onboarded: true,
+    ...over,
+  });
 
 export const DEMO_STUDENTS: Student[] = [
   // Green — on track, week 4
@@ -179,6 +181,13 @@ export const DEMO_STUDENTS: Student[] = [
     healthStatus: "Yellow",
     healthReason: "Stalled 8+ days, 1 no-show",
     pipelineStage: "Week 3",
+    pauseRequest: {
+      status: "request",
+      requestedAt: iso(-1),
+      reason: "Unexpected travel for a family matter — need to push my program back a week.",
+      resumeDate: iso(7),
+      csmId: "csm-1",
+    },
   }),
   // Red — stalled 15 days, week 2
   base({
@@ -321,6 +330,7 @@ export const DEMO_STUDENTS: Student[] = [
     weeksCompleted: 0,
     startDate: iso(-1),
     pipelineStage: "Week 1",
+    onboarded: false,
   }),
   // Yellow — week 10, rating 3
   base({
@@ -405,7 +415,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v9";
+const STORAGE_KEY = "ascend-demo-data-v10";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {

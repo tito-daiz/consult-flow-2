@@ -14,6 +14,11 @@ import type { DemoState } from "./demo-store";
 import { TOTAL_WEEKS } from "./program-data";
 
 import { makeVideoLink } from "./config";
+import {
+  applyRequestPause,
+  applyDecidePauseRequest,
+  applyCompleteOnboarding,
+} from "./pause-store";
 
 interface StoreCtx {
   state: DemoState;
@@ -66,6 +71,17 @@ interface StoreCtx {
   setProgramStatus: (studentId: string, status: "active" | "paused", until?: string) => void;
   setAnnouncement: (text: string, activeUntil: string) => void;
   clearAnnouncement: () => void;
+  /** Level 2: student requests a program pause. */
+  requestPause: (studentId: string, reason: string, resumeDate: string) => void;
+  /** Level 2: CSM/admin approves or denies a pause request. */
+  decidePauseRequest: (
+    studentId: string,
+    decision: "approved" | "denied",
+    csmId: string,
+    note?: string,
+  ) => void;
+  /** Level 2: mark first-login onboarding complete. */
+  completeOnboarding: (studentId: string) => void;
   onboardStudent: (input: {
     name: string;
     email: string;
@@ -523,6 +539,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  const requestPause: StoreCtx["requestPause"] = (id, reason, resumeDate) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    updateStudent(id, (s) => applyRequestPause(s, reason, resumeDate));
+    fire(s, "pause_requested", { reason: reason.trim(), resumeDate, csmId: s.csmId });
+  };
+
+  const decidePauseRequest: StoreCtx["decidePauseRequest"] = (id, decision, csmId, note) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s || !s.pauseRequest) return;
+    updateStudent(id, (s) => applyDecidePauseRequest(s, decision, csmId, note));
+    fire(s, decision === "approved" ? "program_paused" : "pause_denied", { csmId });
+  };
+
+  const completeOnboarding: StoreCtx["completeOnboarding"] = (id) => {
+    updateStudent(id, (s) => applyCompleteOnboarding(s));
+  };
+
   const setAnnouncement: StoreCtx["setAnnouncement"] = (text, activeUntil) => {
     setState((prev) => {
       const next: DemoState = {
@@ -644,11 +678,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         manualUnlockHomework,
         setCoachFlag,
         resolveCoachFlag,
-        setProgramStatus,
-        setAnnouncement,
-        clearAnnouncement,
-        onboardStudent,
-        onboardStaff,
+        setProgramStatus, setAnnouncement, clearAnnouncement,
+        requestPause, decidePauseRequest, completeOnboarding,
+        onboardStudent, onboardStaff,
       }}
     >
       {children}

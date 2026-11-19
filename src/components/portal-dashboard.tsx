@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, MessageCircle, ChevronRight, ArrowRight, Video } from "lucide-react";
+import { Lock, MessageCircle, ChevronRight, ArrowRight, Video, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, computeNextStep } from "@/lib/metrics";
@@ -14,7 +14,7 @@ const initials = (name: string) =>
     .join("");
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
-  const { getStudent, state, bookCsmCall } = useStore();
+  const { getStudent, state, bookCsmCall, completeOnboarding } = useStore();
   const student = getStudent(studentId);
 
   if (!student) {
@@ -24,7 +24,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
   const coach = state.staff.find((s) => s.id === student.coachId);
   const csm = state.staff.find((s) => s.id === student.csmId);
   const content = getWeekContent(student.currentWeek);
-  const firstName = student.name.split(" ")[0];
+  const firstName = student.name.split(" ")[0] ?? student.name;
   const coachFirst = coach?.name.split(" ")[0] ?? "your coach";
   const csmFirst = csm?.name.split(" ")[0] ?? "your CSM";
   const next = computeNextStep(student, coach?.name ?? "", csm?.name ?? "");
@@ -94,6 +94,15 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.86fr_1fr]">
           {/* ---------- LEFT COLUMN ---------- */}
           <div className="space-y-6">
+            {/* First-login onboarding (Level 2) */}
+            {student.onboarded === false && (
+              <OnboardingBanner
+                studentId={studentId}
+                firstName={firstName}
+                coachFirst={coachFirst ?? "your coach"}
+                onDone={() => completeOnboarding(studentId)}
+              />
+            )}
             {/* THIS WEEK — the next-step engine card */}
             <div className="card-shadow rounded-[14px] border border-border bg-card p-6">
               <div className="section-label">THIS WEEK</div>
@@ -244,6 +253,43 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function OnboardingBanner({
+  studentId,
+  firstName,
+  coachFirst,
+  onDone,
+}: {
+  studentId: string;
+  firstName: string;
+  coachFirst: string;
+  onDone: () => void;
+}) {
+  return (
+    <div className="rounded-[14px] border border-border bg-card p-6">
+      <div className="flex items-center gap-2">
+        <Sparkles className="h-[18px] w-[18px] text-foreground" strokeWidth={1.75} />
+        <div className="section-label">WELCOME</div>
+      </div>
+      <h3 className="mt-2 font-display text-[20px] font-extrabold leading-tight text-foreground">
+        Welcome to Khallek Msaytar, {firstName}
+      </h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+        You're starting Week 1. Your first step is to book a 1:1 coaching call with {coachFirst},
+        then complete your first homework. Your CSM is here whenever you need support. Let's begin.
+      </p>
+      <Link
+        to="/portal/week/$week"
+        params={{ week: "1" }}
+        className="btn-primary mt-5 w-full sm:w-auto"
+        onClick={onDone}
+      >
+        Get started
+        <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+      </Link>
     </div>
   );
 }

@@ -108,6 +108,23 @@ export interface Intervention {
   shareWithCoach?: boolean | undefined;
 }
 
+/** A student's request to pause their program (Level 2). */
+export interface PauseRequest {
+  /** "request" = awaiting CSM decision; "approved" = paused; "denied" = declined. */
+  status: "request" | "approved" | "denied";
+  requestedAt: string;
+  reason: string;
+  /** Requested resume date (student's preference). */
+  resumeDate: string;
+  /** The CSM the request was routed to. */
+  csmId: string;
+  /** Set when the CSM decides. */
+  decidedAt?: string | undefined;
+  decidedBy?: string | undefined;
+  /** CSM's note when approving/denying. */
+  decisionNote?: string | undefined;
+}
+
 export interface Student {
   id: string;
   name: string;
@@ -146,6 +163,10 @@ export interface Student {
   manualUnlock?: ManualUnlock | null;
   /** Open coach handoff flag for the CSM (null once resolved). */
   coachFlag?: CoachFlag | null;
+  /** Level 2: a student's pause request awaiting CSM decision. */
+  pauseRequest?: PauseRequest | null;
+  /** Level 2: true once the student has completed first-login onboarding. */
+  onboarded?: boolean | undefined;
 }
 
 export interface WeekContent {

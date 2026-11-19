@@ -123,6 +123,7 @@ const KIND_META: Record<QueueKind, { icon: typeof Clock; priorityLabel: string }
   "coach-flag": { icon: Flag, priorityLabel: "Coach flag" },
   "call-today": { icon: PhoneCall, priorityLabel: "Call today" },
   "time-request": { icon: Clock, priorityLabel: "Time request" },
+  "pause-request": { icon: CalendarClock, priorityLabel: "Pause request" },
   "overdue-followup": { icon: CalendarClock, priorityLabel: "Overdue follow-up" },
   "milestone-due": { icon: CheckCircle2, priorityLabel: "Milestone due" },
   "pause-ending": { icon: CalendarClock, priorityLabel: "Pause ending" },
