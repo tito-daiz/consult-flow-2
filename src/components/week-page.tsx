@@ -20,7 +20,7 @@ import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
-import type { WeekStatus, HomeworkSubmission } from "@/lib/types";
+import type { WeekStatus, HomeworkSubmission, Student } from "@/lib/types";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
   "Ready to Book": "Ready to book",
@@ -261,6 +261,41 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
   );
 }
 
+function SharedCallNote({
+  student,
+  coachName,
+  week,
+}: {
+  student: Student;
+  coachName: string | undefined;
+  week: number;
+}) {
+  const note = student.sessionNotes
+    .filter((n) => n.week === week && n.sharedSummary)
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!note?.sharedSummary) return null;
+  const coachFirst = coachName?.split(" ")[0] ?? "your coach";
+  return (
+    <div className="rounded-md border border-border bg-background p-4">
+      <div className="section-label">FROM YOUR CALL</div>
+      <h3 className="mt-1 font-display text-[16px] font-bold leading-tight text-foreground">
+        From your call with {coachFirst}
+      </h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-foreground">{note.sharedSummary}</p>
+      {note.actionItems && note.actionItems.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {note.actionItems.map((a, i) => (
+            <li key={i} className="flex gap-2 text-[14px] text-foreground">
+              <span className="tabular-nums text-muted-foreground">{i + 1}.</span>
+              {a}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function SubmittedState({
   studentId,
   week,
@@ -272,6 +307,9 @@ function SubmittedState({
   hw: HomeworkSubmission | undefined;
   onSubmitCheckin: (rating: number) => void;
 }) {
+  const { getStudent, state } = useStore();
+  const student = getStudent(studentId);
+  const coach = student ? state.staff.find((x) => x.id === student.coachId) : undefined;
   const feedbackReady = hw?.reviewStatus === "Feedback ready";
   return (
     <div className="mt-4 space-y-4">
@@ -279,6 +317,8 @@ function SubmittedState({
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
         Submitted. Your coach will review it within 48 hours.
       </div>
+
+      {student && <SharedCallNote student={student} coachName={coach?.name} week={week} />}
 
       {feedbackReady ? (
         <div className="rounded-md border border-border bg-background p-4">

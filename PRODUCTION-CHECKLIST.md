@@ -207,6 +207,17 @@ per student per reason; auto-close on condition resolution.
 - Milestone check-ins (workflow off week-unlock events) ✅ prototype
 - Coach handoff flags (Coach Concern field + internal notes)
 - Time zone field (for session times)
+- **Session notes split** — private notes vs shared summary + action items ✅ prototype
+  - Production: `SessionNote.sharedSummary` → custom field "Shared Summary" (text);
+    `actionItems` → custom field "Action Items" (multi-line text, up to 3). Private
+    `notes` stays in the internal Session Notes area only.
+  - Student-facing "From your call with [Coach]" block reads these two fields.
+- **Coach flag resolution note** ✅ prototype
+  - Production: `CoachFlag.resolutionNote` → custom field "Flag Resolution" (text),
+    written by the CSM when resolving; visible to the coach on the contact record.
+- **Intervention share-with-coach** ✅ prototype
+  - Production: `Intervention.shareWithCoach` → checkbox custom field "Share with Coach"
+    on the intervention log; coach sees only interventions where this is true.
 
 ### Phase 3 — Reporting & renewals (Medium)
 - Wins log (custom object or notes tagged "Win" — keeps full history)

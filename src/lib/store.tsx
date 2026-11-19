@@ -41,6 +41,7 @@ interface StoreCtx {
     outcome: CallOutcome,
     progress: ProgressRating,
     notes: string,
+    shared?: { summary: string; actionItems: string[] } | undefined,
   ) => void;
   logIntervention: (
     studentId: string,
@@ -48,6 +49,7 @@ interface StoreCtx {
     action: string,
     outcome: string,
     followUp?: string,
+    shareWithCoach?: boolean,
   ) => void;
   markRecovery: (studentId: string) => void;
   stampLogin: (studentId: string) => void;
@@ -60,7 +62,7 @@ interface StoreCtx {
   ) => void;
   manualUnlockHomework: (studentId: string, week: number, reason: string) => void;
   setCoachFlag: (studentId: string, note: string, coachId: string) => void;
-  resolveCoachFlag: (studentId: string) => void;
+  resolveCoachFlag: (studentId: string, resolutionNote?: string) => void;
   setProgramStatus: (studentId: string, status: "active" | "paused", until?: string) => void;
   setAnnouncement: (text: string, activeUntil: string) => void;
   clearAnnouncement: () => void;
@@ -303,9 +305,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const logSessionNote: StoreCtx["logSessionNote"] = (id, week, outcome, progress, notes) => {
+  const logSessionNote: StoreCtx["logSessionNote"] = (
+    id,
+    week,
+    outcome,
+    progress,
+    notes,
+    shared,
+  ) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
+    const hasShared = !!(shared && shared.summary.trim().length > 0);
+    const cleanedItems = (shared?.actionItems ?? [])
+      .map((a) => a.trim())
+      .filter((a) => a.length > 0)
+      .slice(0, 3);
     updateStudent(id, (s) => {
       let noShow = s.noShowCount;
       let health = s.healthStatus;
@@ -344,6 +358,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             notes,
             coachId: s.coachId,
             at: new Date().toISOString(),
+            sharedSummary: hasShared ? shared!.summary.trim() : undefined,
+            actionItems: hasShared && cleanedItems.length > 0 ? cleanedItems : undefined,
           },
         ],
       };
@@ -352,10 +368,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       week: String(week),
       outcome,
       progress,
+      shared: hasShared ? "true" : "false",
     });
   };
 
-  const logIntervention: StoreCtx["logIntervention"] = (id, reason, action, outcome, followUp) => {
+  const logIntervention: StoreCtx["logIntervention"] = (
+    id,
+    reason,
+    action,
+    outcome,
+    followUp,
+    shareWithCoach,
+  ) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
     updateStudent(id, (s) => ({
@@ -370,6 +394,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           followUpDate: followUp ?? undefined,
           csmId: s.csmId,
           at: new Date().toISOString(),
+          shareWithCoach: shareWithCoach ?? false,
         },
       ],
       lastActivityDate: new Date().toISOString(),
@@ -454,14 +479,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     fire(s, "coach_flagged_csm", { note: note.trim(), csmId: s.csmId, coachId });
   };
 
-  const resolveCoachFlag: StoreCtx["resolveCoachFlag"] = (id) => {
+  const resolveCoachFlag: StoreCtx["resolveCoachFlag"] = (id, resolutionNote) => {
     const s = state.students.find((x) => x.id === id);
     if (!s || !s.coachFlag) return;
+    const note = resolutionNote?.trim() || undefined;
     updateStudent(id, (s) => ({
       ...s,
-      coachFlag: { ...s.coachFlag!, resolvedAt: new Date().toISOString() },
+      coachFlag: {
+        ...s.coachFlag!,
+        resolvedAt: new Date().toISOString(),
+        resolutionNote: note,
+      },
     }));
-    fire(s, "coach_flag_resolved", {});
+    fire(s, "coach_flag_resolved", { resolutionNote: note ?? "" });
   };
 
   const setProgramStatus: StoreCtx["setProgramStatus"] = (id, status, until) => {

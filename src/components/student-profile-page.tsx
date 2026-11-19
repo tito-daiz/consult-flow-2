@@ -12,6 +12,7 @@ import {
   SessionNotesSection,
   CoachFlagBlock,
   InterventionSection,
+  SharedInterventionsSection,
 } from "@/components/profile-actions";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
@@ -75,7 +76,7 @@ export function StudentProfilePage({
 
       <HomeworkSection student={student} isCoach={isCoach} />
 
-      {isCoach && <SessionNotesSection student={student} />}
+      {(isCoach || isCsm) && <SessionNotesSection student={student} role={role} />}
 
       {/* Team context */}
       <div className="rounded-[14px] border border-border bg-card p-6">
@@ -108,6 +109,8 @@ export function StudentProfilePage({
       </div>
 
       {isCsm && <InterventionSection student={student} />}
+
+      {isCoach && <SharedInterventionsSection student={student} />}
     </div>
   );
 }
