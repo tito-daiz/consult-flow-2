@@ -387,7 +387,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v6";
+const STORAGE_KEY = "ascend-demo-data-v7";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {
