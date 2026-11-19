@@ -37,6 +37,14 @@ export const DEMO_PERSONAS: {
     blurb: "Student portal — Week 2, at-risk (Red)",
   },
   {
+    id: "stu-6",
+    name: "Casey Nguyen",
+    email: "casey@student.com",
+    role: "student",
+    studentId: "stu-6",
+    blurb: "Student portal — Week 9, on track (Green)",
+  },
+  {
     id: "coach-1",
     name: "Maya Chen",
     email: "maya@northouse.co",
