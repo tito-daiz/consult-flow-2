@@ -10,13 +10,14 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { studentsByCoach } from "@/lib/metrics";
+import { studentsByCoach, healthCounts, FEEDBACK_TURNAROUND_HOURS } from "@/lib/metrics";
 import { coachTodayQueue, coachUpcomingCalls, feedbackDueState, callPrep } from "@/lib/coach-queue";
 import { TOTAL_WEEKS } from "@/lib/program-data";
 import { daysSince } from "@/lib/demo-store";
 import { HealthBadge, WeekStatusBadge } from "@/components/status";
 import { cn } from "@/lib/utils";
 import type { Student } from "@/lib/types";
+import { HealthStrip, WeeksDistribution, FeedbackGauge } from "@/components/coach-infographics";
 
 type TabId = "today" | "schedule" | "review" | "roster";
 
@@ -313,7 +314,7 @@ function ScheduleTab({
 /* TAB 3 — Review                                                      */
 /* ------------------------------------------------------------------ */
 
-interface ReviewItem {
+export interface ReviewItem {
   studentId: string;
   studentName: string;
   week: number;
@@ -367,6 +368,13 @@ function ReviewTab({
           )}
         </p>
       </div>
+
+      <Panel
+        title="Feedback turnaround"
+        subtitle={`${FEEDBACK_TURNAROUND_HOURS}h promise — see where your reviews stand`}
+      >
+        <FeedbackGauge review={review} />
+      </Panel>
 
       <Panel title="Feedback backlog" subtitle="Sorted oldest first — overdue items at the top">
         {review.length === 0 ? (
@@ -427,6 +435,15 @@ function RosterTab({
         <p className="mt-1 text-[15px] text-muted-foreground">
           {students.length} {students.length === 1 ? "student" : "students"} assigned to you
         </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Panel title="Roster health">
+          <HealthStrip students={students} />
+        </Panel>
+        <Panel title="Week distribution" subtitle="Where your students are in the program">
+          <WeeksDistribution students={students} />
+        </Panel>
       </div>
 
       <Panel title="Your roster" action={<SortToggle sortBy={sortBy} setSortBy={setSortBy} />}>
