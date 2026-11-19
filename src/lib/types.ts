@@ -74,6 +74,14 @@ export interface SessionNote {
   at: string;
 }
 
+/** A coach's handoff flag to the CSM (open until resolved). */
+export interface CoachFlag {
+  note: string;
+  flaggedAt: string;
+  flaggedBy: string;
+  resolvedAt?: string | undefined;
+}
+
 export interface Intervention {
   id: string;
   reason: string;
@@ -120,6 +128,8 @@ export interface Student {
   pausedUntil?: string | undefined;
   timeRequest?: TimeRequest | null;
   manualUnlock?: ManualUnlock | null;
+  /** Open coach handoff flag for the CSM (null once resolved). */
+  coachFlag?: CoachFlag | null;
 }
 
 export interface WeekContent {

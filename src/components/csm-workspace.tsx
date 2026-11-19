@@ -6,6 +6,7 @@ import {
   CalendarClock,
   AlertTriangle,
   MessageCircle,
+  Flag,
   X,
   ArrowRight,
   FileText,
@@ -134,6 +135,7 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
 
 const KIND_META: Record<QueueKind, { icon: typeof Clock; priorityLabel: string }> = {
   "red-alert": { icon: AlertTriangle, priorityLabel: "Red alert" },
+  "coach-flag": { icon: Flag, priorityLabel: "Coach flag" },
   "call-today": { icon: PhoneCall, priorityLabel: "Call today" },
   "time-request": { icon: Clock, priorityLabel: "Time request" },
   "overdue-followup": { icon: CalendarClock, priorityLabel: "Overdue follow-up" },
@@ -192,7 +194,7 @@ function StudentProfileDrawer({
   staff: Staff[];
   onClose: () => void;
 }) {
-  const { logIntervention } = useStore();
+  const { logIntervention, resolveCoachFlag } = useStore();
   const [reason, setReason] = useState("");
   const [action, setAction] = useState("Outreach call");
   const [outcome, setOutcome] = useState("");
@@ -245,6 +247,35 @@ function StudentProfileDrawer({
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
+
+        {/* Coach flag banner */}
+        {student.coachFlag && !student.coachFlag.resolvedAt && (
+          <div className="mt-5 rounded-[8px] border border-border bg-secondary/40 p-4">
+            <div className="flex items-start gap-2">
+              <Flag
+                className="mt-0.5 h-[18px] w-[18px] flex-none text-foreground"
+                strokeWidth={1.75}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="text-[13px] font-semibold text-foreground">
+                  Coach flagged this student
+                </div>
+                <p className="mt-1 text-[14px] leading-relaxed text-foreground">
+                  {student.coachFlag.note}
+                </p>
+                <p className="mt-1 text-[12px] tabular-nums text-muted-foreground">
+                  {daysSince(student.coachFlag.flaggedAt)}d ago
+                </p>
+              </div>
+              <button
+                onClick={() => resolveCoachFlag(student.id)}
+                className="flex-none rounded-[6px] border border-border bg-card px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+              >
+                Resolve
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Context strip */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -242,6 +242,11 @@ export const DEMO_STUDENTS: Student[] = [
         at: iso(-9),
       },
     ],
+    coachFlag: {
+      note: "Alex seems discouraged — missed the last two homework submissions and went quiet on WhatsApp. Worth a warm check-in.",
+      flaggedAt: iso(-1),
+      flaggedBy: "coach-1",
+    },
   }),
   // Green — just completed week, week 9
   base({
@@ -387,7 +392,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v7";
+const STORAGE_KEY = "ascend-demo-data-v8";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {

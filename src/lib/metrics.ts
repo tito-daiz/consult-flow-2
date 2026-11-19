@@ -295,6 +295,7 @@ export function pausedStudents(students: Student[]) {
 
 export type QueueKind =
   | "red-alert"
+  | "coach-flag"
   | "call-today"
   | "time-request"
   | "overdue-followup"
@@ -373,6 +374,19 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
       });
     }
 
+    // 1b. Open coach handoff flag (priority 2, between red and calls)
+    if (s.coachFlag && !s.coachFlag.resolvedAt) {
+      items.push({
+        id: `${s.id}:coach-flag`,
+        studentId: s.id,
+        studentName: s.name,
+        kind: "coach-flag",
+        reason: `Coach flagged: ${s.coachFlag.note}`,
+        priority: 2,
+        sortKey: new Date(s.coachFlag.flaggedAt).getTime(),
+      });
+    }
+
     // 2. Calls scheduled today
     if (s.bookedCall && s.bookedCall.slot.toLowerCase().includes("today")) {
       items.push({
@@ -381,7 +395,7 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
         studentName: s.name,
         kind: "call-today",
         reason: `Call at ${s.bookedCall.slot.replace(/.*·\s*/, "")}`,
-        priority: 2,
+        priority: 3,
         sortKey: Date.now(),
       });
     }
@@ -395,7 +409,7 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
           studentName: s.name,
           kind: "overdue-followup",
           reason: `Follow-up: ${iv.reason}`,
-          priority: 3,
+          priority: 4,
           sortKey: new Date(iv.followUpDate).getTime(),
         });
       }
@@ -415,7 +429,7 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
         studentName: s.name,
         kind: "milestone-due",
         reason: `${milestoneLabel} (Week ${s.currentWeek})`,
-        priority: 4,
+        priority: 5,
         sortKey: new Date(s.weekStartedDate).getTime(),
       });
     }
@@ -428,7 +442,7 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
         studentName: s.name,
         kind: "amber",
         reason: s.healthReason || "Needs attention",
-        priority: 5,
+        priority: 6,
         sortKey: new Date(s.lastActivityDate).getTime(),
       });
     }

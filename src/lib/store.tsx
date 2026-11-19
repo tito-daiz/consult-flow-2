@@ -52,6 +52,8 @@ interface StoreCtx {
     note: string,
   ) => void;
   manualUnlockHomework: (studentId: string, week: number, reason: string) => void;
+  setCoachFlag: (studentId: string, note: string, coachId: string) => void;
+  resolveCoachFlag: (studentId: string) => void;
   setProgramStatus: (studentId: string, status: "active" | "paused", until?: string) => void;
   setAnnouncement: (text: string, activeUntil: string) => void;
   clearAnnouncement: () => void;
@@ -435,6 +437,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const setCoachFlag: StoreCtx["setCoachFlag"] = (id, note, coachId) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s) return;
+    const nowIso = new Date().toISOString();
+    updateStudent(id, (s) => ({
+      ...s,
+      coachFlag: { note: note.trim(), flaggedAt: nowIso, flaggedBy: coachId },
+    }));
+    fire(s, "coach_flagged_csm", { note: note.trim(), csmId: s.csmId, coachId });
+  };
+
+  const resolveCoachFlag: StoreCtx["resolveCoachFlag"] = (id) => {
+    const s = state.students.find((x) => x.id === id);
+    if (!s || !s.coachFlag) return;
+    updateStudent(id, (s) => ({
+      ...s,
+      coachFlag: { ...s.coachFlag!, resolvedAt: new Date().toISOString() },
+    }));
+    fire(s, "coach_flag_resolved", {});
+  };
+
   const setProgramStatus: StoreCtx["setProgramStatus"] = (id, status, until) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
@@ -583,6 +606,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         markFeedbackViewed,
         requestCoachingTime,
         manualUnlockHomework,
+        setCoachFlag,
+        resolveCoachFlag,
         setProgramStatus,
         setAnnouncement,
         clearAnnouncement,
