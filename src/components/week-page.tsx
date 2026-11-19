@@ -33,6 +33,7 @@ const STATUS_LABEL: Record<WeekStatus, string> = {
 export function WeekPage({ studentId, week }: { studentId: string; week: number }) {
   const {
     getStudent,
+    state,
     bookCoachingCall,
     submitHomework,
     submitCheckin,
@@ -45,6 +46,11 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
   if (!student) {
     return <div className="text-muted-foreground">Student not found.</div>;
   }
+
+  const coach = state.staff.find((x) => x.id === student.coachId);
+  const sharedCallNote = student.sessionNotes
+    .filter((n) => n.week === week && n.sharedSummary)
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
 
   const locked = weekLocked(student, week);
   const isCurrent = week === student.currentWeek;
@@ -205,6 +211,11 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
             )}
           </div>
 
+          {/* Shared call summary — shown whenever the coach logs a shared summary for this week */}
+          {sharedCallNote?.sharedSummary && (
+            <SharedCallNote student={student} coachName={coach?.name} week={week} />
+          )}
+
           {/* Block 5 — Your homework */}
           <div className="rounded-[14px] border border-border bg-card p-6">
             <div className="section-label">YOUR HOMEWORK</div>
@@ -242,7 +253,6 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
               </div>
             ) : homeworkSubmitted || alreadySubmitted ? (
               <SubmittedState
-                studentId={studentId}
                 week={week}
                 hw={hw}
                 onSubmitCheckin={(rating) => submitCheckin(studentId, week, rating)}
@@ -297,19 +307,14 @@ function SharedCallNote({
 }
 
 function SubmittedState({
-  studentId,
   week,
   hw,
   onSubmitCheckin,
 }: {
-  studentId: string;
   week: number;
   hw: HomeworkSubmission | undefined;
   onSubmitCheckin: (rating: number) => void;
 }) {
-  const { getStudent, state } = useStore();
-  const student = getStudent(studentId);
-  const coach = student ? state.staff.find((x) => x.id === student.coachId) : undefined;
   const feedbackReady = hw?.reviewStatus === "Feedback ready";
   return (
     <div className="mt-4 space-y-4">
@@ -317,8 +322,6 @@ function SubmittedState({
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
         Submitted. Your coach will review it within 48 hours.
       </div>
-
-      {student && <SharedCallNote student={student} coachName={coach?.name} week={week} />}
 
       {feedbackReady ? (
         <div className="rounded-md border border-border bg-background p-4">
