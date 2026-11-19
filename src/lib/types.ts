@@ -57,6 +57,7 @@ export interface Student {
   weekStatus: WeekStatus;
   weekStartedDate: string;
   lastActivityDate: string;
+  lastLoginDate: string;
   weeksCompleted: number;
   noShowCount: number;
   lateHomeworkCount: number;

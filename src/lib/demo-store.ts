@@ -45,6 +45,7 @@ const base = (
   weekStatus: "Ready to Book",
   weekStartedDate: iso(-30),
   lastActivityDate: iso(-1),
+  lastLoginDate: iso(0),
   weeksCompleted: 0,
   noShowCount: 0,
   lateHomeworkCount: 0,
@@ -77,6 +78,7 @@ export const DEMO_STUDENTS: Student[] = [
     weekStatus: "Homework Open",
     weekStartedDate: iso(-3),
     lastActivityDate: iso(0),
+    lastLoginDate: iso(0),
     weeksCompleted: 3,
     lastSessionRating: 5,
     avgSessionRating: 4.8,
@@ -317,7 +319,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v3";
+const STORAGE_KEY = "ascend-demo-data-v4";
 
 export interface DemoState {
   students: Student[];

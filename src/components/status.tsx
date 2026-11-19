@@ -30,17 +30,54 @@ export function WeekStatusBadge({ status }: { status: WeekStatus }) {
   );
 }
 
-const HEALTH_DOT: Record<HealthStatus, string> = {
-  Green: "bg-success",
-  Yellow: "bg-warning",
-  Red: "bg-danger",
-};
-
-export function HealthBadge({ status, size = "md" }: { status: HealthStatus; size?: "sm" | "md" }) {
+/**
+ * Health status badge — dot + label + reason.
+ * Green: filled Signal dot + "Green"
+ * Amber: hollow circle (2px secondary border) + "Amber"
+ * Red: filled #B3261E dot + "RED" bold uppercase (internal-only alert colour)
+ * Status never relies on colour alone: the label + reason always follow.
+ */
+export function HealthBadge({
+  status,
+  reason,
+  size = "md",
+}: {
+  status: HealthStatus;
+  reason?: string;
+  size?: "sm" | "md";
+}) {
+  if (status === "Green") {
+    return (
+      <span className="inline-flex items-center gap-2 text-[13px] font-medium text-foreground">
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ backgroundColor: "var(--signal)" }}
+          aria-hidden
+        />
+        {size === "md" ? "Green" : "G"}
+        {reason && <span className="font-normal text-muted-foreground">— {reason}</span>}
+      </span>
+    );
+  }
+  if (status === "Yellow") {
+    return (
+      <span className="inline-flex items-center gap-2 text-[13px] font-medium text-foreground">
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ border: "2px solid var(--muted-foreground)" }}
+          aria-hidden
+        />
+        {size === "md" ? "Amber" : "A"}
+        {reason && <span className="font-normal text-muted-foreground">— {reason}</span>}
+      </span>
+    );
+  }
+  // Red
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] font-medium text-foreground">
-      <span className={cn("h-2 w-2 rounded-full", HEALTH_DOT[status])} aria-hidden />
-      {size === "md" ? status : status[0]}
+    <span className="inline-flex items-center gap-2 text-[13px] font-bold uppercase text-foreground">
+      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "#B3261E" }} aria-hidden />
+      {size === "md" ? "RED" : "R"}
+      {reason && <span className="font-normal normal-case text-muted-foreground">— {reason}</span>}
     </span>
   );
 }

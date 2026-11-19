@@ -1,4 +1,4 @@
-import type { Student, Staff } from "./types";
+import type { Student, Staff, HealthStatus } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { daysSince } from "./demo-store";
 
@@ -41,6 +41,191 @@ export function healthCounts(students: Student[]): HealthCounts {
 
 export function noActivity7d(students: Student[]) {
   return students.filter((s) => daysSince(s.lastActivityDate) >= 7);
+}
+
+/* ------------------------------------------------------------------ */
+/* Today queue — Phase 1                                              */
+/* A prioritised list of students who need the CSM's attention today. */
+/* Built entirely from existing fields; nothing in the student portal */
+/* changes.                                                           */
+/* ------------------------------------------------------------------ */
+
+export type QueueKind = "red-alert" | "call-today" | "overdue-followup" | "milestone-due" | "amber";
+
+export interface QueueItem {
+  id: string; // student id + reason key (one open task per student per reason)
+  studentId: string;
+  studentName: string;
+  kind: QueueKind;
+  reason: string;
+  priority: number; // 1 = highest (Red), 5 = lowest (Amber)
+  sortKey: number; // within a group, oldest first
+}
+
+const MILESTONE_WEEKS = [1, 6, 10, 11];
+
+/**
+ * Build the Today queue for a CSM-scoped list of students.
+ * Priority order:
+ *   1. Red health alerts
+ *   2. Calls scheduled today
+ *   3. Overdue follow-up tasks
+ *   4. Milestone check-ins due
+ *   5. Amber students
+ * Within each group, sorted oldest first (by the relevant date).
+ *
+ * Task hygiene: one open task per student per reason. An item is emitted
+ * only when its condition is currently true, so it "auto-closes" the moment
+ * the underlying field resolves (e.g. homework submitted, student logs in).
+ */
+export function buildTodayQueue(students: Student[]): QueueItem[] {
+  const items: QueueItem[] = [];
+  const now = Date.now();
+
+  for (const s of students) {
+    // 1. Red health alerts — always surface, sort by at-risk date (oldest first)
+    if (s.healthStatus === "Red") {
+      items.push({
+        id: `${s.id}:red`,
+        studentId: s.id,
+        studentName: s.name,
+        kind: "red-alert",
+        reason: s.healthReason || "At risk",
+        priority: 1,
+        sortKey: s.atRiskSince ? new Date(s.atRiskSince).getTime() : 0,
+      });
+    }
+
+    // 2. Calls scheduled today — booked call with a slot that references "Today"
+    if (s.bookedCall && s.bookedCall.slot.toLowerCase().includes("today")) {
+      items.push({
+        id: `${s.id}:call-today`,
+        studentId: s.id,
+        studentName: s.name,
+        kind: "call-today",
+        reason: `Call at ${s.bookedCall.slot.replace(/.*·\s*/, "")}`,
+        priority: 2,
+        sortKey: Date.now(),
+      });
+    }
+
+    // 3. Overdue follow-up tasks — an intervention with a followUpDate in the past
+    for (const iv of s.interventions) {
+      if (iv.followUpDate && new Date(iv.followUpDate).getTime() < now) {
+        items.push({
+          id: `${s.id}:followup:${iv.id}`,
+          studentId: s.id,
+          studentName: s.name,
+          kind: "overdue-followup",
+          reason: `Follow-up: ${iv.reason}`,
+          priority: 3,
+          sortKey: new Date(iv.followUpDate).getTime(),
+        });
+      }
+    }
+
+    // 4. Milestone check-ins due — current week is a milestone week and the
+    //    student hasn't moved past it (homework for that week not submitted)
+    if (MILESTONE_WEEKS.includes(s.currentWeek) && !s.homework[s.currentWeek]) {
+      const milestoneLabel =
+        s.currentWeek === 1
+          ? "Welcome call"
+          : s.currentWeek === 6
+            ? "Midpoint review"
+            : "Graduation & renewal talk";
+      items.push({
+        id: `${s.id}:milestone:${s.currentWeek}`,
+        studentId: s.id,
+        studentName: s.name,
+        kind: "milestone-due",
+        reason: `${milestoneLabel} (Week ${s.currentWeek})`,
+        priority: 4,
+        sortKey: new Date(s.weekStartedDate).getTime(),
+      });
+    }
+
+    // 5. Amber students — sort by last activity (oldest first)
+    if (s.healthStatus === "Yellow") {
+      items.push({
+        id: `${s.id}:amber`,
+        studentId: s.id,
+        studentName: s.name,
+        kind: "amber",
+        reason: s.healthReason || "Needs attention",
+        priority: 5,
+        sortKey: new Date(s.lastActivityDate).getTime(),
+      });
+    }
+  }
+
+  return items.sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    return a.sortKey - b.sortKey;
+  });
+}
+
+/**
+ * Simulated health monitor — Phase 1.
+ * Recomputes Health Status from raw signals on the fly so the queue and
+ * profile reflect escalation without a background timer. Mirrors the
+ * production "Health Monitor" workflow (see production checklist).
+ *
+ * Rules (from Part 10 of the brief):
+ * - Stalled 7+ days with no week change → Amber, reason "Stalled 7+ days"
+ * - Stalled 14+ days → Red, reason "Stalled 14+ days"
+ * - No-show count >= 2 → Red
+ * - Last session rating <= 2 → Red
+ * - Coach "Off Track" → Red (already on session notes)
+ * A student already Red/Amber from a stronger signal keeps that status.
+ */
+export function computeHealth(s: Student): {
+  status: HealthStatus;
+  reason: string;
+} {
+  const stalled = daysSince(s.weekStartedDate);
+  let status: HealthStatus = "Green";
+  let reason = "";
+
+  // Coach flag (Off Track) — highest priority signal
+  const offTrack = s.sessionNotes.some((n) => n.progress === "Off Track");
+  if (offTrack) {
+    status = "Red";
+    reason = "Coach marked Off Track";
+  }
+  // Low rating
+  if (s.lastSessionRating > 0 && s.lastSessionRating <= 2) {
+    status = "Red";
+    reason = reason
+      ? `${reason}, rating ${s.lastSessionRating}/5`
+      : `Low session rating (${s.lastSessionRating}/5)`;
+  }
+  // No-shows
+  if (s.noShowCount >= 2) {
+    status = "Red";
+    reason = reason ? `${reason}, ${s.noShowCount} no-shows` : `${s.noShowCount} no-shows`;
+  }
+  // Stalled 14+ days
+  if (stalled >= 14 && status !== "Red") {
+    status = "Red";
+    reason = `Stalled ${stalled}+ days`;
+  }
+  // Stalled 7+ days
+  if (stalled >= 7 && stalled < 14 && status === "Green") {
+    status = "Yellow";
+    reason = `Stalled ${stalled}+ days`;
+  }
+  // 1 no-show when otherwise Green
+  if (s.noShowCount >= 1 && status === "Green") {
+    status = "Yellow";
+    reason = `${s.noShowCount} no-show`;
+  }
+  // Rating of exactly 3 when otherwise Green
+  if (s.lastSessionRating === 3 && status === "Green") {
+    status = "Yellow";
+    reason = "Session rating dropped to 3";
+  }
+
+  return { status, reason };
 }
 
 export function recentlyRecovered(students: Student[]) {

@@ -44,6 +44,7 @@ interface StoreCtx {
     followUp?: string,
   ) => void;
   markRecovery: (studentId: string) => void;
+  stampLogin: (studentId: string) => void;
   onboardStudent: (input: {
     name: string;
     email: string;
@@ -296,6 +297,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const stampLogin: StoreCtx["stampLogin"] = (id) => {
+    updateStudent(id, (s) => ({
+      ...s,
+      lastLoginDate: new Date().toISOString(),
+      lastActivityDate: new Date().toISOString(),
+    }));
+  };
+
   const onboardStudent: StoreCtx["onboardStudent"] = (input) => {
     const id = `stu-${Date.now()}`;
     const nowIso = new Date().toISOString();
@@ -312,6 +321,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       weekStatus: "Ready to Book",
       weekStartedDate: nowIso,
       lastActivityDate: nowIso,
+      lastLoginDate: nowIso,
       weeksCompleted: 0,
       noShowCount: 0,
       lateHomeworkCount: 0,
@@ -379,6 +389,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logSessionNote,
         logIntervention,
         markRecovery,
+        stampLogin,
         onboardStudent,
         onboardStaff,
       }}
