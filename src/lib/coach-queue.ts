@@ -185,3 +185,34 @@ export function coachTodayQueue(students: Student[]): CoachTodayLists {
 
   return { feedback, calls, overdueNotes, nextCall };
 }
+
+export interface UpcomingCall {
+  studentId: string;
+  studentName: string;
+  week: number;
+  at: string;
+  slot: string;
+  videoLink: string;
+  prep: CallPrep;
+}
+
+/** All upcoming coaching calls for a roster, soonest first. Paused excluded. */
+export function coachUpcomingCalls(students: Student[]): UpcomingCall[] {
+  const now = Date.now();
+  const calls: UpcomingCall[] = [];
+  for (const s of students) {
+    if (s.programStatus === "paused") continue;
+    if (s.bookedCall?.at && new Date(s.bookedCall.at).getTime() >= now) {
+      calls.push({
+        studentId: s.id,
+        studentName: s.name,
+        week: s.bookedCall.week,
+        at: s.bookedCall.at,
+        slot: s.bookedCall.slot,
+        videoLink: s.bookedCall.videoLink,
+        prep: callPrep(s),
+      });
+    }
+  }
+  return calls.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+}

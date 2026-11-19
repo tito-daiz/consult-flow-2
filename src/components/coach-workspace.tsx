@@ -5,43 +5,101 @@ import {
   ChevronRight,
   Video,
   Clock,
-  MessageSquare,
   CalendarClock,
   CheckCircle2,
+  MessageSquare,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCoach } from "@/lib/metrics";
-import { coachTodayQueue } from "@/lib/coach-queue";
+import { coachTodayQueue, coachUpcomingCalls, feedbackDueState, callPrep } from "@/lib/coach-queue";
 import { TOTAL_WEEKS } from "@/lib/program-data";
 import { daysSince } from "@/lib/demo-store";
 import { HealthBadge, WeekStatusBadge } from "@/components/status";
 import { cn } from "@/lib/utils";
 import type { Student } from "@/lib/types";
 
+type TabId = "today" | "schedule" | "review" | "roster";
+
 export function CoachWorkspace({ staffId }: { staffId: string }) {
   const { state } = useStore();
   const navigate = useNavigate();
-  const [sortBy, setSortBy] = useState<"week" | "health">("week");
+  const [tab, setTab] = useState<TabId>("today");
 
   const myStudents = useMemo(
     () => studentsByCoach(state.students, staffId),
     [state.students, staffId],
   );
-  const today = useMemo(() => coachTodayQueue(myStudents), [myStudents]);
-
   const openStudent = (id: string) => void navigate({ to: "/ops/student/$id", params: { id } });
 
-  const sortedRoster = useMemo(() => {
-    const order: Record<string, number> = { Red: 0, Yellow: 1, Green: 2, Paused: 3 };
-    return [...myStudents].sort((a, b) => {
-      // Paused always to the bottom
-      if (a.programStatus === "paused" && b.programStatus !== "paused") return 1;
-      if (b.programStatus === "paused" && a.programStatus !== "paused") return -1;
-      if (sortBy === "week") return a.currentWeek - b.currentWeek;
-      return (order[a.healthStatus] ?? 0) - (order[b.healthStatus] ?? 0);
-    });
-  }, [myStudents, sortBy]);
+  // ---- shared counts for the tab bar ----
+  const today = useMemo(() => coachTodayQueue(myStudents), [myStudents]);
+  const upcoming = useMemo(() => coachUpcomingCalls(myStudents), [myStudents]);
+  const reviewAll = useMemo(() => buildReviewList(myStudents), [myStudents]);
 
+  const tabs: { id: TabId; label: string; count?: number }[] = [
+    { id: "today", label: "Today" },
+    { id: "schedule", label: "Schedule", count: upcoming.length },
+    { id: "review", label: "Review", count: reviewAll.length },
+    { id: "roster", label: "Roster" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Tab bar */}
+      <div className="flex flex-wrap gap-1 border-b border-border">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={cn(
+              "flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+              tab === t.id
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.label}
+            {t.count !== undefined && t.count > 0 && (
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-[12px] tabular-nums",
+                  tab === t.id
+                    ? "bg-primary/10 text-primary"
+                    : "bg-secondary text-muted-foreground",
+                )}
+              >
+                {t.count}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {tab === "today" && (
+        <TodayTab students={myStudents} today={today} openStudent={openStudent} />
+      )}
+      {tab === "schedule" && (
+        <ScheduleTab upcoming={upcoming} overdue={today.overdueNotes} openStudent={openStudent} />
+      )}
+      {tab === "review" && <ReviewTab review={reviewAll} openStudent={openStudent} />}
+      {tab === "roster" && <RosterTab students={myStudents} openStudent={openStudent} />}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* TAB 1 — Today                                                       */
+/* ------------------------------------------------------------------ */
+
+function TodayTab({
+  students,
+  today,
+  openStudent,
+}: {
+  students: Student[];
+  today: ReturnType<typeof coachTodayQueue>;
+  openStudent: (id: string) => void;
+}) {
   const countLine = `${today.feedback.length} to review · ${today.calls.length} calls today${
     today.overdueNotes.length > 0 ? ` · ${today.overdueNotes.length} overdue` : ""
   }`;
@@ -55,7 +113,7 @@ export function CoachWorkspace({ staffId }: { staffId: string }) {
         <p className="mt-1 text-[15px] text-muted-foreground">{countLine}</p>
       </div>
 
-      {/* A2. Feedback to give */}
+      {/* Feedback to give */}
       <Panel title="Feedback to give" subtitle="Submissions awaiting your review — oldest first">
         {today.feedback.length === 0 ? (
           <Empty text="No homework awaiting feedback." />
@@ -80,46 +138,21 @@ export function CoachWorkspace({ staffId }: { staffId: string }) {
         )}
       </Panel>
 
-      {/* A3. Calls today */}
+      {/* Calls today */}
       <Panel title="Calls today">
         {today.calls.length > 0 ? (
           <div className="space-y-3">
             {today.calls.map((c) => (
-              <div
+              <CallCard
                 key={`${c.studentId}-${c.week}`}
-                className="rounded-[8px] border border-border p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <button onClick={() => openStudent(c.studentId)} className="text-left">
-                    <div className="text-[15px] font-semibold text-foreground">{c.studentName}</div>
-                    <div className="text-[13px] tabular-nums text-muted-foreground">
-                      {formatCallTime(c.at)} · Week {c.week}
-                    </div>
-                  </button>
-                  <a
-                    href={c.videoLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
-                  >
-                    <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                    Join
-                  </a>
-                </div>
-                <div className="mt-3 space-y-1 text-[13px] text-muted-foreground">
-                  {c.prep.lastCheckin && (
-                    <div>
-                      Check-in Week {c.prep.lastCheckin.week}: {c.prep.lastCheckin.rating}/5
-                    </div>
-                  )}
-                  {c.prep.stuckOn && <div>Stuck on: {c.prep.stuckOn}</div>}
-                  {c.prep.lastNote && (
-                    <div>
-                      Last note: {c.prep.lastNote.outcome} · {c.prep.lastNote.firstLine}
-                    </div>
-                  )}
-                </div>
-              </div>
+                studentName={c.studentName}
+                week={c.week}
+                at={c.at}
+                slot={c.slot}
+                videoLink={c.videoLink}
+                prep={c.prep}
+                onClick={() => openStudent(c.studentId)}
+              />
             ))}
           </div>
         ) : today.nextCall ? (
@@ -143,7 +176,7 @@ export function CoachWorkspace({ staffId }: { staffId: string }) {
         )}
       </Panel>
 
-      {/* A4. Notes to log */}
+      {/* Notes to log */}
       {today.overdueNotes.length > 0 && (
         <Panel title="Notes to log" subtitle="Calls that have passed without a session note">
           <div className="divide-y divide-border">
@@ -170,8 +203,232 @@ export function CoachWorkspace({ staffId }: { staffId: string }) {
           </div>
         </Panel>
       )}
+    </div>
+  );
+}
 
-      {/* A5. Roster */}
+/* ------------------------------------------------------------------ */
+/* TAB 2 — Schedule                                                    */
+/* ------------------------------------------------------------------ */
+
+function ScheduleTab({
+  upcoming,
+  overdue,
+  openStudent,
+}: {
+  upcoming: ReturnType<typeof coachUpcomingCalls>;
+  overdue: ReturnType<typeof coachTodayQueue>["overdueNotes"];
+  openStudent: (id: string) => void;
+}) {
+  // Group upcoming calls by day
+  const byDay = useMemo(() => {
+    const groups: Record<string, typeof upcoming> = {};
+    for (const c of upcoming) {
+      const dayKey = new Date(c.at).toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      });
+      (groups[dayKey] ??= []).push(c);
+    }
+    return Object.entries(groups);
+  }, [upcoming]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+          Schedule
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
+          {upcoming.length} upcoming coaching {upcoming.length === 1 ? "call" : "calls"}
+          {overdue.length > 0 && ` · ${overdue.length} to log`}
+        </p>
+      </div>
+
+      {/* Notes to log — also surfaces here since it's a scheduling follow-up */}
+      {overdue.length > 0 && (
+        <Panel
+          title="Notes to log"
+          accent="danger"
+          subtitle="Calls that have passed without a session note"
+        >
+          <div className="divide-y divide-border">
+            {overdue.map((n) => (
+              <div
+                key={`${n.studentId}-${n.week}`}
+                className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+              >
+                <div>
+                  <div className="text-[15px] font-semibold text-foreground">{n.studentName}</div>
+                  <div className="text-[13px] tabular-nums text-muted-foreground">
+                    Week {n.week} · {formatCallTime(n.at)}
+                  </div>
+                </div>
+                <button
+                  onClick={() => openStudent(n.studentId)}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:opacity-70"
+                >
+                  Log outcome
+                  <ArrowRight className="h-[16px] w-[16px]" strokeWidth={1.75} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+
+      {upcoming.length === 0 ? (
+        <Panel title="Upcoming calls">
+          <Empty text="No upcoming coaching calls scheduled." />
+        </Panel>
+      ) : (
+        byDay.map(([dayLabel, calls]) => (
+          <div key={dayLabel} className="space-y-3">
+            <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
+              {dayLabel}
+            </h2>
+            <div className="space-y-3">
+              {calls.map((c) => (
+                <CallCard
+                  key={`${c.studentId}-${c.week}`}
+                  studentName={c.studentName}
+                  week={c.week}
+                  at={c.at}
+                  slot={c.slot}
+                  videoLink={c.videoLink}
+                  prep={c.prep}
+                  onClick={() => openStudent(c.studentId)}
+                />
+              ))}
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* TAB 3 — Review                                                      */
+/* ------------------------------------------------------------------ */
+
+interface ReviewItem {
+  studentId: string;
+  studentName: string;
+  week: number;
+  submittedAt: string;
+  due: ReturnType<typeof feedbackDueState>;
+}
+
+function buildReviewList(students: Student[]): ReviewItem[] {
+  const items: ReviewItem[] = [];
+  for (const s of students) {
+    if (s.programStatus === "paused") continue;
+    for (const hw of Object.values(s.homework)) {
+      if (hw.reviewStatus === "Submitted" && !hw.coachFeedback) {
+        items.push({
+          studentId: s.id,
+          studentName: s.name,
+          week: hw.week,
+          submittedAt: hw.submittedAt,
+          due: feedbackDueState(hw),
+        });
+      }
+    }
+  }
+  return items.sort(
+    (a, b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime(),
+  );
+}
+
+function ReviewTab({
+  review,
+  openStudent,
+}: {
+  review: ReviewItem[];
+  openStudent: (id: string) => void;
+}) {
+  const overdueCount = review.filter((r) => r.due.state === "overdue").length;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+          Review
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
+          {review.length} submission{review.length === 1 ? "" : "s"} awaiting feedback
+          {overdueCount > 0 && (
+            <>
+              {" · "}
+              <span className="font-semibold text-[#B3261E]">{overdueCount} overdue</span>
+            </>
+          )}
+        </p>
+      </div>
+
+      <Panel title="Feedback backlog" subtitle="Sorted oldest first — overdue items at the top">
+        {review.length === 0 ? (
+          <Empty text="All caught up. No submissions awaiting feedback." />
+        ) : (
+          <div className="divide-y divide-border">
+            {review.map((r) => (
+              <button
+                key={`${r.studentId}-${r.week}`}
+                onClick={() => openStudent(r.studentId)}
+                className="flex w-full items-center justify-between gap-4 py-3.5 text-left first:pt-0 last:pb-0 transition-colors hover:opacity-70"
+              >
+                <div className="min-w-0">
+                  <div className="text-[15px] font-semibold text-foreground">{r.studentName}</div>
+                  <div className="text-[13px] text-muted-foreground">
+                    Week {r.week} · {daysSince(r.submittedAt)}d ago
+                  </div>
+                </div>
+                <DueBadge due={r.due} />
+              </button>
+            ))}
+          </div>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* TAB 4 — Roster                                                      */
+/* ------------------------------------------------------------------ */
+
+function RosterTab({
+  students,
+  openStudent,
+}: {
+  students: Student[];
+  openStudent: (id: string) => void;
+}) {
+  const [sortBy, setSortBy] = useState<"week" | "health">("week");
+
+  const sortedRoster = useMemo(() => {
+    const order: Record<string, number> = { Red: 0, Yellow: 1, Green: 2, Paused: 3 };
+    return [...students].sort((a, b) => {
+      if (a.programStatus === "paused" && b.programStatus !== "paused") return 1;
+      if (b.programStatus === "paused" && a.programStatus !== "paused") return -1;
+      if (sortBy === "week") return a.currentWeek - b.currentWeek;
+      return (order[a.healthStatus] ?? 0) - (order[b.healthStatus] ?? 0);
+    });
+  }, [students, sortBy]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+          Roster
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
+          {students.length} {students.length === 1 ? "student" : "students"} assigned to you
+        </p>
+      </div>
+
       <Panel title="Your roster" action={<SortToggle sortBy={sortBy} setSortBy={setSortBy} />}>
         {sortedRoster.length === 0 ? (
           <Empty text="No students assigned to you yet." />
@@ -233,7 +490,62 @@ export function CoachWorkspace({ staffId }: { staffId: string }) {
   );
 }
 
-/* ---------- helpers ---------- */
+/* ------------------------------------------------------------------ */
+/* Shared building blocks                                              */
+/* ------------------------------------------------------------------ */
+
+function CallCard({
+  studentName,
+  week,
+  at,
+  slot,
+  videoLink,
+  prep,
+  onClick,
+}: {
+  studentName: string;
+  week: number;
+  at: string;
+  slot: string;
+  videoLink: string;
+  prep: ReturnType<typeof callPrep>;
+  onClick: () => void;
+}) {
+  return (
+    <div className="rounded-[8px] border border-border p-4">
+      <div className="flex items-center justify-between">
+        <button onClick={onClick} className="text-left">
+          <div className="text-[15px] font-semibold text-foreground">{studentName}</div>
+          <div className="text-[13px] tabular-nums text-muted-foreground">
+            {formatCallTime(at)} · Week {week}
+          </div>
+        </button>
+        <a
+          href={videoLink}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+        >
+          <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          Join
+        </a>
+      </div>
+      <div className="mt-3 space-y-1 text-[13px] text-muted-foreground">
+        {prep.lastCheckin && (
+          <div>
+            Check-in Week {prep.lastCheckin.week}: {prep.lastCheckin.rating}/5
+          </div>
+        )}
+        {prep.stuckOn && <div>Stuck on: {prep.stuckOn}</div>}
+        {prep.lastNote && (
+          <div>
+            Last note: {prep.lastNote.outcome} · {prep.lastNote.firstLine}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function formatCallTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
@@ -258,21 +570,26 @@ function DueBadge({ due }: { due: { label: string; state: "normal" | "urgent" | 
   );
 }
 
-/* ---------- shared bits ---------- */
-
 function Panel({
   title,
   subtitle,
+  accent,
   action,
   children,
 }: {
   title: string;
   subtitle?: string;
+  accent?: "danger";
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[14px] border border-border bg-card p-6">
+    <div
+      className={cn(
+        "rounded-[14px] border bg-card p-6",
+        accent === "danger" ? "border-[#B3261E]/30" : "border-border",
+      )}
+    >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
