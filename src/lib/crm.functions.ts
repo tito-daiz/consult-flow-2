@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
-const ENDPOINT = "https://backend.leadconnectorhq.com/external-tracking/events";
-const LOCATION_ID = "5peUKqIL4Glpwmzguio7";
-const TRACKING_ID = "tk_6d96b8a7dbe24c7e8f6b836de381ed48";
+import { serverConfig } from "./config";
 
 const CrmEventSchema = z.object({
   eventKey: z.string().min(1),
@@ -16,10 +13,12 @@ const CrmEventSchema = z.object({
 export const trackCrmEvent = createServerFn({ method: "POST" })
   .validator((data) => CrmEventSchema.parse(data))
   .handler(async ({ data }) => {
+    // Read config inside the handler — env is injected at call time.
+    const { locationId, trackingId, trackingEndpoint } = serverConfig();
     try {
       const body = {
-        locationId: LOCATION_ID,
-        trackingId: TRACKING_ID,
+        locationId,
+        trackingId,
         eventKey: data.eventKey,
         contact: {
           email: data.contactEmail,
@@ -29,7 +28,7 @@ export const trackCrmEvent = createServerFn({ method: "POST" })
         fields: data.fields ?? {},
         timestamp: new Date().toISOString(),
       };
-      const res = await fetch(ENDPOINT, {
+      const res = await fetch(trackingEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

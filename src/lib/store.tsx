@@ -6,10 +6,7 @@ import type { Student, Staff, CallOutcome, ProgressRating } from "./types";
 import type { DemoState } from "./demo-store";
 import { TOTAL_WEEKS } from "./program-data";
 
-function makeVideoLink(studentId: string, week: number): string {
-  const token = Math.random().toString(36).slice(2, 8);
-  return `https://meet.northouse.co/room/${studentId}-w${week}-${token}`;
-}
+import { makeVideoLink } from "./config";
 
 interface StoreCtx {
   state: DemoState;

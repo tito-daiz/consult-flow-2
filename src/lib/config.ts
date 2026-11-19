@@ -1,0 +1,122 @@
+/**
+ * Central, environment-driven configuration for the app.
+ *
+ * Every sub-account-specific value lives here and is read from environment
+ * variables, so pointing the app at a new sub-account is a config change —
+ * never a code change. See `.env.example` and `SETUP-GUIDE.md` for where to
+ * find each value inside a sub-account.
+ *
+ * SECURITY SPLIT
+ * --------------
+ * - `VITE_`-prefixed vars are bundled into the browser. Only publishable,
+ *   non-secret values belong here: location ID, calendar IDs, the public
+ *   tracking endpoint, the video-link domain, program display name.
+ * - Unprefixed vars (process.env.*) are server-only. The tracking ID is
+ *   borderline — it is a publishable tracking identifier, NOT an API key or
+ *   token — but it is only ever used server-side (in crm.functions.ts), so
+ *   it stays server-only to keep it out of the client bundle entirely.
+ *   No API key, token, OAuth secret, or service-role credential ever uses a
+ *   `VITE_` prefix or appears in client code.
+ */
+
+/** Read a required env var, throwing a clear error if it is missing. */
+function requireEnv(name: string, fallback?: string): string {
+  // Client-safe vars arrive via import.meta.env; server vars via process.env.
+  const value =
+    (import.meta.env as Record<string, string | undefined>)[name] ??
+    (typeof process !== "undefined"
+      ? (process.env as Record<string, string | undefined>)[name]
+      : undefined) ??
+    fallback;
+  if (!value) {
+    throw new Error(
+      `[config] Missing required environment variable "${name}". ` +
+        `Copy .env.example to .env and fill it in. See SETUP-GUIDE.md.`,
+    );
+  }
+  return value;
+}
+
+/** Read an optional env var, returning the fallback when absent. */
+function optionalEnv(name: string, fallback: string): string {
+  return (
+    (import.meta.env as Record<string, string | undefined>)[name] ??
+    (typeof process !== "undefined"
+      ? (process.env as Record<string, string | undefined>)[name]
+      : undefined) ??
+    fallback
+  );
+}
+
+/**
+ * Public, browser-safe config. Safe to import anywhere — client or server.
+ * Contains ONLY publishable values; no secrets, tokens, or API keys.
+ */
+export const publicConfig = {
+  /** GHL location/sub-account ID. Publishable — it is already in every
+   *  tracking payload and public calendar embed. */
+  locationId: optionalEnv("VITE_LOCATION_ID", "5peUKqIL4Glpwmzguio7"),
+
+  /** Public external-tracking endpoint (same for every sub-account). */
+  trackingEndpoint: optionalEnv(
+    "VITE_TRACKING_ENDPOINT",
+    "https://backend.leadconnectorhq.com/external-tracking/events",
+  ),
+
+  /** Coaching calendar ID — the team calendar that routes a booking to the
+   *  student's assigned coach. Publishable (calendar embeds are public). */
+  coachingCalendarId: optionalEnv("VITE_COACHING_CALENDAR_ID", "HV4E9V3dpLBVMu43n57V"),
+
+  /** Per-CSM calendar mapping. Each CSM has their own support-call calendar;
+   *  routing is by CSM id (csm-1, csm-2, …). Adding a CSM = one config line.
+   *
+   *  Set via a single env var as `csm-1=ID1,csm-2=ID2`. Falls back to the
+   *  coaching calendar when a CSM has no dedicated calendar configured. */
+  csmCalendars: parseCsmCalendarMap(optionalEnv("VITE_CSM_CALENDARS", "")),
+
+  /** Domain used to generate per-appointment video links. Publishable. */
+  videoLinkDomain: optionalEnv("VITE_VIDEO_LINK_DOMAIN", "meet.northouse.co"),
+
+  /** Program display name shown in headers, the login screen, and meta. */
+  programName: optionalEnv("VITE_PROGRAM_NAME", "Khallek Msaytar"),
+} as const;
+
+/**
+ * Server-only config. Import ONLY inside server functions / server routes.
+ * The tracking ID is a publishable tracking identifier (not a secret token),
+ * but it is used solely server-side, so it never ships to the browser.
+ */
+export function serverConfig() {
+  return {
+    locationId: requireEnv("LOCATION_ID", publicConfig.locationId),
+    trackingId: requireEnv("TRACKING_ID", ""),
+    trackingEndpoint: publicConfig.trackingEndpoint,
+  };
+}
+
+/** Resolve a CSM's calendar id, falling back to the coaching calendar. */
+export function csmCalendarId(csmId: string): string {
+  return publicConfig.csmCalendars[csmId] ?? publicConfig.coachingCalendarId;
+}
+
+/** Resolve the coaching calendar id (alias for clarity at call sites). */
+export function coachingCalendarId(): string {
+  return publicConfig.coachingCalendarId;
+}
+
+/** Build a per-appointment video link from config. */
+export function makeVideoLink(studentId: string, week: number): string {
+  const token = Math.random().toString(36).slice(2, 8);
+  return `https://${publicConfig.videoLinkDomain}/room/${studentId}-w${week}-${token}`;
+}
+
+/** Parse `csm-1=ID1,csm-2=ID2` into a record. Empty input → empty record. */
+function parseCsmCalendarMap(raw: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw) return out;
+  for (const pair of raw.split(",")) {
+    const [key, val] = pair.split("=");
+    if (key && val) out[key.trim()] = val.trim();
+  }
+  return out;
+}
