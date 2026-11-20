@@ -21,6 +21,7 @@ import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import type { WeekStatus, HomeworkSubmission, Student } from "@/lib/types";
+import { WeeklyReflection } from "@/components/weekly-reflection";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
   "Ready to Book": "Ready to book",
@@ -345,11 +346,7 @@ function SubmittedState({
       )}
 
       {/* Weekly reflection — Level 3 */}
-      <WeeklyReflection
-        week={week}
-        existing={hw?.weeklyReflection}
-        onSave={onSaveReflection}
-      />
+      <WeeklyReflection existing={hw?.weeklyReflection} onSave={onSaveReflection} />
 
       <CheckIn week={week} onSubmit={onSubmitCheckin} />
     </div>

@@ -186,7 +186,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       weeksCompleted: String(s.weeksCompleted + 1),
     });
     if (wasRed) fire(s, "student_recovered", { from: "Red", to: "Green" });
-    if (s.currentWeek + 1 > 12) fire(s, "program_complete", { weeksCompleted: String(s.weeksCompleted + 1) });
+    if (s.currentWeek + 1 > 12)
+      fire(s, "program_complete", { weeksCompleted: String(s.weeksCompleted + 1) });
   };
 
   const submitCheckin: StoreCtx["submitCheckin"] = (id, week, rating) => {
@@ -221,7 +222,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const logSessionNote: StoreCtx["logSessionNote"] = (id, week, outcome, progress, notes, shared) => {
+  const logSessionNote: StoreCtx["logSessionNote"] = (
+    id,
+    week,
+    outcome,
+    progress,
+    notes,
+    shared,
+  ) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
     const hasShared = !!(shared && shared.summary.trim().length > 0);
@@ -234,10 +242,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const logIntervention: StoreCtx["logIntervention"] = (id, reason, action, outcome, followUp, shareWithCoach) => {
+  const logIntervention: StoreCtx["logIntervention"] = (
+    id,
+    reason,
+    action,
+    outcome,
+    followUp,
+    shareWithCoach,
+  ) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    updateStudent(id, (s) => mutateLogIntervention(s, reason, action, outcome, followUp, shareWithCoach));
+    updateStudent(id, (s) =>
+      mutateLogIntervention(s, reason, action, outcome, followUp, shareWithCoach),
+    );
     fire(s, "intervention_logged", { reason, action, outcome });
   };
 

@@ -82,8 +82,7 @@ export function mutateSubmitHomework(s: Student, week: number, data: SubmitHomew
         reviewStatus: "Submitted",
       },
     },
-    pipelineStage:
-      nextWeek > TOTAL_WEEKS ? "Completed" : `Week ${Math.min(nextWeek, TOTAL_WEEKS)}`,
+    pipelineStage: nextWeek > TOTAL_WEEKS ? "Completed" : `Week ${Math.min(nextWeek, TOTAL_WEEKS)}`,
   };
 }
 
@@ -132,11 +131,7 @@ export function mutateAddCoachFeedback(s: Student, week: number, feedback: strin
   };
 }
 
-export function mutateSubmitFeedback(
-  s: Student,
-  week: number,
-  rating: number,
-): Student {
+export function mutateSubmitFeedback(s: Student, week: number, rating: number): Student {
   const nowIso = new Date().toISOString();
   const ratings = [...s.feedbackRatings, { rating, source: "session" as const, at: nowIso }];
   const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;

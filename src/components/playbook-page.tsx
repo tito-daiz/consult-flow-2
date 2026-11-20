@@ -64,14 +64,24 @@ export function PlaybookPage({ studentId }: { studentId: string }) {
           <p className="mt-2 text-[15px] text-muted-foreground">
             Your playbook fills in as you submit homework each week. Start with your current week.
           </p>
-          <Link to="/portal/week/$week" params={{ week: String(student.currentWeek) }} className="btn-primary mt-6">
+          <Link
+            to="/portal/week/$week"
+            params={{ week: String(student.currentWeek) }}
+            className="btn-primary mt-6"
+          >
             Go to Week {student.currentWeek}
           </Link>
         </div>
       ) : (
         <div className="space-y-6">
           {completedWeeks.map(({ week, content, hw }) => (
-            <PlaybookWeek key={week} week={week} content={content} hw={hw} coachFirst={coachFirst} />
+            <PlaybookWeek
+              key={week}
+              week={week}
+              content={content}
+              hw={hw}
+              coachFirst={coachFirst}
+            />
           ))}
 
           {/* Print / save hint */}
@@ -134,9 +144,7 @@ function PlaybookWeek({
             </a>
           )}
           {hw.fileName && (
-            <p className="mt-2 text-[14px] text-muted-foreground">
-              File: {hw.fileName}
-            </p>
+            <p className="mt-2 text-[14px] text-muted-foreground">File: {hw.fileName}</p>
           )}
         </div>
 
@@ -144,9 +152,7 @@ function PlaybookWeek({
         {hw.stuckOn && (
           <div>
             <div className="section-label">WHAT YOU WERE STUCK ON</div>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-              {hw.stuckOn}
-            </p>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{hw.stuckOn}</p>
           </div>
         )}
 

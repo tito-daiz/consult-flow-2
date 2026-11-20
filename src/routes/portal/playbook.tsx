@@ -8,12 +8,14 @@ export const Route = createFileRoute("/portal/playbook")({
       { title: "Your Playbook — Khallek Msaytar" },
       {
         name: "description",
-        content: "Your complete playbook: every homework submission and coach feedback in one place.",
+        content:
+          "Your complete playbook: every homework submission and coach feedback in one place.",
       },
       { property: "og:title", content: "Your Playbook — Khallek Msaytar" },
       {
         property: "og:description",
-        content: "Your complete playbook: every homework submission and coach feedback in one place.",
+        content:
+          "Your complete playbook: every homework submission and coach feedback in one place.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -40,11 +40,7 @@ export function applyRemoveMilestone(s: Student, milestoneId: string): Student {
   };
 }
 
-export function applySaveWeeklyReflection(
-  s: Student,
-  week: number,
-  reflection: string,
-): Student {
+export function applySaveWeeklyReflection(s: Student, week: number, reflection: string): Student {
   const hw = s.homework[week];
   if (!hw) return s;
   return {

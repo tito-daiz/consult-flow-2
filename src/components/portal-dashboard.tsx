@@ -26,8 +26,15 @@ const initials = (name: string) =>
     .join("");
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
-  const { getStudent, state, bookCsmCall, completeOnboarding, addMilestone, toggleMilestone, removeMilestone } =
-    useStore();
+  const {
+    getStudent,
+    state,
+    bookCsmCall,
+    completeOnboarding,
+    addMilestone,
+    toggleMilestone,
+    removeMilestone,
+  } = useStore();
   const student = getStudent(studentId);
 
   if (!student) {
@@ -284,7 +291,10 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                   All your homework and feedback in one place
                 </div>
               </div>
-              <ChevronRight className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
+              <ChevronRight
+                className="h-[18px] w-[18px] text-muted-foreground"
+                strokeWidth={1.75}
+              />
             </Link>
           </div>
         </div>
@@ -398,7 +408,10 @@ function MilestoneCard({
                 className="opacity-0 transition-opacity group-hover:opacity-100"
                 aria-label="Remove milestone"
               >
-                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" strokeWidth={1.75} />
+                <X
+                  className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground"
+                  strokeWidth={1.75}
+                />
               </button>
             </div>
           ))}

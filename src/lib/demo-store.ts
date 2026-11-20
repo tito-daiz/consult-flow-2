@@ -120,8 +120,20 @@ export const DEMO_STUDENTS: Student[] = [
       },
     },
     milestones: [
-      { id: "ms-1", label: "Identify 5 target companies", done: true, completedAt: iso(-20), createdAt: iso(-28) },
-      { id: "ms-2", label: "Send 10 outreach messages", done: true, completedAt: iso(-14), createdAt: iso(-20) },
+      {
+        id: "ms-1",
+        label: "Identify 5 target companies",
+        done: true,
+        completedAt: iso(-20),
+        createdAt: iso(-28),
+      },
+      {
+        id: "ms-2",
+        label: "Send 10 outreach messages",
+        done: true,
+        completedAt: iso(-14),
+        createdAt: iso(-20),
+      },
       { id: "ms-3", label: "Get 3 informational interviews", done: false, createdAt: iso(-14) },
       { id: "ms-4", label: "Land a senior marketing role", done: false, createdAt: iso(-28) },
     ],
@@ -317,14 +329,38 @@ export const DEMO_STUDENTS: Student[] = [
         coachFeedback:
           "Great detail on the bottlenecks. Let's tackle the onboarding handoff first — that's your highest-leverage fix.",
         feedbackAt: iso(0),
-        weeklyReflection: "I realised I was the bottleneck in onboarding — delegating that frees up 4 hours a week.",
+        weeklyReflection:
+          "I realised I was the bottleneck in onboarding — delegating that frees up 4 hours a week.",
       },
     },
     milestones: [
-      { id: "ms-c1", label: "Define my personal brand statement", done: true, completedAt: iso(-56), createdAt: iso(-63) },
-      { id: "ms-c2", label: "Publish 4 thought-leadership posts", done: true, completedAt: iso(-42), createdAt: iso(-49) },
-      { id: "ms-c3", label: "Get 10 inbound leads from content", done: true, completedAt: iso(-21), createdAt: iso(-35) },
-      { id: "ms-c4", label: "Build a content system that runs weekly", done: false, createdAt: iso(-14) },
+      {
+        id: "ms-c1",
+        label: "Define my personal brand statement",
+        done: true,
+        completedAt: iso(-56),
+        createdAt: iso(-63),
+      },
+      {
+        id: "ms-c2",
+        label: "Publish 4 thought-leadership posts",
+        done: true,
+        completedAt: iso(-42),
+        createdAt: iso(-49),
+      },
+      {
+        id: "ms-c3",
+        label: "Get 10 inbound leads from content",
+        done: true,
+        completedAt: iso(-21),
+        createdAt: iso(-35),
+      },
+      {
+        id: "ms-c4",
+        label: "Build a content system that runs weekly",
+        done: false,
+        createdAt: iso(-14),
+      },
     ],
   }),
   // Green — week 1, just onboarded
