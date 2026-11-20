@@ -1,5 +1,17 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Lock, MessageCircle, ChevronRight, ArrowRight, Video, Sparkles } from "lucide-react";
+import {
+  Lock,
+  MessageCircle,
+  ChevronRight,
+  ArrowRight,
+  Video,
+  Sparkles,
+  Plus,
+  Check,
+  X,
+  BookOpen,
+} from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, computeNextStep } from "@/lib/metrics";
@@ -14,7 +26,8 @@ const initials = (name: string) =>
     .join("");
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
-  const { getStudent, state, bookCsmCall, completeOnboarding } = useStore();
+  const { getStudent, state, bookCsmCall, completeOnboarding, addMilestone, toggleMilestone, removeMilestone } =
+    useStore();
   const student = getStudent(studentId);
 
   if (!student) {
@@ -134,6 +147,14 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </div>
+
+            {/* Level 3: Milestone checklist — tied to the student's goal */}
+            <MilestoneCard
+              student={student}
+              onAdd={(label) => addMilestone(studentId, label)}
+              onToggle={(mid) => toggleMilestone(studentId, mid)}
+              onRemove={(mid) => removeMilestone(studentId, mid)}
+            />
           </div>
 
           {/* ---------- RIGHT COLUMN ---------- */}
@@ -250,6 +271,21 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 strokeWidth={1.75}
               />
             </a>
+
+            {/* Level 3: Playbook link */}
+            <Link
+              to="/portal/playbook"
+              className="flex items-center gap-3 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
+            >
+              <BookOpen className="h-[20px] w-[20px] shrink-0 text-foreground" strokeWidth={1.75} />
+              <div className="flex-1">
+                <div className="text-[15px] font-semibold text-foreground">Your playbook</div>
+                <div className="text-[13px] text-muted-foreground">
+                  All your homework and feedback in one place
+                </div>
+              </div>
+              <ChevronRight className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
+            </Link>
           </div>
         </div>
       </div>
@@ -290,6 +326,121 @@ function OnboardingBanner({
         Get started
         <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
       </Link>
+    </div>
+  );
+}
+
+function MilestoneCard({
+  student,
+  onAdd,
+  onToggle,
+  onRemove,
+}: {
+  student: Student;
+  onAdd: (label: string) => void;
+  onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState("");
+  const milestones = student.milestones ?? [];
+  const done = milestones.filter((m) => m.done).length;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!label.trim()) return;
+    onAdd(label.trim());
+    setLabel("");
+    setOpen(false);
+  };
+
+  return (
+    <div className="rounded-[14px] border border-border bg-card p-6">
+      <div className="flex items-center justify-between">
+        <div className="section-label">YOUR MILESTONES</div>
+        <span className="text-[13px] tabular-nums text-muted-foreground">
+          {done}/{milestones.length} done
+        </span>
+      </div>
+      <p className="mt-2 text-[15px] text-muted-foreground">
+        {student.goal ? `Tracking toward: ${student.goal}` : "Track the steps toward your goal."}
+      </p>
+
+      {milestones.length > 0 ? (
+        <div className="mt-4 space-y-1">
+          {milestones.map((m) => (
+            <div
+              key={m.id}
+              className="group flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-secondary/30"
+            >
+              <button
+                onClick={() => onToggle(m.id)}
+                className={cn(
+                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                  m.done
+                    ? "border-foreground bg-foreground text-lime"
+                    : "border-border bg-background hover:border-foreground",
+                )}
+                aria-label={m.done ? "Mark as not done" : "Mark as done"}
+              >
+                {m.done && <Check className="h-3 w-3" strokeWidth={2.5} />}
+              </button>
+              <span
+                className={cn(
+                  "flex-1 text-[15px]",
+                  m.done ? "text-muted-foreground line-through" : "text-foreground",
+                )}
+              >
+                {m.label}
+              </span>
+              <button
+                onClick={() => onRemove(m.id)}
+                className="opacity-0 transition-opacity group-hover:opacity-100"
+                aria-label="Remove milestone"
+              >
+                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" strokeWidth={1.75} />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-4 text-[14px] text-muted-foreground">
+          No milestones yet. Add the steps that move you toward your goal.
+        </p>
+      )}
+
+      {open ? (
+        <form onSubmit={submit} className="mt-4 flex gap-2">
+          <input
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="e.g. Send 5 outreach messages"
+            className="flex-1 rounded-md border border-input bg-background px-3 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            autoFocus
+          />
+          <button type="submit" className="btn-primary">
+            Add
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setLabel("");
+            }}
+            className="rounded-[6px] border border-border px-4 py-2.5 text-[14px] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+          >
+            Cancel
+          </button>
+        </form>
+      ) : (
+        <button
+          onClick={() => setOpen(true)}
+          className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-foreground transition-colors hover:text-muted-foreground"
+        >
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
+          Add a milestone
+        </button>
+      )}
     </div>
   );
 }

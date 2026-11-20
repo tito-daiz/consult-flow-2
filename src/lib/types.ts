@@ -34,6 +34,18 @@ export interface HomeworkSubmission {
   feedbackFocusPoint?: string | undefined;
   /** Phase 4: optional video feedback URL. */
   feedbackVideoUrl?: string | undefined;
+  /** Level 3: a short reflection the student writes after submitting,
+   *  tied to their goal. */
+  weeklyReflection?: string | undefined;
+}
+
+/** Level 3: a milestone the student is tracking toward their goal. */
+export interface Milestone {
+  id: string;
+  label: string;
+  done: boolean;
+  completedAt?: string | undefined;
+  createdAt: string;
 }
 
 /** Program lifecycle status, shared by the portal and the CSM dashboard. */
@@ -167,6 +179,8 @@ export interface Student {
   pauseRequest?: PauseRequest | null;
   /** Level 2: true once the student has completed first-login onboarding. */
   onboarded?: boolean | undefined;
+  /** Level 3: milestones the student is tracking toward their goal. */
+  milestones?: Milestone[] | undefined;
 }
 
 export interface WeekContent {

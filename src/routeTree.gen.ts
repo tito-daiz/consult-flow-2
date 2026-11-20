@@ -15,6 +15,7 @@ import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as OpsIndexRouteImport } from './routes/ops.index'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
+import { Route as PortalPlaybookRouteImport } from './routes/portal/playbook'
 import { Route as PortalProgramRouteImport } from './routes/portal/program'
 import { Route as PortalSessionsRouteImport } from './routes/portal/sessions'
 import { Route as PortalSupportRouteImport } from './routes/portal/support'
@@ -51,6 +52,11 @@ const PortalIndexRoute = PortalIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PortalRoute,
 } as any)
+const PortalPlaybookRoute = PortalPlaybookRouteImport.update({
+  id: '/playbook',
+  path: '/playbook',
+  getParentRoute: () => PortalRoute,
+} as any)
 const PortalProgramRoute = PortalProgramRouteImport.update({
   id: '/program',
   path: '/program',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
+  '/portal/playbook': typeof PortalPlaybookRoute
   '/portal/program': typeof PortalProgramRoute
   '/portal/sessions': typeof PortalSessionsRoute
   '/portal/support': typeof PortalSupportRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/portal/playbook': typeof PortalPlaybookRoute
   '/portal/program': typeof PortalProgramRoute
   '/portal/sessions': typeof PortalSessionsRoute
   '/portal/support': typeof PortalSupportRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
+  '/portal/playbook': typeof PortalPlaybookRoute
   '/portal/program': typeof PortalProgramRoute
   '/portal/sessions': typeof PortalSessionsRoute
   '/portal/support': typeof PortalSupportRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ops'
     | '/portal'
+    | '/portal/playbook'
     | '/portal/program'
     | '/portal/sessions'
     | '/portal/support'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/portal/playbook'
     | '/portal/program'
     | '/portal/sessions'
     | '/portal/support'
@@ -146,6 +157,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ops'
     | '/portal'
+    | '/portal/playbook'
     | '/portal/program'
     | '/portal/sessions'
     | '/portal/support'
@@ -206,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/portal/playbook': {
+      id: '/portal/playbook'
+      path: '/playbook'
+      fullPath: '/portal/playbook'
+      preLoaderRoute: typeof PortalPlaybookRouteImport
+      parentRoute: typeof PortalRoute
+    }
     '/portal/program': {
       id: '/portal/program'
       path: '/program'
@@ -257,6 +276,7 @@ const OpsRouteChildren: OpsRouteChildren = {
 const OpsRouteWithChildren = OpsRoute._addFileChildren(OpsRouteChildren)
 
 interface PortalRouteChildren {
+  PortalPlaybookRoute: typeof PortalPlaybookRoute
   PortalProgramRoute: typeof PortalProgramRoute
   PortalSessionsRoute: typeof PortalSessionsRoute
   PortalSupportRoute: typeof PortalSupportRoute
@@ -265,6 +285,7 @@ interface PortalRouteChildren {
 }
 
 const PortalRouteChildren: PortalRouteChildren = {
+  PortalPlaybookRoute: PortalPlaybookRoute,
   PortalProgramRoute: PortalProgramRoute,
   PortalSessionsRoute: PortalSessionsRoute,
   PortalSupportRoute: PortalSupportRoute,

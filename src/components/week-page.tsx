@@ -39,6 +39,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
     submitCheckin,
     requestCoachingTime,
     markFeedbackViewed,
+    saveWeeklyReflection,
   } = useStore();
   const student = getStudent(studentId);
   const content = getWeekContent(week);
@@ -256,6 +257,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 week={week}
                 hw={hw}
                 onSubmitCheckin={(rating) => submitCheckin(studentId, week, rating)}
+                onSaveReflection={(reflection) => saveWeeklyReflection(studentId, week, reflection)}
               />
             ) : (
               <HomeworkForm
@@ -310,10 +312,12 @@ function SubmittedState({
   week,
   hw,
   onSubmitCheckin,
+  onSaveReflection,
 }: {
   week: number;
   hw: HomeworkSubmission | undefined;
   onSubmitCheckin: (rating: number) => void;
+  onSaveReflection: (reflection: string) => void;
 }) {
   const feedbackReady = hw?.reviewStatus === "Feedback ready";
   return (
@@ -339,6 +343,13 @@ function SubmittedState({
           Submitted — awaiting coach feedback
         </div>
       )}
+
+      {/* Weekly reflection — Level 3 */}
+      <WeeklyReflection
+        week={week}
+        existing={hw?.weeklyReflection}
+        onSave={onSaveReflection}
+      />
 
       <CheckIn week={week} onSubmit={onSubmitCheckin} />
     </div>

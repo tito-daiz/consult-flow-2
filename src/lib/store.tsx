@@ -11,10 +11,30 @@ import {
 } from "./demo-store";
 import type { Student, Staff, CallOutcome, ProgressRating } from "./types";
 import type { DemoState } from "./demo-store";
-import { TOTAL_WEEKS } from "./program-data";
-
-import { makeVideoLink } from "./config";
-import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding } from "./pause-store";
+import {
+  mutateBookCoachingCall,
+  mutateSubmitHomework,
+  mutateSubmitCheckin,
+  mutateAddCoachFeedback,
+  mutateSubmitFeedback,
+  mutateLogSessionNote,
+  mutateLogIntervention,
+  mutateMarkRecovery,
+  mutateStampLogin,
+  mutateMarkFeedbackViewed,
+  mutateRequestCoachingTime,
+  mutateManualUnlockHomework,
+  mutateSetCoachFlag,
+  mutateResolveCoachFlag,
+  mutateSetProgramStatus,
+  applyRequestPause,
+  applyDecidePauseRequest,
+  applyCompleteOnboarding,
+  applyAddMilestone,
+  applyToggleMilestone,
+  applyRemoveMilestone,
+  applySaveWeeklyReflection,
+} from "./student-mutations";
 
 interface StoreCtx {
   state: DemoState;
@@ -67,17 +87,18 @@ interface StoreCtx {
   setProgramStatus: (studentId: string, status: "active" | "paused", until?: string) => void;
   setAnnouncement: (text: string, activeUntil: string) => void;
   clearAnnouncement: () => void;
-  /** Level 2: student requests a program pause. */
   requestPause: (studentId: string, reason: string, resumeDate: string) => void;
-  /** Level 2: CSM/admin approves or denies a pause request. */
   decidePauseRequest: (
     studentId: string,
     decision: "approved" | "denied",
     csmId: string,
     note?: string,
   ) => void;
-  /** Level 2: mark first-login onboarding complete. */
   completeOnboarding: (studentId: string) => void;
+  addMilestone: (studentId: string, label: string) => void;
+  toggleMilestone: (studentId: string, milestoneId: string) => void;
+  removeMilestone: (studentId: string, milestoneId: string) => void;
+  saveWeeklyReflection: (studentId: string, week: number, reflection: string) => void;
   onboardStudent: (input: {
     name: string;
     email: string;
@@ -129,16 +150,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const bookCoachingCall: StoreCtx["bookCoachingCall"] = (id, week, slot) => {
     const s = state.students.find((x) => x.id === id);
-    if (!s) return;
-    if (s.weekStatus !== "Ready to Book") return;
-    const videoLink = makeVideoLink(id, week);
+    if (!s || s.weekStatus !== "Ready to Book") return;
+    const videoLink = `https://meet.northouse.co/room/${id}-w${week}-${slot.slice(0, 6).replace(/\s/g, "")}`;
     updateStudent(id, (s) => ({
       ...s,
       weekStatus: "Call Booked",
       lastActivityDate: new Date().toISOString(),
       bookedCall: { week, slot, videoLink, at: slotToIso(slot) },
-      sessionNotes: s.sessionNotes,
-      // Auto-resolve an open time request when a coaching call is booked (Part B1).
       timeRequest:
         s.timeRequest && !s.timeRequest.resolvedAt
           ? { ...s.timeRequest, resolvedAt: new Date().toISOString() }
@@ -161,94 +179,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const submitHomework: StoreCtx["submitHomework"] = (id, week, data) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    let recovered = false;
-    updateStudent(id, (s) => {
-      const wasRed = s.healthStatus === "Red";
-      const wasYellowOrRed = s.healthStatus !== "Green";
-      const nextWeek = s.currentWeek + 1;
-      const completed = s.weeksCompleted + 1;
-      let health = s.healthStatus;
-      let reason = s.healthReason;
-      let recoveredCount = s.recoveredCount;
-      if (wasYellowOrRed) {
-        health = "Green";
-        reason = "";
-        if (wasRed) {
-          recoveredCount += 1;
-          recovered = true;
-        }
-      }
-      return {
-        ...s,
-        weekStatus: nextWeek > TOTAL_WEEKS ? "Complete" : "Ready to Book",
-        currentWeek: nextWeek > TOTAL_WEEKS ? TOTAL_WEEKS : nextWeek,
-        weeksCompleted: completed,
-        weekStartedDate: nowIso,
-        lastActivityDate: nowIso,
-        bookedCall: null,
-        healthStatus: health,
-        healthReason: reason,
-        recoveredCount,
-        atRiskSince: health === "Green" ? null : s.atRiskSince,
-        homework: {
-          ...s.homework,
-          [week]: {
-            week,
-            written: data.written,
-            link: data.link,
-            stuckOn: data.stuckOn,
-            fileName: data.fileName ?? undefined,
-            submittedAt: nowIso,
-            reviewStatus: "Submitted",
-          },
-        },
-        pipelineStage:
-          nextWeek > TOTAL_WEEKS ? "Completed" : `Week ${Math.min(nextWeek, TOTAL_WEEKS)}`,
-      };
-    });
+    const wasRed = s.healthStatus === "Red";
+    updateStudent(id, (s) => mutateSubmitHomework(s, week, data));
     fire(s, "homework_submitted", {
       week: String(week),
       weeksCompleted: String(s.weeksCompleted + 1),
     });
-    if (recovered) {
-      fire(s, "student_recovered", { from: "Red", to: "Green" });
-    }
-    if (s.currentWeek + 1 > TOTAL_WEEKS) {
-      fire(s, "program_complete", { weeksCompleted: String(s.weeksCompleted + 1) });
-    }
+    if (wasRed) fire(s, "student_recovered", { from: "Red", to: "Green" });
+    if (s.currentWeek + 1 > 12) fire(s, "program_complete", { weeksCompleted: String(s.weeksCompleted + 1) });
   };
 
   const submitCheckin: StoreCtx["submitCheckin"] = (id, week, rating) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => {
-      const ratings = [
-        ...s.feedbackRatings,
-        { rating, source: "weekly_checkin" as const, at: nowIso, week },
-      ];
-      const avg =
-        Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
-      let health = s.healthStatus;
-      let reason = s.healthReason;
-      let atRisk = s.atRiskSince;
-      if (rating <= 2) {
-        health = "Red";
-        reason = `Low check-in rating (${rating}/5)`;
-        atRisk = nowIso;
-      }
-      return {
-        ...s,
-        lastSessionRating: rating,
-        avgSessionRating: avg,
-        feedbackRatings: ratings,
-        lastActivityDate: nowIso,
-        healthStatus: health,
-        healthReason: reason,
-        atRiskSince: atRisk,
-      };
-    });
+    updateStudent(id, (s) => mutateSubmitCheckin(s, week, rating));
     fire(s, "feedback_received", {
       week: String(week),
       rating: String(rating),
@@ -260,54 +204,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addCoachFeedback: StoreCtx["addCoachFeedback"] = (id, week, feedback) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => {
-      const hw = s.homework[week];
-      if (!hw) return s;
-      return {
-        ...s,
-        homework: {
-          ...s.homework,
-          [week]: {
-            ...hw,
-            reviewStatus: "Feedback ready",
-            coachFeedback: feedback,
-            feedbackAt: nowIso,
-          },
-        },
-        lastActivityDate: nowIso,
-      };
-    });
+    updateStudent(id, (s) => mutateAddCoachFeedback(s, week, feedback));
     fire(s, "feedback_ready", { week: String(week) });
   };
 
-  const submitFeedback: StoreCtx["submitFeedback"] = (id, week, rating, clear, comment) => {
+  const submitFeedback: StoreCtx["submitFeedback"] = (id, week, rating, clear) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => {
-      const ratings = [...s.feedbackRatings, { rating, source: "session" as const, at: nowIso }];
-      const avg =
-        Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
-      let health = s.healthStatus;
-      let reason = s.healthReason;
-      let atRisk = s.atRiskSince;
-      if (rating <= 2) {
-        health = "Red";
-        reason = `Low session rating (${rating}/5)`;
-        atRisk = nowIso;
-      }
-      return {
-        ...s,
-        lastSessionRating: rating,
-        avgSessionRating: avg,
-        feedbackRatings: ratings,
-        lastActivityDate: nowIso,
-        healthStatus: health,
-        healthReason: reason,
-        atRiskSince: atRisk,
-      };
-    });
+    updateStudent(id, (s) => mutateSubmitFeedback(s, week, rating));
     fire(s, "feedback_received", {
       week: String(week),
       rating: String(rating),
@@ -317,65 +221,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const logSessionNote: StoreCtx["logSessionNote"] = (
-    id,
-    week,
-    outcome,
-    progress,
-    notes,
-    shared,
-  ) => {
+  const logSessionNote: StoreCtx["logSessionNote"] = (id, week, outcome, progress, notes, shared) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
     const hasShared = !!(shared && shared.summary.trim().length > 0);
-    const cleanedItems = (shared?.actionItems ?? [])
-      .map((a) => a.trim())
-      .filter((a) => a.length > 0)
-      .slice(0, 3);
-    updateStudent(id, (s) => {
-      let noShow = s.noShowCount;
-      let health = s.healthStatus;
-      let reason = s.healthReason;
-      let atRisk = s.atRiskSince;
-      if (outcome === "No-Show") {
-        noShow += 1;
-        if (noShow >= 2) {
-          health = "Red";
-          reason = `${noShow} no-shows`;
-          atRisk = new Date().toISOString();
-        } else if (noShow >= 1 && health === "Green") {
-          health = "Yellow";
-          reason = `${noShow} no-show`;
-        }
-      }
-      if (progress === "Off Track") {
-        health = "Red";
-        reason = "Coach marked Off Track";
-        atRisk = new Date().toISOString();
-      }
-      return {
-        ...s,
-        noShowCount: noShow,
-        healthStatus: health,
-        healthReason: reason,
-        atRiskSince: atRisk,
-        lastActivityDate: new Date().toISOString(),
-        sessionNotes: [
-          ...s.sessionNotes,
-          {
-            id: `n-${Date.now()}`,
-            week,
-            outcome,
-            progress,
-            notes,
-            coachId: s.coachId,
-            at: new Date().toISOString(),
-            sharedSummary: hasShared ? shared!.summary.trim() : undefined,
-            actionItems: hasShared && cleanedItems.length > 0 ? cleanedItems : undefined,
-          },
-        ],
-      };
-    });
+    updateStudent(id, (s) => mutateLogSessionNote(s, week, outcome, progress, notes, shared));
     fire(s, "session_notes_logged", {
       week: String(week),
       outcome,
@@ -384,77 +234,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const logIntervention: StoreCtx["logIntervention"] = (
-    id,
-    reason,
-    action,
-    outcome,
-    followUp,
-    shareWithCoach,
-  ) => {
+  const logIntervention: StoreCtx["logIntervention"] = (id, reason, action, outcome, followUp, shareWithCoach) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    updateStudent(id, (s) => ({
-      ...s,
-      interventions: [
-        ...s.interventions,
-        {
-          id: `i-${Date.now()}`,
-          reason,
-          action,
-          outcome,
-          followUpDate: followUp ?? undefined,
-          csmId: s.csmId,
-          at: new Date().toISOString(),
-          shareWithCoach: shareWithCoach ?? false,
-        },
-      ],
-      lastActivityDate: new Date().toISOString(),
-    }));
+    updateStudent(id, (s) => mutateLogIntervention(s, reason, action, outcome, followUp, shareWithCoach));
     fire(s, "intervention_logged", { reason, action, outcome });
   };
 
   const markRecovery: StoreCtx["markRecovery"] = (id) => {
-    updateStudent(id, (s) => ({
-      ...s,
-      healthStatus: "Green",
-      healthReason: "",
-      atRiskSince: null,
-      recoveredCount: s.recoveredCount + 1,
-    }));
+    updateStudent(id, (s) => mutateMarkRecovery(s));
   };
 
   const stampLogin: StoreCtx["stampLogin"] = (id) => {
-    updateStudent(id, (s) => ({
-      ...s,
-      lastLoginDate: new Date().toISOString(),
-      lastActivityDate: new Date().toISOString(),
-    }));
+    updateStudent(id, (s) => mutateStampLogin(s));
   };
 
   const markFeedbackViewed: StoreCtx["markFeedbackViewed"] = (id, week) => {
-    updateStudent(id, (s) => {
-      const hw = s.homework[week];
-      if (!hw) return s;
-      return {
-        ...s,
-        homework: {
-          ...s.homework,
-          [week]: { ...hw, feedbackViewedAt: new Date().toISOString() },
-        },
-      };
-    });
+    updateStudent(id, (s) => mutateMarkFeedbackViewed(s, week));
   };
 
   const requestCoachingTime: StoreCtx["requestCoachingTime"] = (id, week, preferredTimes, note) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => ({
-      ...s,
-      timeRequest: { week, requestedAt: nowIso, preferredTimes, note },
-      lastActivityDate: nowIso,
-    }));
+    updateStudent(id, (s) => mutateRequestCoachingTime(s, week, preferredTimes, note));
     fire(s, "coaching_time_requested", {
       week: String(week),
       preferredTimes,
@@ -466,13 +268,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const manualUnlockHomework: StoreCtx["manualUnlockHomework"] = (id, week, reason) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => ({
-      ...s,
-      manualUnlock: { week, unlockedAt: nowIso, reason, csmId: s.csmId },
-      lastActivityDate: nowIso,
-    }));
-    logIntervention(id, "Manual homework unlock", "CSM unlocked homework", reason);
+    updateStudent(id, (s) => mutateManualUnlockHomework(s, week, reason));
     fire(s, "homework_manually_unlocked", {
       week: String(week),
       reason,
@@ -483,11 +279,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setCoachFlag: StoreCtx["setCoachFlag"] = (id, note, coachId) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => ({
-      ...s,
-      coachFlag: { note: note.trim(), flaggedAt: nowIso, flaggedBy: coachId },
-    }));
+    updateStudent(id, (s) => mutateSetCoachFlag(s, note, coachId));
     fire(s, "coach_flagged_csm", { note: note.trim(), csmId: s.csmId, coachId });
   };
 
@@ -495,39 +287,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = state.students.find((x) => x.id === id);
     if (!s || !s.coachFlag) return;
     const note = resolutionNote?.trim() || undefined;
-    updateStudent(id, (s) => ({
-      ...s,
-      coachFlag: {
-        ...s.coachFlag!,
-        resolvedAt: new Date().toISOString(),
-        resolutionNote: note,
-      },
-    }));
+    updateStudent(id, (s) => mutateResolveCoachFlag(s, resolutionNote));
     fire(s, "coach_flag_resolved", { resolutionNote: note ?? "" });
   };
 
   const setProgramStatus: StoreCtx["setProgramStatus"] = (id, status, until) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    const nowIso = new Date().toISOString();
-    updateStudent(id, (s) => {
-      // When pausing, shift the current week's start date forward by the
-      // pause length so the student doesn't instantly appear "behind"
-      // when the pause ends.
-      let weekStartedDate = s.weekStartedDate;
-      if (status === "paused" && until) {
-        const pauseDays = Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
-        weekStartedDate = new Date(
-          new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
-        ).toISOString();
-      }
-      return {
-        ...s,
-        programStatus: status,
-        pausedUntil: status === "paused" ? (until ?? undefined) : undefined,
-        weekStartedDate,
-      };
-    });
+    updateStudent(id, (s) => mutateSetProgramStatus(s, status, until));
     fire(
       s,
       status === "paused" ? "program_paused" : "program_resumed",
@@ -551,6 +318,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const completeOnboarding: StoreCtx["completeOnboarding"] = (id) => {
     updateStudent(id, (s) => applyCompleteOnboarding(s));
+  };
+
+  const addMilestone: StoreCtx["addMilestone"] = (id, label) => {
+    if (!label.trim()) return;
+    updateStudent(id, (s) => applyAddMilestone(s, label));
+  };
+
+  const toggleMilestone: StoreCtx["toggleMilestone"] = (id, milestoneId) => {
+    updateStudent(id, (s) => applyToggleMilestone(s, milestoneId));
+  };
+
+  const removeMilestone: StoreCtx["removeMilestone"] = (id, milestoneId) => {
+    updateStudent(id, (s) => applyRemoveMilestone(s, milestoneId));
+  };
+
+  const saveWeeklyReflection: StoreCtx["saveWeeklyReflection"] = (id, week, reflection) => {
+    updateStudent(id, (s) => applySaveWeeklyReflection(s, week, reflection));
   };
 
   const setAnnouncement: StoreCtx["setAnnouncement"] = (text, activeUntil) => {
@@ -617,10 +401,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       manualUnlock: null,
     };
     setState((prev) => {
-      const next: DemoState = {
-        ...prev,
-        students: [newStudent, ...prev.students],
-      };
+      const next: DemoState = { ...prev, students: [newStudent, ...prev.students] };
       saveState(next);
       return next;
     });
@@ -680,6 +461,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         requestPause,
         decidePauseRequest,
         completeOnboarding,
+        addMilestone,
+        toggleMilestone,
+        removeMilestone,
+        saveWeeklyReflection,
         onboardStudent,
         onboardStaff,
       }}

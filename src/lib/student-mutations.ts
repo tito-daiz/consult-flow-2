@@ -1,0 +1,347 @@
+import type { Student, CallOutcome, ProgressRating } from "./types";
+import { TOTAL_WEEKS } from "./program-data";
+import { makeVideoLink } from "./config";
+import { slotToIso } from "./demo-store";
+import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding } from "./pause-store";
+import {
+  applyAddMilestone,
+  applyToggleMilestone,
+  applyRemoveMilestone,
+  applySaveWeeklyReflection,
+} from "./level3-store";
+
+/**
+ * Pure mutation helpers for student records.
+ * The store calls these so it stays thin; the logic lives here.
+ *
+ * Each function takes the current student and returns the next student
+ * (no side effects, no state). The store wraps them with updateStudent +
+ * fires CRM events.
+ */
+
+export function mutateBookCoachingCall(s: Student, week: number, slot: string): Student {
+  if (s.weekStatus !== "Ready to Book") return s;
+  const videoLink = makeVideoLink(s.id, week);
+  return {
+    ...s,
+    weekStatus: "Call Booked",
+    lastActivityDate: new Date().toISOString(),
+    bookedCall: { week, slot, videoLink, at: slotToIso(slot) },
+    sessionNotes: s.sessionNotes,
+    timeRequest:
+      s.timeRequest && !s.timeRequest.resolvedAt
+        ? { ...s.timeRequest, resolvedAt: new Date().toISOString() }
+        : (s.timeRequest ?? null),
+  };
+}
+
+export interface SubmitHomeworkData {
+  written: string;
+  link: string;
+  stuckOn: string;
+  fileName?: string | undefined;
+}
+
+export function mutateSubmitHomework(s: Student, week: number, data: SubmitHomeworkData): Student {
+  const nowIso = new Date().toISOString();
+  const wasRed = s.healthStatus === "Red";
+  const wasYellowOrRed = s.healthStatus !== "Green";
+  const nextWeek = s.currentWeek + 1;
+  const completed = s.weeksCompleted + 1;
+  let health = s.healthStatus;
+  let reason = s.healthReason;
+  let recoveredCount = s.recoveredCount;
+  if (wasYellowOrRed) {
+    health = "Green";
+    reason = "";
+    if (wasRed) {
+      recoveredCount += 1;
+    }
+  }
+  return {
+    ...s,
+    weekStatus: nextWeek > TOTAL_WEEKS ? "Complete" : "Ready to Book",
+    currentWeek: nextWeek > TOTAL_WEEKS ? TOTAL_WEEKS : nextWeek,
+    weeksCompleted: completed,
+    weekStartedDate: nowIso,
+    lastActivityDate: nowIso,
+    bookedCall: null,
+    healthStatus: health,
+    healthReason: reason,
+    recoveredCount,
+    atRiskSince: health === "Green" ? null : s.atRiskSince,
+    homework: {
+      ...s.homework,
+      [week]: {
+        week,
+        written: data.written,
+        link: data.link,
+        stuckOn: data.stuckOn,
+        fileName: data.fileName ?? undefined,
+        submittedAt: nowIso,
+        reviewStatus: "Submitted",
+      },
+    },
+    pipelineStage:
+      nextWeek > TOTAL_WEEKS ? "Completed" : `Week ${Math.min(nextWeek, TOTAL_WEEKS)}`,
+  };
+}
+
+export function mutateSubmitCheckin(s: Student, week: number, rating: number): Student {
+  const nowIso = new Date().toISOString();
+  const ratings = [
+    ...s.feedbackRatings,
+    { rating, source: "weekly_checkin" as const, at: nowIso, week },
+  ];
+  const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
+  let health = s.healthStatus;
+  let reason = s.healthReason;
+  let atRisk = s.atRiskSince;
+  if (rating <= 2) {
+    health = "Red";
+    reason = `Low check-in rating (${rating}/5)`;
+    atRisk = nowIso;
+  }
+  return {
+    ...s,
+    lastSessionRating: rating,
+    avgSessionRating: avg,
+    feedbackRatings: ratings,
+    lastActivityDate: nowIso,
+    healthStatus: health,
+    healthReason: reason,
+    atRiskSince: atRisk,
+  };
+}
+
+export function mutateAddCoachFeedback(s: Student, week: number, feedback: string): Student {
+  const hw = s.homework[week];
+  if (!hw) return s;
+  return {
+    ...s,
+    homework: {
+      ...s.homework,
+      [week]: {
+        ...hw,
+        reviewStatus: "Feedback ready",
+        coachFeedback: feedback,
+        feedbackAt: new Date().toISOString(),
+      },
+    },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+export function mutateSubmitFeedback(
+  s: Student,
+  week: number,
+  rating: number,
+): Student {
+  const nowIso = new Date().toISOString();
+  const ratings = [...s.feedbackRatings, { rating, source: "session" as const, at: nowIso }];
+  const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
+  let health = s.healthStatus;
+  let reason = s.healthReason;
+  let atRisk = s.atRiskSince;
+  if (rating <= 2) {
+    health = "Red";
+    reason = `Low session rating (${rating}/5)`;
+    atRisk = nowIso;
+  }
+  return {
+    ...s,
+    lastSessionRating: rating,
+    avgSessionRating: avg,
+    feedbackRatings: ratings,
+    lastActivityDate: nowIso,
+    healthStatus: health,
+    healthReason: reason,
+    atRiskSince: atRisk,
+  };
+}
+
+export function mutateLogSessionNote(
+  s: Student,
+  week: number,
+  outcome: CallOutcome,
+  progress: ProgressRating,
+  notes: string,
+  shared?: { summary: string; actionItems: string[] },
+): Student {
+  const hasShared = !!(shared && shared.summary.trim().length > 0);
+  const cleanedItems = (shared?.actionItems ?? [])
+    .map((a) => a.trim())
+    .filter((a) => a.length > 0)
+    .slice(0, 3);
+  let noShow = s.noShowCount;
+  let health = s.healthStatus;
+  let reason = s.healthReason;
+  let atRisk = s.atRiskSince;
+  if (outcome === "No-Show") {
+    noShow += 1;
+    if (noShow >= 2) {
+      health = "Red";
+      reason = `${noShow} no-shows`;
+      atRisk = new Date().toISOString();
+    } else if (noShow >= 1 && health === "Green") {
+      health = "Yellow";
+      reason = `${noShow} no-show`;
+    }
+  }
+  if (progress === "Off Track") {
+    health = "Red";
+    reason = "Coach marked Off Track";
+    atRisk = new Date().toISOString();
+  }
+  return {
+    ...s,
+    noShowCount: noShow,
+    healthStatus: health,
+    healthReason: reason,
+    atRiskSince: atRisk,
+    lastActivityDate: new Date().toISOString(),
+    sessionNotes: [
+      ...s.sessionNotes,
+      {
+        id: `n-${Date.now()}`,
+        week,
+        outcome,
+        progress,
+        notes,
+        coachId: s.coachId,
+        at: new Date().toISOString(),
+        sharedSummary: hasShared ? shared!.summary.trim() : undefined,
+        actionItems: hasShared && cleanedItems.length > 0 ? cleanedItems : undefined,
+      },
+    ],
+  };
+}
+
+export function mutateLogIntervention(
+  s: Student,
+  reason: string,
+  action: string,
+  outcome: string,
+  followUp?: string,
+  shareWithCoach?: boolean,
+): Student {
+  return {
+    ...s,
+    interventions: [
+      ...s.interventions,
+      {
+        id: `i-${Date.now()}`,
+        reason,
+        action,
+        outcome,
+        followUpDate: followUp ?? undefined,
+        csmId: s.csmId,
+        at: new Date().toISOString(),
+        shareWithCoach: shareWithCoach ?? false,
+      },
+    ],
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+export function mutateMarkRecovery(s: Student): Student {
+  return {
+    ...s,
+    healthStatus: "Green",
+    healthReason: "",
+    atRiskSince: null,
+    recoveredCount: s.recoveredCount + 1,
+  };
+}
+
+export function mutateStampLogin(s: Student): Student {
+  return {
+    ...s,
+    lastLoginDate: new Date().toISOString(),
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+export function mutateMarkFeedbackViewed(s: Student, week: number): Student {
+  const hw = s.homework[week];
+  if (!hw) return s;
+  return {
+    ...s,
+    homework: {
+      ...s.homework,
+      [week]: { ...hw, feedbackViewedAt: new Date().toISOString() },
+    },
+  };
+}
+
+export function mutateRequestCoachingTime(
+  s: Student,
+  week: number,
+  preferredTimes: string,
+  note: string,
+): Student {
+  return {
+    ...s,
+    timeRequest: { week, requestedAt: new Date().toISOString(), preferredTimes, note },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+export function mutateManualUnlockHomework(s: Student, week: number, reason: string): Student {
+  return {
+    ...s,
+    manualUnlock: { week, unlockedAt: new Date().toISOString(), reason, csmId: s.csmId },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+export function mutateSetCoachFlag(s: Student, note: string, coachId: string): Student {
+  return {
+    ...s,
+    coachFlag: { note: note.trim(), flaggedAt: new Date().toISOString(), flaggedBy: coachId },
+  };
+}
+
+export function mutateResolveCoachFlag(s: Student, resolutionNote?: string): Student {
+  if (!s.coachFlag) return s;
+  const note = resolutionNote?.trim() || undefined;
+  return {
+    ...s,
+    coachFlag: {
+      ...s.coachFlag,
+      resolvedAt: new Date().toISOString(),
+      resolutionNote: note,
+    },
+  };
+}
+
+export function mutateSetProgramStatus(
+  s: Student,
+  status: "active" | "paused",
+  until?: string,
+): Student {
+  let weekStartedDate = s.weekStartedDate;
+  if (status === "paused" && until) {
+    const pauseDays = Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
+    weekStartedDate = new Date(
+      new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
+    ).toISOString();
+  }
+  return {
+    ...s,
+    programStatus: status,
+    pausedUntil: status === "paused" ? (until ?? undefined) : undefined,
+    weekStartedDate,
+  };
+}
+
+// Re-export Level 2 + Level 3 helpers so the store can import them all from here
+export {
+  applyRequestPause,
+  applyDecidePauseRequest,
+  applyCompleteOnboarding,
+  applyAddMilestone,
+  applyToggleMilestone,
+  applyRemoveMilestone,
+  applySaveWeeklyReflection,
+};
