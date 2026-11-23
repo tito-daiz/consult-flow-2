@@ -1,5 +1,12 @@
 export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
 
+/** Onboarding status (app-owned, synced to CRM portal_status). */
+export type OnboardingStatus =
+  | "account_created"
+  | "welcome_sent"
+  | "first_login"
+  | "week1_call_booked";
+
 export type WeekStatus =
   "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
 
@@ -13,6 +20,8 @@ export interface Staff {
   email: string;
   role: "coach" | "csm";
   color: string;
+  /** Max active students for capacity-based coach assignment (default 15). */
+  maxStudents?: number | undefined;
   /** Phase 3: "I'm away" date ranges for availability. */
   awayDates?: { from: string; to: string }[] | undefined;
 }
@@ -181,6 +190,10 @@ export interface Student {
   onboarded?: boolean | undefined;
   /** Level 3: wins log — full history, kept for testimonials. */
   wins?: Win[] | undefined;
+  /** CRM contact ID — the unique link for webhook dedup. */
+  ghlContactId?: string | null | undefined;
+  /** Onboarding status (app-owned, synced to CRM portal_status). */
+  onboardingStatus?: OnboardingStatus | undefined;
 }
 
 export interface WeekContent {

@@ -3,6 +3,7 @@ import { MessageSquare, Mail, ChevronRight, FileText, Download, PauseCircle } fr
 import { useStore } from "@/lib/store";
 import { WEEK_CONTENT } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
+import { publicConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 const initials = (name: string) =>
@@ -95,7 +96,7 @@ export function SupportPage({ studentId }: { studentId: string }) {
           </p>
         </div>
 
-        {/* WhatsApp */}
+        {/* WhatsApp 1:1 + community group */}
         <a
           href={student.whatsappLink}
           target="_blank"
@@ -104,7 +105,20 @@ export function SupportPage({ studentId }: { studentId: string }) {
         >
           <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
           <div className="flex-1">
-            <div className="text-[15px] font-semibold text-foreground">WhatsApp group</div>
+            <div className="text-[15px] font-semibold text-foreground">Message your support team</div>
+            <div className="text-[13px] text-muted-foreground">1:1 chat with your CSM</div>
+          </div>
+          <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+        </a>
+        <a
+          href={publicConfig.communityGroupLink}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
+        >
+          <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+          <div className="flex-1">
+            <div className="text-[15px] font-semibold text-foreground">Join the community group</div>
             <div className="text-[13px] text-muted-foreground">Your private support channel</div>
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />

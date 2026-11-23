@@ -32,6 +32,17 @@ import {
   applyCompleteOnboarding,
   applyAddWin,
 } from "./student-mutations";
+import {
+  assignCoachByCapacity,
+  nextMonday,
+  advanceOnboarding,
+  buildOnboardedStudent,
+  samplePayload,
+  type OnboardingPayload,
+  type OnboardingResult,
+  type OnboardingStatus,
+} from "./onboarding";
+import { publicConfig } from "./config";
 
 interface StoreCtx {
   state: DemoState;
@@ -110,6 +121,10 @@ interface StoreCtx {
     csmId: string;
     whatsappLink: string;
   }) => void;
+  onboardFromGhl: (payload: OnboardingPayload) => OnboardingResult;
+  simulateEnrollment: () => OnboardingResult;
+  reassignStaff: (studentId: string, role: "coach" | "csm", staffId: string) => void;
+  setOnboardingStatus: (studentId: string, status: OnboardingStatus) => void;
   onboardStaff: (input: { name: string; email: string; role: "coach" | "csm" }) => void;
   saveContentDraft: (week: number, content: import("./types").CoachWeekContent) => void;
   publishContent: (week: number) => void;
@@ -423,6 +438,81 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const onboardFromGhl: StoreCtx["onboardFromGhl"] = (payload) => {
+    const { student, duplicate, coachId, csmId, reason } = buildOnboardedStudent(
+      state.students,
+      state.staff,
+      payload,
+    );
+    if (duplicate || !student) {
+      return {
+        ok: true,
+        duplicate: true,
+        coachName: state.staff.find((x) => x.id === coachId ?? "")?.name,
+        csmName: state.staff.find((x) => x.id === csmId)?.name,
+      };
+    }
+    setState((prev) => {
+      const next: DemoState = { ...prev, students: [student, ...prev.students] };
+      saveState(next);
+      return next;
+    });
+    fire(student, "student_onboarded", {
+      program: student.program,
+      coachId: student.coachId,
+      csmId: student.csmId,
+      week: "1",
+    });
+    if (coachId) {
+      fire(student, "portal_sync_back", {
+        assigned_coach: coachId,
+        program_start_date: student.startDate,
+        portal_status: "account_created",
+        tag: "portal-created",
+      });
+    } else {
+      fire(student, "onboarding_no_coach", { reason: reason ?? "" });
+    }
+    return {
+      ok: true,
+      duplicate: false,
+      coachName: coachId ? state.staff.find((x) => x.id === coachId)?.name : undefined,
+      csmName: state.staff.find((x) => x.id === csmId)?.name,
+      waiting: !coachId,
+      reason: !coachId ? reason : undefined,
+    };
+  };
+
+  const simulateEnrollment: StoreCtx["simulateEnrollment"] = () => {
+    const existing = state.students.filter(
+      (s) => s.email.startsWith("sim") && s.email.endsWith("@student.com"),
+    );
+    return onboardFromGhl(samplePayload(existing.length + 1));
+  };
+
+  const reassignStaff: StoreCtx["reassignStaff"] = (studentId, role, staffId) => {
+    updateStudent(studentId, (s) =>
+      role === "coach" ? { ...s, coachId: staffId } : { ...s, csmId: staffId },
+    );
+    const s = state.students.find((x) => x.id === studentId);
+    if (s) {
+      fire(s, "staff_reassigned", {
+        role,
+        staffId,
+        [role === "coach" ? "assigned_coach" : "assigned_csm"]: staffId,
+      });
+    }
+  };
+
+  const setOnboardingStatus: StoreCtx["setOnboardingStatus"] = (studentId, status) => {
+    updateStudent(studentId, (s) => ({
+      ...s,
+      onboardingStatus: advanceOnboarding(s.onboardingStatus, status),
+    }));
+    const s = state.students.find((x) => x.id === studentId);
+    if (s) fire(s, "onboarding_status_updated", { status });
+  };
+
   const onboardStaff: StoreCtx["onboardStaff"] = (input) => {
     const id = `${input.role}-${Date.now()}`;
     const newStaff: Staff = {
@@ -510,6 +600,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         completeOnboarding,
         addWin,
         onboardStudent,
+        onboardFromGhl,
+        simulateEnrollment,
+        reassignStaff,
+        setOnboardingStatus,
         onboardStaff,
         saveContentDraft,
         publishContent,

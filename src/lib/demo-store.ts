@@ -12,6 +12,7 @@ export const DEMO_STAFF: Staff[] = [
     email: "maya@northouse.co",
     role: "coach",
     color: "oklch(0.6 0.13 162)",
+    maxStudents: 15,
   },
   {
     id: "coach-2",
@@ -19,6 +20,7 @@ export const DEMO_STAFF: Staff[] = [
     email: "diego@northouse.co",
     role: "coach",
     color: "oklch(0.65 0.15 250)",
+    maxStudents: 15,
   },
   {
     id: "csm-1",
@@ -68,6 +70,8 @@ const base = (
   manualUnlock: null,
   pauseRequest: null,
   onboarded: true,
+  ghlContactId: null,
+  onboardingStatus: undefined,
   ...over,
 });
 
@@ -439,7 +443,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v12";
+const STORAGE_KEY = "ascend-demo-data-v13";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {

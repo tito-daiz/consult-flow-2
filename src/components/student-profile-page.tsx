@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Video, Presentation, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, Video, Presentation, FileText, CheckCircle2, ChevronRight } from "lucide-react";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { useStore } from "@/lib/store";
 import type { CoachWeekContent } from "@/lib/types";
@@ -18,6 +18,7 @@ import {
 } from "@/components/profile-actions";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
+import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
 
 export function StudentProfilePage({
   student,
@@ -51,6 +52,8 @@ export function StudentProfilePage({
       </button>
 
       <ProfileHeader student={student} />
+
+      <OnboardingStatusBlock student={student} />
 
       <GoalBlock student={student} />
 
@@ -119,6 +122,47 @@ export function StudentProfilePage({
       {isCsm && <InterventionSection student={student} />}
 
       {isCoach && <SharedInterventionsSection student={student} />}
+    </div>
+  );
+}
+
+function OnboardingStatusBlock({ student }: { student: Student }) {
+  if (!student.onboardingStatus) return null;
+  const currentIdx = ONBOARDING_ORDER.indexOf(student.onboardingStatus);
+  return (
+    <div className="rounded-[14px] border border-border bg-card p-6">
+      <div className="section-label mb-3">Onboarding status</div>
+      <div className="flex flex-wrap items-center gap-2">
+        {ONBOARDING_ORDER.map((status, i) => {
+          const done = i < currentIdx;
+          const current = i === currentIdx;
+          return (
+            <div key={status} className="flex items-center gap-2">
+              <span
+                className="flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-[13px]"
+                style={{
+                  borderColor: current ? "var(--foreground)" : "var(--border)",
+                  backgroundColor: current ? "var(--secondary)" : "transparent",
+                  color: done ? "var(--muted-foreground)" : "var(--foreground)",
+                  fontWeight: current ? 600 : 400,
+                }}
+              >
+                {done && (
+                  <CheckCircle2
+                    className="h-3.5 w-3.5"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--signal)" }}
+                  />
+                )}
+                {ONBOARDING_LABELS[status]}
+              </span>
+              {i < ONBOARDING_ORDER.length - 1 && (
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -89,6 +89,24 @@ export const publicConfig = {
    *  and the trend display. Config-driven so they can change per program. */
   resultsMetric1Label: optionalEnv("VITE_RESULTS_METRIC_1_LABEL", "Leads or conversations started"),
   resultsMetric2Label: optionalEnv("VITE_RESULTS_METRIC_2_LABEL", "Sales calls booked"),
+
+  /** Pipeline stage for "Enrolled – Ready for onboarding" (the CRM
+   *  workflow fires the webhook when a contact enters this stage). */
+  enrolledStageId: optionalEnv("VITE_ENROLLED_STAGE_ID", ""),
+
+  /** WhatsApp community group invite link (sent in the CRM welcome message
+   *  and shown on the Support page). Publishable (group invite links are
+   *  public). */
+  communityGroupLink: optionalEnv(
+    "VITE_COMMUNITY_GROUP_LINK",
+    "https://chat.whatsapp.com/demo-community-link",
+  ),
+
+  /** WhatsApp Business number for 1:1 support (wa.me deep links). */
+  whatsappBusinessNumber: optionalEnv("VITE_WHATSAPP_BUSINESS_NUMBER", "15550000000"),
+
+  /** Default max students per coach (overridable per coach via Staff.maxStudents). */
+  defaultMaxStudents: Number(optionalEnv("VITE_DEFAULT_MAX_STUDENTS", "15")),
 } as const;
 
 /**

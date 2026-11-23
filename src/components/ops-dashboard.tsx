@@ -13,6 +13,7 @@ import {
   ChevronRight,
   UserPlus,
   BookOpen,
+  FlaskConical,
 } from "lucide-react";
 import {
   PieChart,
@@ -28,6 +29,7 @@ import {
 import { useStore } from "@/lib/store";
 import { OnboardingModal } from "@/components/onboarding-modal";
 import { TeamModal } from "@/components/team-modal";
+import { AutomationTestPanel } from "@/components/automation-test-panel";
 import { CoachWorkspace } from "@/components/coach-workspace";
 import { CsmWorkspace } from "@/components/csm-workspace";
 import {
@@ -62,6 +64,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
   const [tab, setTab] = useState("overview");
   const [showOnboard, setShowOnboard] = useState(false);
   const [showTeam, setShowTeam] = useState(false);
+  const [showAutomation, setShowAutomation] = useState(false);
 
   const scopedStudents = useMemo(() => {
     if (role === "leadership") return state.students;
@@ -120,6 +123,15 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Manage team
             </button>
           )}
+          {role === "leadership" && (
+            <button
+              onClick={() => setShowAutomation(true)}
+              className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              <FlaskConical className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Automation test
+            </button>
+          )}
           {(role === "leadership" || role === "csm") && (
             <button onClick={() => setShowOnboard(true)} className="btn-primary">
               <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -168,6 +180,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
         />
       )}
       {showTeam && <TeamModal staff={state.staff} onClose={() => setShowTeam(false)} />}
+      {showAutomation && <AutomationTestPanel onClose={() => setShowAutomation(false)} />}
     </div>
   );
 }

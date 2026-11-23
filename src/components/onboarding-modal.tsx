@@ -62,7 +62,7 @@ export function OnboardingModal({
       goal: goal.trim(),
       coachId,
       csmId,
-      whatsappLink: whatsappLink.trim(),
+      whatsappLink: whatsappLink.trim() || `https://wa.me/15550000000`,
     });
     setDone(true);
   };
@@ -199,11 +199,11 @@ export function OnboardingModal({
               className={inputCls}
             />
           </Field>
-          <Field label="WhatsApp group link (optional)">
+          <Field label="WhatsApp 1:1 link (optional — defaults to business number)">
             <input
               value={whatsappLink}
               onChange={(e) => setWhatsappLink(e.target.value)}
-              placeholder="https://chat.whatsapp.com/..."
+              placeholder="https://wa.me/15550000000"
               className={inputCls}
             />
           </Field>
