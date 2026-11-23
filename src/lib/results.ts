@@ -29,7 +29,7 @@ export function resultsTrend(s: Student): ResultsTrend[] {
 /** Latest results values (for the Home summary line). */
 export function latestResults(s: Student): ResultsTrend | null {
   const trend = resultsTrend(s);
-  return trend.length > 0 ? trend[trend.length - 1] : null;
+  return trend.length > 0 ? (trend[trend.length - 1] ?? null) : null;
 }
 
 /** Build a compact "2 → 5 → 8" trend string for metric 1. */

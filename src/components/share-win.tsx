@@ -15,7 +15,7 @@ export function ShareWin({
 }: {
   studentId: string;
   week: number;
-  existing?: string | undefined;
+  existing: string | undefined;
 }) {
   const { addWin } = useStore();
   const [open, setOpen] = useState(false);
@@ -26,7 +26,9 @@ export function ShareWin({
       <div className="rounded-md border border-border bg-background p-4">
         <div className="flex items-center gap-2">
           <Sparkles className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
-          <span className="text-[14px] font-medium text-foreground">Any win this week? (optional)</span>
+          <span className="text-[14px] font-medium text-foreground">
+            Any win this week? (optional)
+          </span>
         </div>
         <button
           onClick={() => setOpen(true)}
@@ -34,11 +36,7 @@ export function ShareWin({
         >
           Share a win
         </button>
-        {existing && (
-          <p className="mt-2 text-[13px] text-muted-foreground">
-            Last win: {existing}
-          </p>
-        )}
+        {existing && <p className="mt-2 text-[13px] text-muted-foreground">Last win: {existing}</p>}
       </div>
     );
   }

@@ -339,9 +339,4 @@ export function mutateSetProgramStatus(
 }
 
 // Re-export Level 2 + Level 3 helpers so the store can import them all from here
-export {
-  applyRequestPause,
-  applyDecidePauseRequest,
-  applyCompleteOnboarding,
-  applyAddWin,
-};
+export { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applyAddWin };

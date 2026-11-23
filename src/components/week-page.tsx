@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  CalendarPlus,
   CheckCircle2,
   FileText,
   Link as LinkIcon,
@@ -12,17 +11,14 @@ import {
   ChevronRight,
   Video,
   Download,
-  MessageSquare,
   Clock,
   ArrowRight,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
-import { cn } from "@/lib/utils";
-import type { WeekStatus, HomeworkSubmission, Student } from "@/lib/types";
-import { ShareWin } from "@/components/share-win";
-import { resultsMetric1Label, resultsMetric2Label } from "@/lib/results";
+import type { WeekStatus, Student } from "@/lib/types";
+import { SubmittedState } from "@/components/submitted-state";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
   "Ready to Book": "Book your call",
@@ -259,9 +255,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 week={week}
                 hw={hw}
                 lastWin={student.wins?.filter((w) => w.week === week).slice(-1)[0]?.text}
-                onSubmitCheckin={(rating, m1, m2) =>
-                  submitCheckin(studentId, week, rating, m1, m2)
-                }
+                onSubmitCheckin={(rating, m1, m2) => submitCheckin(studentId, week, rating, m1, m2)}
               />
             ) : (
               <HomeworkForm
@@ -308,124 +302,6 @@ function SharedCallNote({
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function SubmittedState({
-  week,
-  hw,
-  onSubmitCheckin,
-  onSaveReflection,
-}: {
-  week: number;
-  hw: HomeworkSubmission | undefined;
-  onSubmitCheckin: (rating: number) => void;
-  onSaveReflection: (reflection: string) => void;
-}) {
-  const feedbackReady = hw?.reviewStatus === "Feedback ready";
-  return (
-    <div className="mt-4 space-y-4">
-      <div className="flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
-        <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-        Submitted. Your coach will review it within 48 hours.
-      </div>
-
-      {feedbackReady ? (
-        <div className="rounded-md border border-border bg-background p-4">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
-            <span className="text-[13px] font-semibold text-foreground">Feedback ready</span>
-          </div>
-          {hw?.coachFeedback && (
-            <p className="mt-3 text-[15px] leading-relaxed text-foreground">{hw.coachFeedback}</p>
-          )}
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <span className="h-2 w-2 rounded-full bg-foreground" />
-          Submitted — awaiting coach feedback
-        </div>
-      )}
-
-      {/* Weekly reflection — Level 3 */}
-      <WeeklyReflection existing={hw?.weeklyReflection} onSave={onSaveReflection} />
-
-      <CheckIn week={week} onSubmit={onSubmitCheckin} />
-    </div>
-  );
-}
-
-function CheckIn({ week, onSubmit }: { week: number; onSubmit: (rating: number) => void }) {
-  const [done, setDone] = useState(false);
-  const [rating, setRating] = useState<number | null>(null);
-  const storageKey = `checkin-${week}`;
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      if (localStorage.getItem(storageKey)) setDone(true);
-    } catch {
-      // ignore
-    }
-  }, [storageKey]);
-
-  if (done) {
-    return (
-      <div className="flex items-center gap-2 rounded-md border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-        <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-        Thanks — your check-in is recorded.
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-md border border-border bg-background p-4">
-      <div className="flex items-center gap-2">
-        <MessageSquare className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
-        <span className="text-[14px] font-medium text-foreground">
-          How did this week go? (optional)
-        </span>
-      </div>
-      <div className="mt-3 flex items-center gap-2">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => setRating(n)}
-            className={cn(
-              "h-10 w-10 rounded-[6px] border text-[15px] font-semibold tabular-nums transition-colors",
-              rating === n
-                ? "border-foreground bg-secondary text-foreground"
-                : "border-border text-muted-foreground hover:border-foreground",
-            )}
-            aria-label={`${n} out of 5`}
-          >
-            {n}
-          </button>
-        ))}
-        {rating !== null && (
-          <button
-            type="button"
-            onClick={() => {
-              onSubmit(rating);
-              setDone(true);
-              try {
-                localStorage.setItem(storageKey, String(rating));
-              } catch {
-                // ignore
-              }
-            }}
-            className="btn-primary ml-2"
-          >
-            Submit
-            <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
-          </button>
-        )}
-      </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">
-        Skip if you'd rather not — it never blocks your progress.
-      </p>
     </div>
   );
 }

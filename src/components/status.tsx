@@ -76,7 +76,12 @@ export function HealthBadge({
   if (status === "Paused") {
     return (
       <span className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-        <Pause className="h-3.5 w-3.5" strokeWidth={2} style={{ color: "var(--muted-foreground)" }} aria-hidden />
+        <Pause
+          className="h-3.5 w-3.5"
+          strokeWidth={2}
+          style={{ color: "var(--muted-foreground)" }}
+          aria-hidden
+        />
         {size === "md" ? "Paused" : "P"}
         {reason && <span className="font-normal">— {reason}</span>}
       </span>

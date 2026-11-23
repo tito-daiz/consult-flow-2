@@ -156,16 +156,6 @@ function PlaybookWeek({
           </div>
         )}
 
-        {/* Weekly reflection */}
-        {hw.weeklyReflection && (
-          <div>
-            <div className="section-label">YOUR REFLECTION</div>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-              {hw.weeklyReflection}
-            </p>
-          </div>
-        )}
-
         {/* Coach feedback */}
         {hw.coachFeedback && (
           <div className="rounded-[8px] border border-border bg-background p-4">
