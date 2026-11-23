@@ -258,15 +258,17 @@ function CoachContentEditor({
   const removeMaterial = (i: number) => setMaterials((m) => m.filter((_, idx) => idx !== i));
 
   const handleSave = () => {
-    const payload: CoachWeekContent = { week };
     const slides = slidesUrl.trim();
     const notes = teachingNotes.trim();
     const key = answerKey.trim();
     const files = materials.filter((m) => m.label.trim() && m.url.trim());
-    if (slides) payload.slidesUrl = slides;
-    if (notes) payload.teachingNotes = notes;
-    if (key) payload.answerKey = key;
-    if (files.length) payload.coachMaterials = files;
+    const payload: CoachWeekContent = {
+      week,
+      ...(slides ? { slidesUrl: slides } : {}),
+      ...(notes ? { teachingNotes: notes } : {}),
+      ...(key ? { answerKey: key } : {}),
+      ...(files.length ? { coachMaterials: files } : {}),
+    };
     onSave(payload);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
