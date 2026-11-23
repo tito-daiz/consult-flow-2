@@ -44,8 +44,29 @@ truth.
 | `manualUnlock` | Homework Manually Unlocked | Dropdown: Yes / No + intervention log | CSM exception unlock (Part B2) |
 | `feedbackViewedAt` (homework) | Feedback Viewed At | Date / tag | Tracks unread feedback for the next-step engine |
 | `announcements` | (manual field or admin tool) | Text + active-until date | Program announcement on Home |
+| `isTest` | Is Test | Checkbox / Boolean | Flags demo & test records so production views filter them out at cutover |
 
 ---
+
+## 1b. Staging & cutover (test vs. production data)
+
+After go-live the sandbox sub-account stays as the **permanent staging
+environment**. The app is one project; only `.env` differs between staging
+and production. Cloud is a **single shared database**, so test and real
+students must be kept apart by data, not by separate databases.
+
+- **`isTest` flag** on every student record. Demo personas (`stu-1` …
+  `stu-6`, `sim*@student.com`) ship with `isTest = true`. Real students
+  created by the onboarding webhook set `isTest = false`.
+- **Production views** (portal, coach, CSM, leadership) filter
+  `WHERE isTest = false` so test data never leaks into live workspaces.
+- **Staging views** show everything, so you can test new features against
+  demo students without touching real data.
+- **Cutover:** finish testing in sandbox → wipe demo rows (or leave them
+  flagged) → switch `.env` to the real sub-account's IDs → onboard the first
+  real student. ~30-minute operation, not a rebuild.
+- **RLS note:** in production, add a policy so `authenticated` users only
+  see rows where `isTest = false`; `service_role` (admin tooling) sees all.
 
 ## 2. Login tracking (NEW data point)
 
