@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, ChevronRight } from "lucide-react";
+import { Lock, ChevronRight, Flag } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
@@ -111,13 +111,20 @@ function TimelineStep({
         aria-hidden
       >
         {node === "filled" && (
-          <span
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: "var(--foreground)" }}
+          <Flag
+            className="h-4 w-4"
+            fill="currentColor"
+            strokeWidth={1.5}
+            style={{ color: "var(--foreground)" }}
           />
         )}
         {node === "current" && (
-          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
+          <Flag
+            className="h-4 w-4"
+            fill="currentColor"
+            strokeWidth={1.5}
+            style={{ color: "var(--signal)" }}
+          />
         )}
         {node === "hollow" && (
           <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
