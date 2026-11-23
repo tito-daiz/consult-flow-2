@@ -13,9 +13,11 @@ export function ProgramPage({ studentId }: { studentId: string }) {
     return <div className="text-muted-foreground">Student not found.</div>;
   }
 
+  const weeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1);
+
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-5 py-8 sm:px-6">
-      <div className="mb-6">
+    <div className="mx-auto w-full max-w-[760px] px-5 py-8 sm:px-6">
+      <div className="mb-8">
         <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground sm:text-[32px]">
           Your 12-week program
         </h1>
@@ -24,8 +26,10 @@ export function ProgramPage({ studentId }: { studentId: string }) {
         </p>
       </div>
 
-      <div className="rounded-[14px] border border-border bg-card">
-        {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((week, idx, arr) => {
+      <ol className="relative">
+        {/* connecting line */}
+        <span className="absolute bottom-6 left-[15px] top-6 w-px bg-border" aria-hidden />
+        {weeks.map((week) => {
           const content = getWeekContent(week);
           const locked = weekLocked(student, week);
           const isCurrent = week === student.currentWeek;
@@ -39,95 +43,148 @@ export function ProgramPage({ studentId }: { studentId: string }) {
               student.weekStatus !== "Ready to Book");
 
           return (
-            <WeekRow
+            <TimelineStep
               key={week}
               week={week}
               title={content.title}
+              goal={content.goal}
               locked={locked}
               isCurrent={isCurrent}
               complete={complete}
               submitted={submitted}
-              last={idx === arr.length - 1}
             />
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }
 
-function WeekRow({
+function TimelineStep({
   week,
   title,
+  goal,
   locked,
   isCurrent,
   complete,
   submitted,
-  last,
 }: {
   week: number;
   title: string;
+  goal: string;
   locked: boolean;
   isCurrent: boolean;
   complete: boolean;
   submitted: boolean;
-  last: boolean;
 }) {
-  const status = locked
-    ? { dot: "locked", label: "Locked" }
+  // Node on the line: filled ink (complete), signal ring (current), hollow (locked/locked)
+  const node = locked
+    ? "hollow"
     : complete
-      ? { dot: "complete", label: "Complete" }
+      ? "filled"
+      : isCurrent
+        ? "current"
+        : submitted
+          ? "filled"
+          : "current";
+
+  const statusLabel = locked
+    ? "Locked"
+    : complete
+      ? "Complete"
       : submitted
-        ? { dot: "current", label: "Submitted" }
-        : { dot: "current", label: "In progress" };
+        ? "Submitted"
+        : isCurrent
+          ? "In progress"
+          : "In progress";
 
   return (
-    <Link
-      to="/portal/week/$week"
-      params={{ week: String(week) }}
-      className={cn(
-        "flex items-center gap-4 px-5 py-3.5 transition-colors",
-        !last && "border-b border-border",
-        isCurrent && "bg-secondary/40",
-        locked ? "cursor-not-allowed" : "hover:bg-secondary/30",
-      )}
-      onClick={(e) => {
-        if (locked) e.preventDefault();
-      }}
-    >
-      <span className="w-8 shrink-0 text-[15px] font-medium tabular-nums text-muted-foreground">
-        {String(week).padStart(2, "0")}
-      </span>
+    <li className="relative pl-12 pb-5 last:pb-0">
+      {/* node */}
       <span
         className={cn(
-          "flex-1 text-[15px] font-medium",
-          locked ? "text-muted-foreground" : "text-foreground",
-          isCurrent && !locked && "font-semibold",
+          "absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full border bg-card",
+          node === "filled" && "border-foreground",
+          node === "current" && "border-foreground",
+          node === "hollow" && "border-border",
         )}
+        aria-hidden
       >
-        {title}
-      </span>
-      <span className="flex items-center gap-2 text-[13px]">
-        {status.dot === "locked" && (
-          <>
-            <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
-            <span className="text-muted-foreground">{status.label}</span>
-          </>
+        {node === "filled" && (
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: "var(--foreground)" }}
+          />
         )}
-        {status.dot === "complete" && (
-          <>
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--primary)" }} />
-            <span className="text-muted-foreground">{status.label}</span>
-          </>
+        {node === "current" && (
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
         )}
-        {status.dot === "current" && (
-          <>
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
-            <span className="font-semibold text-foreground">{status.label}</span>
-          </>
+        {node === "hollow" && (
+          <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
         )}
       </span>
-      {!locked && <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />}
-    </Link>
+
+      <Link
+        to="/portal/week/$week"
+        params={{ week: String(week) }}
+        className={cn(
+          "block rounded-[14px] border bg-card px-5 py-4 transition-colors",
+          isCurrent ? "border-foreground" : "border-border",
+          locked ? "cursor-not-allowed opacity-90" : "hover:border-foreground/40",
+        )}
+        onClick={(e) => {
+          if (locked) e.preventDefault();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[13px] font-medium tabular-nums text-muted-foreground">
+                Week {week}
+              </span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 text-[13px]",
+                  locked ? "text-muted-foreground" : "text-muted-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    complete && "bg-foreground",
+                    isCurrent && !complete && "",
+                  )}
+                  style={isCurrent && !complete ? { backgroundColor: "var(--signal)" } : undefined}
+                  aria-hidden
+                />
+                {statusLabel}
+              </span>
+            </div>
+            <h2
+              className={cn(
+                "mt-1 font-display text-[18px] font-bold leading-snug",
+                locked ? "text-muted-foreground" : "text-foreground",
+              )}
+            >
+              {title}
+            </h2>
+            <p
+              className={cn(
+                "mt-1 text-[14px] leading-relaxed",
+                locked ? "text-muted-foreground/80" : "text-muted-foreground",
+              )}
+            >
+              {goal}
+            </p>
+          </div>
+          {!locked && (
+            <ChevronRight
+              className="mt-1 h-4 w-4 shrink-0 text-muted-foreground"
+              strokeWidth={1.75}
+            />
+          )}
+        </div>
+      </Link>
+    </li>
   );
 }
