@@ -1,5 +1,7 @@
-import { ArrowLeft, ArrowRight, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, Video, Presentation, FileText } from "lucide-react";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { useStore } from "@/lib/store";
+import type { CoachWeekContent } from "@/lib/types";
 import {
   ProfileHeader,
   SpecialStates,
@@ -28,11 +30,15 @@ export function StudentProfilePage({
   role: AuthRole;
   onBack: () => void;
 }) {
+  const { state } = useStore();
   const isCoach = role === "coach";
   const isCsm = role === "csm" || role === "leadership";
   const coach = staff.find((x) => x.id === student.coachId);
   const csm = staff.find((x) => x.id === student.csmId);
   const weekContent = getWeekContent(student.currentWeek);
+  const coachWeekContent = state.contentDrafts[student.currentWeek] ?? {
+    week: student.currentWeek,
+  };
 
   return (
     <div className="space-y-6">
@@ -73,6 +79,8 @@ export function StudentProfilePage({
           </a>
         )}
       </div>
+
+      <CoachMaterialsBlock content={coachWeekContent} week={student.currentWeek} />
 
       <HomeworkSection student={student} isCoach={isCoach} />
 
@@ -121,5 +129,65 @@ function WeekStatusInline({ status }: { status: Student["weekStatus"] }) {
       <span className="h-2 w-2 rounded-full bg-foreground" aria-hidden />
       {status}
     </span>
+  );
+}
+
+function CoachMaterialsBlock({ content, week }: { content: CoachWeekContent; week: number }) {
+  const hasContent =
+    content.slidesUrl ||
+    content.teachingNotes ||
+    content.answerKey ||
+    (content.coachMaterials && content.coachMaterials.length);
+  if (!hasContent) return null;
+  return (
+    <div className="rounded-[14px] border border-border bg-card p-6">
+      <div className="section-label mb-3">Coach materials · Week {week}</div>
+      <div className="space-y-3 text-[14px]">
+        {content.slidesUrl && (
+          <a
+            href={content.slidesUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 text-foreground underline underline-offset-2 transition-colors hover:opacity-70"
+          >
+            <Presentation className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            Presentation slides
+          </a>
+        )}
+        {content.teachingNotes && (
+          <div>
+            <div className="mb-1 flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+              <FileText className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Teaching notes
+            </div>
+            <p className="whitespace-pre-line text-foreground">{content.teachingNotes}</p>
+          </div>
+        )}
+        {content.answerKey && (
+          <div>
+            <div className="mb-1 flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+              <FileText className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Answer key
+            </div>
+            <p className="whitespace-pre-line text-foreground">{content.answerKey}</p>
+          </div>
+        )}
+        {content.coachMaterials && content.coachMaterials.length > 0 && (
+          <div className="space-y-1.5">
+            {content.coachMaterials.map((m, i) => (
+              <a
+                key={i}
+                href={m.url}
+                target="_blank"
+                rel="noreferrer"
+                className="block text-foreground underline underline-offset-2 transition-colors hover:opacity-70"
+              >
+                {m.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

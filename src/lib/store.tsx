@@ -111,6 +111,9 @@ interface StoreCtx {
     whatsappLink: string;
   }) => void;
   onboardStaff: (input: { name: string; email: string; role: "coach" | "csm" }) => void;
+  saveContentDraft: (week: number, content: import("./types").CoachWeekContent) => void;
+  publishContent: (week: number) => void;
+  discardContentDraft: (week: number) => void;
 }
 
 const Ctx = createContext<StoreCtx | null>(null);
@@ -441,6 +444,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState(freshDemoState());
   };
 
+  const saveContentDraft: StoreCtx["saveContentDraft"] = (week, content) => {
+    setState((prev) => {
+      const next: DemoState = {
+        ...prev,
+        contentDrafts: { ...prev.contentDrafts, [week]: { ...content, week } },
+      };
+      saveState(next);
+      return next;
+    });
+  };
+
+  const publishContent: StoreCtx["publishContent"] = (week) => {
+    setState((prev) => {
+      const draft = prev.contentDrafts[week];
+      if (!draft) return prev;
+      // In the prototype, "publish" simply keeps the draft as the live override.
+      // (Drafts ARE the live override here; the toggle exists to model the
+      // production publish flow and to fire the CRM event.)
+      const s = prev.students[0];
+      if (s) {
+        fire(s, "week_content_updated", { week: String(week) });
+      }
+      return prev;
+    });
+  };
+
+  const discardContentDraft: StoreCtx["discardContentDraft"] = (week) => {
+    setState((prev) => {
+      const next: DemoState = {
+        ...prev,
+        contentDrafts: { ...prev.contentDrafts, [week]: null },
+      };
+      saveState(next);
+      return next;
+    });
+  };
+
   return (
     <Ctx.Provider
       value={{
@@ -471,6 +511,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         addWin,
         onboardStudent,
         onboardStaff,
+        saveContentDraft,
+        publishContent,
+        discardContentDraft,
       }}
     >
       {children}

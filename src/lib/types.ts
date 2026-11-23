@@ -198,6 +198,16 @@ export interface WeekContent {
   resources: { label: string; type: string }[];
 }
 
+/** Coach-only per-week materials: slides, teaching notes, answer key.
+ *  Visible to all internal roles (coach / CSM / leadership) — never students. */
+export interface CoachWeekContent {
+  week: number;
+  slidesUrl?: string | undefined;
+  teachingNotes?: string | undefined;
+  answerKey?: string | undefined;
+  coachMaterials?: { label: string; url: string }[] | undefined;
+}
+
 export interface Session {
   id: string;
   studentId: string;

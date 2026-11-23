@@ -1,4 +1,4 @@
-import type { Student, Staff, Session, Announcement } from "./types";
+import type { Student, Staff, Session, Announcement, CoachWeekContent } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 
 const now = Date.now();
@@ -439,7 +439,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v11";
+const STORAGE_KEY = "ascend-demo-data-v12";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {
@@ -454,6 +454,8 @@ export interface DemoState {
   staff: Staff[];
   sessions: Session[];
   announcements: Announcement[];
+  /** Published week-content overrides from the content editor, keyed by week. */
+  contentDrafts: Record<number, CoachWeekContent | null>;
 }
 
 export function freshDemoState(): DemoState {
@@ -462,6 +464,7 @@ export function freshDemoState(): DemoState {
     staff: structuredClone(DEMO_STAFF),
     sessions: structuredClone(DEMO_SESSIONS),
     announcements: structuredClone(DEMO_ANNOUNCEMENTS),
+    contentDrafts: {},
   };
 }
 
