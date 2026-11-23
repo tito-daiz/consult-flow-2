@@ -105,7 +105,7 @@ function TimelineStep({
         className={cn(
           "absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full border bg-card",
           node === "filled" && "border-foreground",
-          node === "current" && "border-foreground",
+          node === "current" && "border-foreground node-pulse",
           node === "hollow" && "border-border",
         )}
         aria-hidden

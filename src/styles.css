@@ -246,6 +246,113 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Interactive effects (subtle, purposeful) ---------- */
+
+/* Button press feedback — tactile on tap */
+.btn-primary:active,
+.btn-secondary:active,
+.slot-btn:active {
+  transform: scale(0.97);
+  transition: transform 80ms ease;
+}
+
+/* 1. Progress track reveal — segments fill left to right on first load */
+@keyframes seg-fill {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.seg-reveal {
+  transform-origin: left center;
+  animation: seg-fill 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 2. Week-unlock transition — newly unlocked cards ease in */
+@keyframes week-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.week-in {
+  animation: week-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3. Current-week node pulse — slow, soft, draws the eye */
+@keyframes node-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.604 0.14 124.8 / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 5px oklch(0.604 0.14 124.8 / 0.18);
+  }
+}
+.node-pulse {
+  animation: node-pulse 2.4s ease-in-out infinite;
+}
+
+/* 5. Inline confirmation fade — state changes live where the action happened */
+@keyframes state-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.state-fade {
+  animation: state-fade 280ms ease-out both;
+}
+
+/* 6. Skeleton loaders — internal student profile */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--secondary) 25%,
+    oklch(0.94 0.01 107) 50%,
+    var(--secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Respect reduced motion — disable all decorative animation */
+@media (prefers-reduced-motion: reduce) {
+  .seg-reveal,
+  .week-in,
+  .node-pulse,
+  .state-fade,
+  .skeleton {
+    animation: none;
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .slot-btn:active {
+    transform: none;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

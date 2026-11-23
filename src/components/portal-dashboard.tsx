@@ -66,7 +66,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
             </p>
           )}
 
-          {/* 12-segment progress track */}
+          {/* 12-segment progress track — reveals left to right on load */}
           <div className="mt-6 flex gap-1">
             {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => {
               const st =
@@ -75,11 +75,12 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 <div
                   key={w}
                   className={cn(
-                    "h-2 flex-1 rounded-[2px]",
+                    "seg-reveal h-2 flex-1 rounded-[2px]",
                     st === "done" && "bg-foreground",
                     st === "current" && "bg-card ring-2 ring-foreground",
                     st === "future" && "bg-foreground/15",
                   )}
+                  style={{ animationDelay: `${w * 40}ms` }}
                 />
               );
             })}

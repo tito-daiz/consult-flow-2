@@ -106,7 +106,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
         <>
           {/* Block 2 — Lesson */}
           {content.lesson && (
-            <div className="rounded-[14px] border border-border bg-card p-6">
+            <div className="week-in rounded-[14px] border border-border bg-card p-6">
               <div className="section-label">LESSON</div>
               {content.lesson.type === "video" && content.lesson.embedUrl ? (
                 <div className="mt-4 overflow-hidden rounded-[10px] border border-border">
@@ -473,7 +473,7 @@ function HomeworkForm({
 
   if (submitted) {
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
+      <div className="state-fade mt-4 flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
         Submitted. Your coach will review it within 48 hours.
       </div>
