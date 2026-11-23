@@ -1,7 +1,11 @@
 export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
 
 export type WeekStatus =
-  "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
+  | "Ready to Book"
+  | "Call Booked"
+  | "Homework Open"
+  | "Homework Submitted"
+  | "Complete";
 
 export type HealthStatus = "Green" | "Yellow" | "Red" | "Paused";
 export type CallOutcome = "Showed" | "No-Show" | "Rescheduled";
@@ -34,18 +38,14 @@ export interface HomeworkSubmission {
   feedbackFocusPoint?: string | undefined;
   /** Phase 4: optional video feedback URL. */
   feedbackVideoUrl?: string | undefined;
-  /** Level 3: a short reflection the student writes after submitting,
-   *  tied to their goal. */
-  weeklyReflection?: string | undefined;
 }
 
-/** Level 3: a milestone the student is tracking toward their goal. */
-export interface Milestone {
+/** Level 3: a student "win" — kept with full history for testimonials. */
+export interface Win {
   id: string;
-  label: string;
-  done: boolean;
-  completedAt?: string | undefined;
-  createdAt: string;
+  week: number;
+  text: string;
+  at: string;
 }
 
 /** Program lifecycle status, shared by the portal and the CSM dashboard. */
@@ -82,6 +82,10 @@ export interface FeedbackEntry {
   at: string;
   /** Which week this rating belongs to (weekly check-ins). */
   week?: number | undefined;
+  /** Level 3: results metric 1 (e.g. leads/conversations started). */
+  metric1?: number | undefined;
+  /** Level 3: results metric 2, optional (e.g. sales calls booked). */
+  metric2?: number | undefined;
 }
 
 export interface SessionNote {
@@ -179,8 +183,8 @@ export interface Student {
   pauseRequest?: PauseRequest | null;
   /** Level 2: true once the student has completed first-login onboarding. */
   onboarded?: boolean | undefined;
-  /** Level 3: milestones the student is tracking toward their goal. */
-  milestones?: Milestone[] | undefined;
+  /** Level 3: wins log — full history, kept for testimonials. */
+  wins?: Win[] | undefined;
 }
 
 export interface WeekContent {

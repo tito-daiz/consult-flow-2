@@ -30,10 +30,7 @@ import {
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
-  applyAddMilestone,
-  applyToggleMilestone,
-  applyRemoveMilestone,
-  applySaveWeeklyReflection,
+  applyAddWin,
 } from "./student-mutations";
 
 interface StoreCtx {
@@ -47,7 +44,13 @@ interface StoreCtx {
     week: number,
     data: { written: string; link: string; stuckOn: string; fileName?: string | undefined },
   ) => void;
-  submitCheckin: (studentId: string, week: number, rating: number) => void;
+  submitCheckin: (
+    studentId: string,
+    week: number,
+    rating: number,
+    metric1?: number,
+    metric2?: number,
+  ) => void;
   addCoachFeedback: (studentId: string, week: number, feedback: string) => void;
   submitFeedback: (
     studentId: string,
@@ -95,10 +98,7 @@ interface StoreCtx {
     note?: string,
   ) => void;
   completeOnboarding: (studentId: string) => void;
-  addMilestone: (studentId: string, label: string) => void;
-  toggleMilestone: (studentId: string, milestoneId: string) => void;
-  removeMilestone: (studentId: string, milestoneId: string) => void;
-  saveWeeklyReflection: (studentId: string, week: number, reflection: string) => void;
+  addWin: (studentId: string, week: number, text: string) => void;
   onboardStudent: (input: {
     name: string;
     email: string;
@@ -190,10 +190,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fire(s, "program_complete", { weeksCompleted: String(s.weeksCompleted + 1) });
   };
 
-  const submitCheckin: StoreCtx["submitCheckin"] = (id, week, rating) => {
+  const submitCheckin: StoreCtx["submitCheckin"] = (id, week, rating, metric1, metric2) => {
     const s = state.students.find((x) => x.id === id);
     if (!s) return;
-    updateStudent(id, (s) => mutateSubmitCheckin(s, week, rating));
+    updateStudent(id, (s) => mutateSubmitCheckin(s, week, rating, metric1, metric2));
     fire(s, "feedback_received", {
       week: String(week),
       rating: String(rating),
@@ -337,21 +337,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateStudent(id, (s) => applyCompleteOnboarding(s));
   };
 
-  const addMilestone: StoreCtx["addMilestone"] = (id, label) => {
-    if (!label.trim()) return;
-    updateStudent(id, (s) => applyAddMilestone(s, label));
-  };
-
-  const toggleMilestone: StoreCtx["toggleMilestone"] = (id, milestoneId) => {
-    updateStudent(id, (s) => applyToggleMilestone(s, milestoneId));
-  };
-
-  const removeMilestone: StoreCtx["removeMilestone"] = (id, milestoneId) => {
-    updateStudent(id, (s) => applyRemoveMilestone(s, milestoneId));
-  };
-
-  const saveWeeklyReflection: StoreCtx["saveWeeklyReflection"] = (id, week, reflection) => {
-    updateStudent(id, (s) => applySaveWeeklyReflection(s, week, reflection));
+  const addWin: StoreCtx["addWin"] = (id, week, text) => {
+    if (!text.trim()) return;
+    updateStudent(id, (s) => applyAddWin(s, week, text));
+    const s = state.students.find((x) => x.id === id);
+    if (s) fire(s, "win_logged", { week: String(week), text: text.trim() });
   };
 
   const setAnnouncement: StoreCtx["setAnnouncement"] = (text, activeUntil) => {
@@ -478,10 +468,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         requestPause,
         decidePauseRequest,
         completeOnboarding,
-        addMilestone,
-        toggleMilestone,
-        removeMilestone,
-        saveWeeklyReflection,
+        addWin,
         onboardStudent,
         onboardStaff,
       }}

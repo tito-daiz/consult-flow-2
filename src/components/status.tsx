@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Pause } from "lucide-react";
 import type { WeekStatus, HealthStatus } from "@/lib/types";
 
 const WEEK_STATUS_DOT: Record<WeekStatus, string> = {
@@ -75,11 +76,7 @@ export function HealthBadge({
   if (status === "Paused") {
     return (
       <span className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-        <span
-          className="h-2 w-2 rounded-full border-2 border-muted-foreground"
-          style={{ borderColor: "var(--muted-foreground)" }}
-          aria-hidden
-        />
+        <Pause className="h-3.5 w-3.5" strokeWidth={2} style={{ color: "var(--muted-foreground)" }} aria-hidden />
         {size === "md" ? "Paused" : "P"}
         {reason && <span className="font-normal">— {reason}</span>}
       </span>

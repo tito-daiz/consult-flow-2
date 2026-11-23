@@ -3,12 +3,7 @@ import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
 import { slotToIso } from "./demo-store";
 import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding } from "./pause-store";
-import {
-  applyAddMilestone,
-  applyToggleMilestone,
-  applyRemoveMilestone,
-  applySaveWeeklyReflection,
-} from "./level3-store";
+import { applyAddWin } from "./level3-store";
 
 /**
  * Pure mutation helpers for student records.
@@ -86,11 +81,24 @@ export function mutateSubmitHomework(s: Student, week: number, data: SubmitHomew
   };
 }
 
-export function mutateSubmitCheckin(s: Student, week: number, rating: number): Student {
+export function mutateSubmitCheckin(
+  s: Student,
+  week: number,
+  rating: number,
+  metric1?: number,
+  metric2?: number,
+): Student {
   const nowIso = new Date().toISOString();
   const ratings = [
     ...s.feedbackRatings,
-    { rating, source: "weekly_checkin" as const, at: nowIso, week },
+    {
+      rating,
+      source: "weekly_checkin" as const,
+      at: nowIso,
+      week,
+      metric1: metric1 ?? undefined,
+      metric2: metric2 ?? undefined,
+    },
   ];
   const avg = Math.round((ratings.reduce((a, b) => a + b.rating, 0) / ratings.length) * 10) / 10;
   let health = s.healthStatus;
@@ -335,8 +343,5 @@ export {
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
-  applyAddMilestone,
-  applyToggleMilestone,
-  applyRemoveMilestone,
-  applySaveWeeklyReflection,
+  applyAddWin,
 };

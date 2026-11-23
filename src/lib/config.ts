@@ -84,6 +84,11 @@ export const publicConfig = {
    *  workflow to write ratings to the contact record. Publishable (form
    *  embeds are public). Empty in the prototype. */
   checkinFormId: optionalEnv("VITE_CHECKIN_FORM_ID", ""),
+
+  /** Level 3: results-tracking metric labels shown in the weekly check-in
+   *  and the trend display. Config-driven so they can change per program. */
+  resultsMetric1Label: optionalEnv("VITE_RESULTS_METRIC_1_LABEL", "Leads or conversations started"),
+  resultsMetric2Label: optionalEnv("VITE_RESULTS_METRIC_2_LABEL", "Sales calls booked"),
 } as const;
 
 /**

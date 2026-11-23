@@ -92,9 +92,9 @@ export const DEMO_STUDENTS: Student[] = [
     feedbackRatings: [
       { rating: 5, source: "session", at: iso(-21) },
       { rating: 5, source: "session", at: iso(-14) },
-      { rating: 4, source: "weekly_checkin", at: iso(-14) },
+      { rating: 4, source: "weekly_checkin", at: iso(-14), week: 2, metric1: 2, metric2: 0 },
       { rating: 5, source: "session", at: iso(-7) },
-      { rating: 5, source: "weekly_checkin", at: iso(-7) },
+      { rating: 5, source: "weekly_checkin", at: iso(-7), week: 3, metric1: 5, metric2: 2 },
     ],
     pipelineStage: "Week 4",
     sessionNotes: [
@@ -119,23 +119,14 @@ export const DEMO_STUDENTS: Student[] = [
         reviewStatus: "Submitted",
       },
     },
-    milestones: [
+    wins: [
       {
-        id: "ms-1",
-        label: "Identify 5 target companies",
-        done: true,
-        completedAt: iso(-20),
-        createdAt: iso(-28),
+        id: "win-1",
+        week: 2,
+        text: "Identified 5 target companies and sent 10 outreach messages.",
+        at: iso(-20),
       },
-      {
-        id: "ms-2",
-        label: "Send 10 outreach messages",
-        done: true,
-        completedAt: iso(-14),
-        createdAt: iso(-20),
-      },
-      { id: "ms-3", label: "Get 3 informational interviews", done: false, createdAt: iso(-14) },
-      { id: "ms-4", label: "Land a senior marketing role", done: false, createdAt: iso(-28) },
+      { id: "win-2", week: 3, text: "Got 2 informational interviews booked.", at: iso(-10) },
     ],
   }),
   // Green — week 7
@@ -306,13 +297,13 @@ export const DEMO_STUDENTS: Student[] = [
     avgSessionRating: 4.7,
     feedbackRatings: [
       { rating: 5, source: "session", at: iso(-56) },
-      { rating: 5, source: "weekly_checkin", at: iso(-49) },
+      { rating: 5, source: "weekly_checkin", at: iso(-49), week: 3, metric1: 3, metric2: 1 },
       { rating: 4, source: "session", at: iso(-42) },
-      { rating: 5, source: "weekly_checkin", at: iso(-35) },
+      { rating: 5, source: "weekly_checkin", at: iso(-35), week: 4, metric1: 6, metric2: 2 },
       { rating: 5, source: "session", at: iso(-28) },
-      { rating: 4, source: "weekly_checkin", at: iso(-21) },
+      { rating: 4, source: "weekly_checkin", at: iso(-21), week: 5, metric1: 8, metric2: 3 },
       { rating: 5, source: "session", at: iso(-14) },
-      { rating: 5, source: "weekly_checkin", at: iso(-7) },
+      { rating: 5, source: "weekly_checkin", at: iso(-7), week: 6, metric1: 12, metric2: 4 },
       { rating: 5, source: "session", at: iso(-1) },
     ],
     pipelineStage: "Week 9",
@@ -329,37 +320,21 @@ export const DEMO_STUDENTS: Student[] = [
         coachFeedback:
           "Great detail on the bottlenecks. Let's tackle the onboarding handoff first — that's your highest-leverage fix.",
         feedbackAt: iso(0),
-        weeklyReflection:
-          "I realised I was the bottleneck in onboarding — delegating that frees up 4 hours a week.",
       },
     },
-    milestones: [
+    wins: [
       {
-        id: "ms-c1",
-        label: "Define my personal brand statement",
-        done: true,
-        completedAt: iso(-56),
-        createdAt: iso(-63),
+        id: "win-c1",
+        week: 3,
+        text: "Defined my personal brand statement and published my first post.",
+        at: iso(-56),
       },
+      { id: "win-c2", week: 5, text: "Got 10 inbound leads from content.", at: iso(-21) },
       {
-        id: "ms-c2",
-        label: "Publish 4 thought-leadership posts",
-        done: true,
-        completedAt: iso(-42),
-        createdAt: iso(-49),
-      },
-      {
-        id: "ms-c3",
-        label: "Get 10 inbound leads from content",
-        done: true,
-        completedAt: iso(-21),
-        createdAt: iso(-35),
-      },
-      {
-        id: "ms-c4",
-        label: "Build a content system that runs weekly",
-        done: false,
-        createdAt: iso(-14),
+        id: "win-c3",
+        week: 8,
+        text: "Built a weekly content system that runs without me.",
+        at: iso(-1),
       },
     ],
   }),
@@ -464,7 +439,7 @@ export const DEMO_SESSIONS: Session[] = [
   },
 ];
 
-const STORAGE_KEY = "ascend-demo-data-v10";
+const STORAGE_KEY = "ascend-demo-data-v11";
 
 export const DEMO_ANNOUNCEMENTS: Announcement[] = [
   {

@@ -21,7 +21,8 @@ import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import type { WeekStatus, HomeworkSubmission, Student } from "@/lib/types";
-import { WeeklyReflection } from "@/components/weekly-reflection";
+import { ShareWin } from "@/components/share-win";
+import { resultsMetric1Label, resultsMetric2Label } from "@/lib/results";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
   "Ready to Book": "Book your call",
@@ -40,7 +41,6 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
     submitCheckin,
     requestCoachingTime,
     markFeedbackViewed,
-    saveWeeklyReflection,
   } = useStore();
   const student = getStudent(studentId);
   const content = getWeekContent(week);
@@ -255,10 +255,13 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
               </div>
             ) : homeworkSubmitted || alreadySubmitted ? (
               <SubmittedState
+                studentId={studentId}
                 week={week}
                 hw={hw}
-                onSubmitCheckin={(rating) => submitCheckin(studentId, week, rating)}
-                onSaveReflection={(reflection) => saveWeeklyReflection(studentId, week, reflection)}
+                lastWin={student.wins?.filter((w) => w.week === week).slice(-1)[0]?.text}
+                onSubmitCheckin={(rating, m1, m2) =>
+                  submitCheckin(studentId, week, rating, m1, m2)
+                }
               />
             ) : (
               <HomeworkForm
