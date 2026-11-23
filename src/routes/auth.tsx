@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Compass, ArrowRight, ChevronDown, Lock } from "lucide-react";
-import { useAuth, DEMO_PERSONAS } from "@/lib/auth";
+import { Compass, ArrowRight, ChevronDown, Lock, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useServerFn } from "@tanstack/react-start";
+import { bootstrapDemoAccounts, checkSeedStatus } from "@/lib/seed.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -24,13 +26,25 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user, ready, login } = useAuth();
+  const { user, ready, login, signup, resetPassword } = useAuth();
   const navigate = useNavigate();
 
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [showDemo, setShowDemo] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [showSeed, setShowSeed] = useState(false);
+  const [seeded, setSeeded] = useState<boolean | null>(null);
+
+  const runSeed = useServerFn(bootstrapDemoAccounts);
+  const runStatus = useServerFn(checkSeedStatus);
+
+  useEffect(() => {
+    void runStatus({ data: undefined }).then((s) => setSeeded(s.seeded));
+  }, [runStatus]);
 
   useEffect(() => {
     if (!ready || !user) return;
@@ -38,27 +52,61 @@ function AuthPage() {
     else void navigate({ to: "/ops" });
   }, [user, ready, navigate]);
 
-  const routeFor = (role: string) => (role === "student" ? "/portal" : "/ops");
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const match = DEMO_PERSONAS.find((p) => p.email.toLowerCase() === email.trim().toLowerCase());
-    if (!match) {
-      setError("We couldn't find an account with that email. Try a demo account below.");
-      return;
+    setInfo(null);
+    setBusy(true);
+    if (mode === "signin") {
+      const res = await login(email, password);
+      setBusy(false);
+      if (res.error) {
+        setError(res.error);
+        return;
+      }
+      // onAuthStateChange drives the redirect
+    } else {
+      const res = await signup(name, email, password);
+      setBusy(false);
+      if (res.error) {
+        setError(res.error);
+        return;
+      }
+      if (res.needsConfirm) {
+        setInfo("Check your email for a confirmation link, then sign in.");
+      }
+      // else: auto-signed in, redirect follows
     }
-    if (!password) {
-      setError("Please enter your password.");
-      return;
-    }
-    login(match);
-    void navigate({ to: routeFor(match.role) });
   };
 
-  const handlePick = (persona: (typeof DEMO_PERSONAS)[number]) => {
-    login(persona);
-    void navigate({ to: routeFor(persona.role) });
+  const handleReset = async () => {
+    if (!email) {
+      setError("Enter your email above first, then tap 'Forgot password?'.");
+      return;
+    }
+    const res = await resetPassword(email);
+    if (res.error) setError(res.error);
+    else setInfo("Password reset link sent. Check your email.");
+  };
+
+  const handleSeed = async () => {
+    setError(null);
+    setBusy(true);
+    const res = await runSeed({ data: undefined });
+    setBusy(false);
+    if ("error" in res && res.error) {
+      setError(res.error);
+      return;
+    }
+    if ("alreadySeeded" in res && res.alreadySeeded) {
+      setInfo("Demo accounts already exist. Sign in with any of them.");
+      setSeeded(true);
+      return;
+    }
+    if ("seeded" in res && res.seeded) {
+      setInfo(`Demo accounts created. Sign in with any demo email and password demo1234.`);
+      setSeeded(true);
+    }
   };
 
   return (
@@ -82,12 +130,33 @@ function AuthPage() {
       {/* Card overlaps the band */}
       <div className="mx-auto -mt-12 w-full max-w-[480px] px-5 pb-16 sm:px-6">
         <div className="card-shadow rounded-[14px] border border-border bg-card p-6 sm:p-8">
-          <div className="section-label">Sign in</div>
+          <div className="section-label">{mode === "signin" ? "Sign in" : "Create account"}</div>
           <p className="mt-2 text-[15px] text-foreground">
-            Welcome back. Pick up where you left off.
+            {mode === "signin"
+              ? "Welcome back. Pick up where you left off."
+              : "Join the program. Your coach will be in touch."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+            {mode === "signup" && (
+              <div>
+                <label
+                  htmlFor="name"
+                  className="mb-1.5 block text-[13px] font-medium text-foreground"
+                >
+                  Full name
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+                />
+              </div>
+            )}
             <div>
               <label
                 htmlFor="email"
@@ -110,20 +179,20 @@ function AuthPage() {
                 <label htmlFor="password" className="block text-[13px] font-medium text-foreground">
                   Password
                 </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setError("Password reset will be available once Cloud is enabled.")
-                  }
-                  className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Forgot password?
-                </button>
+                {mode === "signin" && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Forgot password?
+                  </button>
+                )}
               </div>
               <input
                 id="password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -136,61 +205,81 @@ function AuthPage() {
                 {error}
               </p>
             )}
+            {info && (
+              <p className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                <CheckCircle2
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                  style={{ color: "var(--signal)" }}
+                />
+                <span>{info}</span>
+              </p>
+            )}
 
-            <button type="submit" className="btn-primary w-full">
-              Sign in
+            <button type="submit" disabled={busy} className="btn-primary w-full">
+              {mode === "signin" ? "Sign in" : "Create account"}
               <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
           </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "signin" ? "signup" : "signin");
+              setError(null);
+              setInfo(null);
+            }}
+            className="mt-4 w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {mode === "signin"
+              ? "New to the program? Create an account"
+              : "Already have an account? Sign in"}
+          </button>
 
           <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
             <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
             Your progress is private to you and your coach.
           </p>
 
-          {/* Discreet demo access */}
+          {/* One-time demo seeding (pilot only) */}
           <div className="mt-6 border-t border-border pt-5">
             <button
               type="button"
-              onClick={() => setShowDemo((v) => !v)}
+              onClick={() => setShowSeed((v) => !v)}
               className="flex w-full items-center justify-between text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-              aria-expanded={showDemo}
+              aria-expanded={showSeed}
             >
-              <span>Try a demo account</span>
+              <span>Pilot demo accounts</span>
               <ChevronDown
-                className={`h-4 w-4 transition-transform ${showDemo ? "rotate-180" : ""}`}
+                className={`h-4 w-4 transition-transform ${showSeed ? "rotate-180" : ""}`}
                 strokeWidth={1.75}
               />
             </button>
-            {showDemo && (
-              <div className="mt-3 space-y-2">
-                {DEMO_PERSONAS.map((p) => (
+            {showSeed && (
+              <div className="mt-3 space-y-3">
+                <p className="text-[12px] text-muted-foreground">
+                  One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya, Priya,
+                  Ops Lead) in the real database so you can sign in and test. Password for all demo
+                  accounts is <span className="font-semibold text-foreground">demo1234</span>.
+                </p>
+                {seeded === false ? (
                   <button
-                    key={p.id}
-                    onClick={() => handlePick(p)}
-                    className="flex w-full items-center gap-3 rounded-[8px] border border-border bg-card px-4 py-2.5 text-left transition-colors hover:border-foreground"
+                    type="button"
+                    onClick={handleSeed}
+                    disabled={busy}
+                    className="btn-secondary w-full"
                   >
-                    <span className="flex-1">
-                      <span className="block text-[14px] font-semibold text-foreground">
-                        {p.name}
-                      </span>
-                      <span className="block text-[12px] text-muted-foreground">{p.blurb}</span>
-                    </span>
-                    <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-                      {p.role}
-                    </span>
-                    <ArrowRight
-                      className="h-[16px] w-[16px] text-muted-foreground"
-                      strokeWidth={1.75}
-                    />
+                    Create demo accounts
                   </button>
-                ))}
+                ) : seeded === true ? (
+                  <p className="text-[12px] text-foreground">
+                    Demo accounts are ready. Sign in with any demo email and password demo1234.
+                  </p>
+                ) : (
+                  <p className="text-[12px] text-muted-foreground">Checking…</p>
+                )}
               </div>
             )}
-            <p className="mt-3 text-[12px] text-muted-foreground">
-              Prototype — demo accounts are stored in your browser only. Real accounts arrive when
-              Cloud is enabled.
-            </p>
           </div>
         </div>
         <p className="mt-6 text-center text-[13px] text-muted-foreground">© 2026 Khallek Msaytar</p>

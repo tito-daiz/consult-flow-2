@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export type AuthRole = "student" | "coach" | "csm" | "leadership";
 
@@ -11,6 +12,10 @@ export interface AuthUser {
   staffId?: string | undefined;
 }
 
+// Kept as the bridge between a real Cloud login and the demo-data screens:
+// the Cloud session is the real auth gate; the email → persona map supplies
+// the demo record ids the existing screens read. Removed once screens read
+// from Cloud directly.
 export const DEMO_PERSONAS: {
   id: string;
   name: string;
@@ -69,58 +74,129 @@ export const DEMO_PERSONAS: {
   },
 ];
 
-const KEY = "ascend-auth-user";
-
 interface AuthCtx {
   user: AuthUser | null;
   ready: boolean;
-  login: (persona: (typeof DEMO_PERSONAS)[number]) => void;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<{ error?: string }>;
+  signup: (
+    name: string,
+    email: string,
+    password: string,
+  ) => Promise<{ error?: string; needsConfirm?: boolean }>;
+  logout: () => Promise<void>;
+  resetPassword: (email: string) => Promise<{ error?: string }>;
 }
 
 const Ctx = createContext<AuthCtx | null>(null);
+
+function mapRole(r: string): AuthRole {
+  return r === "admin" ? "leadership" : (r as AuthRole);
+}
+
+async function resolveUser(u: {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+}): Promise<AuthUser> {
+  const email = u.email ?? "";
+  const persona = DEMO_PERSONAS.find((p) => p.email.toLowerCase() === email.toLowerCase());
+  let role: AuthRole = persona?.role ?? "student";
+  // Authoritative role from Cloud (RLS lets a user read their own roles).
+  try {
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.id);
+    if (roles && roles.length > 0 && roles[0]) role = mapRole(roles[0].role);
+  } catch {
+    // fall back to persona role
+  }
+  const metaName = u.user_metadata ? (u.user_metadata["name"] as string | undefined) : undefined;
+  const fallbackName = email.split("@")[0] ?? "Student";
+  return {
+    id: u.id,
+    name: persona?.name ?? metaName ?? fallbackName,
+    email,
+    role,
+    studentId: persona?.studentId,
+    staffId: persona?.staffId,
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setUser(JSON.parse(raw));
-    } catch {
-      // ignore
-    }
-    setReady(true);
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      if (data.session?.user) {
+        void resolveUser(data.session.user).then((u) => {
+          if (mounted) {
+            setUser(u);
+            setReady(true);
+          }
+        });
+      } else {
+        setReady(true);
+      }
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        setUser(null);
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
+        void resolveUser(session.user).then((u) => setUser(u));
+      }
+    });
+
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
-  const login = (persona: (typeof DEMO_PERSONAS)[number]) => {
-    const u: AuthUser = {
-      id: persona.id,
-      name: persona.name,
-      email: persona.email,
-      role: persona.role,
-      studentId: persona.studentId,
-      staffId: persona.staffId,
-    };
-    setUser(u);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(u));
-    } catch {
-      // ignore
-    }
+  const login: AuthCtx["login"] = async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error) return { error: error.message };
+    return {};
   };
 
-  const logout = () => {
+  const signup: AuthCtx["signup"] = async (name, email, password) => {
+    const opts: { emailRedirectTo?: string; data?: object } = { data: { name } };
+    if (typeof window !== "undefined") opts.emailRedirectTo = window.location.origin;
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: opts,
+    });
+    if (error) return { error: error.message };
+    // Auto-confirm on: a session is returned and the user is signed in.
+    if (!data.session) return { needsConfirm: true };
+    return {};
+  };
+
+  const logout: AuthCtx["logout"] = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    try {
-      localStorage.removeItem(KEY);
-    } catch {
-      // ignore
-    }
   };
 
-  return <Ctx.Provider value={{ user, ready, login, logout }}>{children}</Ctx.Provider>;
+  const resetPassword: AuthCtx["resetPassword"] = async (email) => {
+    const opts: { redirectTo?: string } = {};
+    if (typeof window !== "undefined") opts.redirectTo = `${window.location.origin}/auth`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), opts);
+    if (error) return { error: error.message };
+    return {};
+  };
+
+  return (
+    <Ctx.Provider value={{ user, ready, login, signup, logout, resetPassword }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function useAuth() {
