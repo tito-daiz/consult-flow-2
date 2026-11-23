@@ -49,16 +49,15 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="mt-3 text-[15px] text-muted-foreground">
-          Runs the same onboarding logic the CRM webhook will call in production:
-          coach assignment by capacity, Week 1 start date (next Monday),
-          onboarding status, and the <code className="text-foreground">student_onboarded</code>{" "}
-          CRM event.
+          Runs the same onboarding logic the CRM webhook will call in production: coach assignment
+          by capacity, Week 1 start date (next Monday), onboarding status, and the{" "}
+          <code className="text-foreground">student_onboarded</code> CRM event.
         </p>
 
         <div className="mt-5 rounded-[8px] border border-border bg-secondary/30 p-4">
           <div className="section-label mb-2">SAMPLE PAYLOAD</div>
           <pre className="overflow-x-auto text-[13px] leading-relaxed text-muted-foreground">
-{`{
+            {`{
   "contactId": "con_sim_…",
   "name": "Sim Student N",
   "email": "simN@student.com",
@@ -95,26 +94,24 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
             <div className="mt-3 space-y-1.5 text-[14px] text-muted-foreground">
               {result.coachName && (
                 <div>
-                  <span className="font-medium text-foreground">Coach:</span>{" "}
-                  {result.coachName}
+                  <span className="font-medium text-foreground">Coach:</span> {result.coachName}
                 </div>
               )}
               {result.csmName && (
                 <div>
-                  <span className="font-medium text-foreground">CSM:</span>{" "}
-                  {result.csmName}
+                  <span className="font-medium text-foreground">CSM:</span> {result.csmName}
                 </div>
               )}
               {result.waiting && (
                 <div>
-                  <span className="font-medium text-foreground">Status:</span>{" "}
-                  Ops lead alerted — all coaches at capacity.
+                  <span className="font-medium text-foreground">Status:</span> Ops lead alerted —
+                  all coaches at capacity.
                 </div>
               )}
               {!result.duplicate && (
                 <div>
-                  <span className="font-medium text-foreground">Week 1 start:</span>{" "}
-                  Next Monday · onboarding status: Account created
+                  <span className="font-medium text-foreground">Week 1 start:</span> Next Monday ·
+                  onboarding status: Account created
                 </div>
               )}
             </div>
@@ -122,9 +119,8 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
         )}
 
         <p className="mt-4 text-[13px] text-muted-foreground">
-          This panel is for testing only. In production, the CRM onboarding
-          workflow sends the webhook automatically when a student signs their
-          contract and makes their payment.
+          This panel is for testing only. In production, the CRM onboarding workflow sends the
+          webhook automatically when a student signs their contract and makes their payment.
         </p>
       </div>
     </div>

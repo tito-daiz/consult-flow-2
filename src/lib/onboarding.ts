@@ -23,10 +23,7 @@ import { publicConfig } from "./config";
 /* ------------------------------------------------------------------ */
 
 export type OnboardingStatus =
-  | "account_created"
-  | "welcome_sent"
-  | "first_login"
-  | "week1_call_booked";
+  "account_created" | "welcome_sent" | "first_login" | "week1_call_booked";
 
 export const ONBOARDING_ORDER: OnboardingStatus[] = [
   "account_created",
@@ -75,10 +72,10 @@ export type OnboardingPayload = z.infer<typeof OnboardingPayloadSchema>;
 export interface OnboardingResult {
   ok: boolean;
   duplicate?: boolean;
-  coachName?: string;
-  csmName?: string;
+  coachName: string | undefined;
+  csmName: string | undefined;
   waiting?: boolean;
-  reason?: string;
+  reason: string | undefined;
 }
 
 /* ------------------------------------------------------------------ */
@@ -96,7 +93,7 @@ export function assignCoachByCapacity(
   students: Student[],
   staff: Staff[],
   defaultMax = 15,
-): { coachId: string | null; reason?: string } {
+): { coachId: string | null; reason: string | undefined } {
   const coaches = staff.filter((s) => s.role === "coach");
   if (coaches.length === 0) return { coachId: null, reason: "No coaches configured" };
 
@@ -113,7 +110,7 @@ export function assignCoachByCapacity(
   }
 
   if (!best) return { coachId: null, reason: "All coaches at capacity" };
-  return { coachId: best.id };
+  return { coachId: best.id, reason: undefined };
 }
 
 /* ------------------------------------------------------------------ */
@@ -147,11 +144,23 @@ export function buildOnboardedStudent(
   students: Student[],
   staff: Staff[],
   payload: OnboardingPayload,
-): { student: Student | null; duplicate: boolean; coachId: string | null; csmId: string; reason?: string } {
+): {
+  student: Student | null;
+  duplicate: boolean;
+  coachId: string | null;
+  csmId: string;
+  reason: string | undefined;
+} {
   // 1. Dedup
   const existing = students.find((s) => s.ghlContactId === payload.contactId);
   if (existing) {
-    return { student: null, duplicate: true, coachId: existing.coachId, csmId: existing.csmId };
+    return {
+      student: null,
+      duplicate: true,
+      coachId: existing.coachId,
+      csmId: existing.csmId,
+      reason: undefined,
+    };
   }
 
   // 2. Assign coach by capacity (paused students still count).
@@ -163,8 +172,9 @@ export function buildOnboardedStudent(
 
   // 3. Resolve CSM (payload's assignedCsmId, or first available).
   const csmId = payload.assignedCsmId
-    ? staff.find((x) => x.id === payload.assignedCsmId && x.role === "csm")?.id ??
-      (staff.find((x) => x.role === "csm")?.id ?? "")
+    ? (staff.find((x) => x.id === payload.assignedCsmId && x.role === "csm")?.id ??
+      staff.find((x) => x.role === "csm")?.id ??
+      "")
     : (staff.find((x) => x.role === "csm")?.id ?? "");
 
   // 4. Compute Week 1 start date (next Monday).

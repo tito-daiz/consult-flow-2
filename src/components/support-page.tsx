@@ -105,7 +105,9 @@ export function SupportPage({ studentId }: { studentId: string }) {
         >
           <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
           <div className="flex-1">
-            <div className="text-[15px] font-semibold text-foreground">Message your support team</div>
+            <div className="text-[15px] font-semibold text-foreground">
+              Message your support team
+            </div>
             <div className="text-[13px] text-muted-foreground">1:1 chat with your CSM</div>
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
@@ -118,7 +120,9 @@ export function SupportPage({ studentId }: { studentId: string }) {
         >
           <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
           <div className="flex-1">
-            <div className="text-[15px] font-semibold text-foreground">Join the community group</div>
+            <div className="text-[15px] font-semibold text-foreground">
+              Join the community group
+            </div>
             <div className="text-[13px] text-muted-foreground">Your private support channel</div>
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />

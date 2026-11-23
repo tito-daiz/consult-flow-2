@@ -1,4 +1,12 @@
-import { ArrowLeft, ArrowRight, Video, Presentation, FileText, CheckCircle2, ChevronRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Video,
+  Presentation,
+  FileText,
+  CheckCircle2,
+  ChevronRight,
+} from "lucide-react";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { useStore } from "@/lib/store";
 import type { CoachWeekContent } from "@/lib/types";

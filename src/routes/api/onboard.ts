@@ -21,16 +21,17 @@ import { OnboardingPayloadSchema } from "@/lib/onboarding";
 export const Route = createFileRoute("/api/onboard")({
   server: {
     handlers: {
-      POST: async (request: Request) => {
+      POST: async (ctx) => {
+        const request = ctx.request;
         // --- 1. Verify webhook secret ---
         const secret = process.env["ONBOARDING_WEBHOOK_SECRET"] ?? "";
         if (secret) {
           const provided = request.headers.get("x-webhook-secret");
           if (!provided || provided !== secret) {
-            return new Response(
-              JSON.stringify({ error: "Unauthorized" }),
-              { status: 401, headers: { "Content-Type": "application/json" } },
-            );
+            return new Response(JSON.stringify({ error: "Unauthorized" }), {
+              status: 401,
+              headers: { "Content-Type": "application/json" },
+            });
           }
         }
 
@@ -39,10 +40,10 @@ export const Route = createFileRoute("/api/onboard")({
         try {
           body = await request.json();
         } catch {
-          return new Response(
-            JSON.stringify({ error: "Invalid JSON body" }),
-            { status: 400, headers: { "Content-Type": "application/json" } },
-          );
+          return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
         }
 
         // --- 3. Validate with Zod ---
@@ -68,8 +69,7 @@ export const Route = createFileRoute("/api/onboard")({
           JSON.stringify({
             ok: true,
             mode: "demo",
-            message:
-              "Webhook received and validated. Connect Cloud to process live enrolments.",
+            message: "Webhook received and validated. Connect Cloud to process live enrolments.",
             payload: parsed.data,
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },

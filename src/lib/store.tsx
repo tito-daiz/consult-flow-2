@@ -448,8 +448,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return {
         ok: true,
         duplicate: true,
-        coachName: state.staff.find((x) => x.id === coachId ?? "")?.name,
+        coachName: state.staff.find((x) => x.id === (coachId ?? ""))?.name,
         csmName: state.staff.find((x) => x.id === csmId)?.name,
+        reason: undefined,
       };
     }
     setState((prev) => {
@@ -479,7 +480,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       coachName: coachId ? state.staff.find((x) => x.id === coachId)?.name : undefined,
       csmName: state.staff.find((x) => x.id === csmId)?.name,
       waiting: !coachId,
-      reason: !coachId ? reason : undefined,
+      reason,
     };
   };
 

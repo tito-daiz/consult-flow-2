@@ -2,10 +2,7 @@ export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
 
 /** Onboarding status (app-owned, synced to CRM portal_status). */
 export type OnboardingStatus =
-  | "account_created"
-  | "welcome_sent"
-  | "first_login"
-  | "week1_call_booked";
+  "account_created" | "welcome_sent" | "first_login" | "week1_call_booked";
 
 export type WeekStatus =
   "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
