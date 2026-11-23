@@ -24,7 +24,7 @@ import type { WeekStatus, HomeworkSubmission, Student } from "@/lib/types";
 import { WeeklyReflection } from "@/components/weekly-reflection";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
-  "Ready to Book": "Ready to book",
+  "Ready to Book": "Book your call",
   "Call Booked": "Call booked",
   "Homework Open": "Homework open",
   "Homework Submitted": "Submitted",

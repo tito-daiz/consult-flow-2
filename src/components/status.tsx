@@ -10,7 +10,7 @@ const WEEK_STATUS_DOT: Record<WeekStatus, string> = {
 };
 
 const WEEK_STATUS_LABEL: Record<WeekStatus, string> = {
-  "Ready to Book": "Ready to book",
+  "Ready to Book": "Book your call",
   "Call Booked": "Call booked",
   "Homework Open": "Homework open",
   "Homework Submitted": "Submitted",
