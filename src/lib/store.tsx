@@ -48,7 +48,7 @@ interface StoreCtx {
   state: DemoState;
   reset: () => void;
   getStudent: (id: string) => Student | undefined;
-  bookCoachingCall: (studentId: string, week: number, slot: string) => void;
+  bookCoachingCall: (studentId: string, week: number, slot: string, videoLink?: string) => void;
   bookCsmCall: (studentId: string, slot: string) => void;
   submitHomework: (
     studentId: string,
@@ -166,15 +166,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const bookCoachingCall: StoreCtx["bookCoachingCall"] = (id, week, slot) => {
+  const bookCoachingCall: StoreCtx["bookCoachingCall"] = (id, week, slot, videoLink) => {
     const s = state.students.find((x) => x.id === id);
     if (!s || s.weekStatus !== "Ready to Book") return;
-    const videoLink = `https://meet.northouse.co/room/${id}-w${week}-${slot.slice(0, 6).replace(/\s/g, "")}`;
+    const link =
+      videoLink ??
+      `https://${publicConfig.videoLinkDomain}/room/${id}-w${week}-${slot.slice(0, 6).replace(/\s/g, "")}`;
     updateStudent(id, (s) => ({
       ...s,
       weekStatus: "Call Booked",
       lastActivityDate: new Date().toISOString(),
-      bookedCall: { week, slot, videoLink, at: slotToIso(slot) },
+      bookedCall: { week, slot, videoLink: link, at: slotToIso(slot) },
       timeRequest:
         s.timeRequest && !s.timeRequest.resolvedAt
           ? { ...s.timeRequest, resolvedAt: new Date().toISOString() }
@@ -184,7 +186,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       week: String(week),
       slot,
       coachId: s.coachId,
-      videoLink,
+      videoLink: link,
     });
   };
 

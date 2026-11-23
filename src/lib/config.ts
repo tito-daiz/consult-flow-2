@@ -67,6 +67,11 @@ export const publicConfig = {
    *  student's assigned coach. Publishable (calendar embeds are public). */
   coachingCalendarId: optionalEnv("VITE_COACHING_CALENDAR_ID", "HV4E9V3dpLBVMu43n57V"),
 
+  /** Round-robin coaching calendar — distributes Week 1 (intro) bookings
+   *  across all available coaches. Publishable (calendar embeds are public).
+   *  Used for real availability + booking in the student portal. */
+  roundRobinCalendarId: optionalEnv("VITE_ROUND_ROBIN_CALENDAR_ID", "f3lqIyvq28lTPnnQpktD"),
+
   /** Per-CSM calendar mapping. Each CSM has their own support-call calendar;
    *  routing is by CSM id (csm-1, csm-2, …). Adding a CSM = one config line.
    *

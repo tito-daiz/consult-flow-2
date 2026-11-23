@@ -19,6 +19,7 @@ import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
 import type { WeekStatus, Student } from "@/lib/types";
 import { SubmittedState } from "@/components/submitted-state";
+import { BookingSlots } from "@/components/booking-slots";
 
 const STATUS_LABEL: Record<WeekStatus, string> = {
   "Ready to Book": "Book your call",
@@ -199,7 +200,11 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
               </div>
             ) : (
               <div className="mt-4">
-                <BookingSlots onBook={(slot) => bookCoachingCall(studentId, week, slot)} />
+                <BookingSlots
+                  student={student}
+                  week={week}
+                  onBook={(slot, videoLink) => bookCoachingCall(studentId, week, slot, videoLink)}
+                />
                 <TimeRequestLink
                   onSubmitted={(preferred, note) =>
                     requestCoachingTime(studentId, week, preferred, note)
@@ -302,24 +307,6 @@ function SharedCallNote({
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function BookingSlots({ onBook }: { onBook: (slot: string) => void }) {
-  const slots = [
-    "Tomorrow · 9:00 AM",
-    "Tomorrow · 1:00 PM",
-    "Friday · 10:30 AM",
-    "Friday · 4:00 PM",
-  ];
-  return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {slots.map((slot) => (
-        <button key={slot} onClick={() => onBook(slot)} className="slot-btn tabular-nums">
-          {slot}
-        </button>
-      ))}
     </div>
   );
 }
