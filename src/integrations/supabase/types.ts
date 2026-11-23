@@ -10,20 +10,513 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
-      [_ in never]: never
+      announcements: {
+        Row: {
+          active_until: string
+          created_at: string
+          created_by: string | null
+          id: string
+          text: string
+        }
+        Insert: {
+          active_until: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          text: string
+        }
+        Update: {
+          active_until?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          text?: string
+        }
+        Relationships: []
+      }
+      feedback_ratings: {
+        Row: {
+          at: string
+          id: string
+          metric1: number | null
+          metric2: number | null
+          rating: number
+          source: string
+          student_id: string
+          week: number | null
+        }
+        Insert: {
+          at?: string
+          id?: string
+          metric1?: number | null
+          metric2?: number | null
+          rating: number
+          source?: string
+          student_id: string
+          week?: number | null
+        }
+        Update: {
+          at?: string
+          id?: string
+          metric1?: number | null
+          metric2?: number | null
+          rating?: number
+          source?: string
+          student_id?: string
+          week?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_ratings_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      homework: {
+        Row: {
+          coach_feedback: string | null
+          feedback_at: string | null
+          feedback_focus_point: string | null
+          feedback_video_url: string | null
+          feedback_viewed_at: string | null
+          file_name: string | null
+          file_url: string | null
+          id: string
+          link: string | null
+          review_status: string | null
+          stuck_on: string | null
+          student_id: string
+          submitted_at: string
+          week: number
+          written: string | null
+        }
+        Insert: {
+          coach_feedback?: string | null
+          feedback_at?: string | null
+          feedback_focus_point?: string | null
+          feedback_video_url?: string | null
+          feedback_viewed_at?: string | null
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          link?: string | null
+          review_status?: string | null
+          stuck_on?: string | null
+          student_id: string
+          submitted_at?: string
+          week: number
+          written?: string | null
+        }
+        Update: {
+          coach_feedback?: string | null
+          feedback_at?: string | null
+          feedback_focus_point?: string | null
+          feedback_video_url?: string | null
+          feedback_viewed_at?: string | null
+          file_name?: string | null
+          file_url?: string | null
+          id?: string
+          link?: string | null
+          review_status?: string | null
+          stuck_on?: string | null
+          student_id?: string
+          submitted_at?: string
+          week?: number
+          written?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "homework_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interventions: {
+        Row: {
+          action: string | null
+          at: string
+          csm_id: string | null
+          follow_up_date: string | null
+          id: string
+          outcome: string | null
+          reason: string
+          share_with_coach: boolean | null
+          student_id: string
+        }
+        Insert: {
+          action?: string | null
+          at?: string
+          csm_id?: string | null
+          follow_up_date?: string | null
+          id?: string
+          outcome?: string | null
+          reason: string
+          share_with_coach?: boolean | null
+          student_id: string
+        }
+        Update: {
+          action?: string | null
+          at?: string
+          csm_id?: string | null
+          follow_up_date?: string | null
+          id?: string
+          outcome?: string | null
+          reason?: string
+          share_with_coach?: boolean | null
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interventions_csm_id_fkey"
+            columns: ["csm_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interventions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_notes: {
+        Row: {
+          action_items: string[] | null
+          at: string
+          coach_id: string | null
+          id: string
+          notes: string | null
+          outcome: string
+          progress: string
+          shared_summary: string | null
+          student_id: string
+          week: number
+        }
+        Insert: {
+          action_items?: string[] | null
+          at?: string
+          coach_id?: string | null
+          id?: string
+          notes?: string | null
+          outcome: string
+          progress: string
+          shared_summary?: string | null
+          student_id: string
+          week: number
+        }
+        Update: {
+          action_items?: string[] | null
+          at?: string
+          coach_id?: string | null
+          id?: string
+          notes?: string | null
+          outcome?: string
+          progress?: string
+          shared_summary?: string | null
+          student_id?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_notes_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_notes_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff: {
+        Row: {
+          app_id: string | null
+          color: string | null
+          created_at: string | null
+          email: string
+          id: string
+          is_test: boolean | null
+          max_students: number | null
+          name: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string | null
+        }
+        Insert: {
+          app_id?: string | null
+          color?: string | null
+          created_at?: string | null
+          email: string
+          id?: string
+          is_test?: boolean | null
+          max_students?: number | null
+          name: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id?: string | null
+        }
+        Update: {
+          app_id?: string | null
+          color?: string | null
+          created_at?: string | null
+          email?: string
+          id?: string
+          is_test?: boolean | null
+          max_students?: number | null
+          name?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      students: {
+        Row: {
+          at_risk_since: string | null
+          avg_session_rating: number | null
+          coach_id: string | null
+          created_at: string | null
+          csm_id: string | null
+          current_week: number
+          email: string
+          ghl_contact_id: string | null
+          goal: string | null
+          health_reason: string | null
+          health_status: string
+          id: string
+          is_test: boolean | null
+          last_activity_date: string | null
+          last_login_date: string | null
+          last_session_rating: number | null
+          late_homework_count: number | null
+          name: string
+          no_show_count: number | null
+          onboarded: boolean | null
+          onboarding_status: string | null
+          paused_until: string | null
+          phone: string | null
+          pipeline_stage: string | null
+          program: string
+          program_status: string
+          recovered_count: number | null
+          start_date: string
+          updated_at: string | null
+          user_id: string | null
+          week_started_date: string
+          week_status: string
+          weeks_completed: number | null
+          whatsapp_link: string | null
+        }
+        Insert: {
+          at_risk_since?: string | null
+          avg_session_rating?: number | null
+          coach_id?: string | null
+          created_at?: string | null
+          csm_id?: string | null
+          current_week?: number
+          email: string
+          ghl_contact_id?: string | null
+          goal?: string | null
+          health_reason?: string | null
+          health_status?: string
+          id?: string
+          is_test?: boolean | null
+          last_activity_date?: string | null
+          last_login_date?: string | null
+          last_session_rating?: number | null
+          late_homework_count?: number | null
+          name: string
+          no_show_count?: number | null
+          onboarded?: boolean | null
+          onboarding_status?: string | null
+          paused_until?: string | null
+          phone?: string | null
+          pipeline_stage?: string | null
+          program?: string
+          program_status?: string
+          recovered_count?: number | null
+          start_date: string
+          updated_at?: string | null
+          user_id?: string | null
+          week_started_date?: string
+          week_status?: string
+          weeks_completed?: number | null
+          whatsapp_link?: string | null
+        }
+        Update: {
+          at_risk_since?: string | null
+          avg_session_rating?: number | null
+          coach_id?: string | null
+          created_at?: string | null
+          csm_id?: string | null
+          current_week?: number
+          email?: string
+          ghl_contact_id?: string | null
+          goal?: string | null
+          health_reason?: string | null
+          health_status?: string
+          id?: string
+          is_test?: boolean | null
+          last_activity_date?: string | null
+          last_login_date?: string | null
+          last_session_rating?: number | null
+          late_homework_count?: number | null
+          name?: string
+          no_show_count?: number | null
+          onboarded?: boolean | null
+          onboarding_status?: string | null
+          paused_until?: string | null
+          phone?: string | null
+          pipeline_stage?: string | null
+          program?: string
+          program_status?: string
+          recovered_count?: number | null
+          start_date?: string
+          updated_at?: string | null
+          user_id?: string | null
+          week_started_date?: string
+          week_status?: string
+          weeks_completed?: number | null
+          whatsapp_link?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_csm_id_fkey"
+            columns: ["csm_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      time_requests: {
+        Row: {
+          id: string
+          note: string | null
+          preferred_times: string | null
+          requested_at: string
+          resolved_at: string | null
+          status: string
+          student_id: string
+          week: number
+        }
+        Insert: {
+          id?: string
+          note?: string | null
+          preferred_times?: string | null
+          requested_at?: string
+          resolved_at?: string | null
+          status?: string
+          student_id: string
+          week: number
+        }
+        Update: {
+          id?: string
+          note?: string | null
+          preferred_times?: string | null
+          requested_at?: string
+          resolved_at?: string | null
+          status?: string
+          student_id?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wins: {
+        Row: {
+          at: string
+          id: string
+          student_id: string
+          text: string
+          week: number
+        }
+        Insert: {
+          at?: string
+          id?: string
+          student_id: string
+          text: string
+          week: number
+        }
+        Update: {
+          at?: string
+          id?: string
+          student_id?: string
+          text?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wins_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "coach" | "csm" | "student"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +643,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "coach", "csm", "student"],
+    },
   },
 } as const
