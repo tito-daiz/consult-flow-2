@@ -145,6 +145,16 @@ interface StaffRow {
 
 // ---------- Mappers (DB row → app type) ----------
 
+// Drops keys whose value is `undefined` so exactOptionalPropertyTypes stays
+// happy when assembling optional fields from nullable DB columns.
+function compact<T extends Record<string, unknown>>(obj: T): T {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) out[k] = v;
+  }
+  return out as T;
+}
+
 // exactOptionalPropertyTypes: true forbids assigning `undefined` to an
 // optional property, so we only set optional keys when they have a value.
 function mapHomework(r: HomeworkRow): HomeworkSubmission {
@@ -239,8 +249,7 @@ function mapCoachFlag(raw: unknown): CoachFlag | null {
   if (!raw || typeof raw !== "object") return null;
   const f = raw as Record<string, unknown>;
   const resolvedAt = typeof f["resolvedAt"] === "string" ? f["resolvedAt"] : undefined;
-  const resolutionNote =
-    typeof f["resolutionNote"] === "string" ? f["resolutionNote"] : undefined;
+  const resolutionNote = typeof f["resolutionNote"] === "string" ? f["resolutionNote"] : undefined;
   const base: CoachFlag = {
     note: String(f["note"] ?? ""),
     flaggedAt: String(f["flaggedAt"] ?? ""),
@@ -267,8 +276,7 @@ function mapPauseRequest(raw: unknown): PauseRequest | null {
   const p = raw as Record<string, unknown>;
   const decidedAt = typeof p["decidedAt"] === "string" ? p["decidedAt"] : undefined;
   const decidedBy = typeof p["decidedBy"] === "string" ? p["decidedBy"] : undefined;
-  const decisionNote =
-    typeof p["decisionNote"] === "string" ? p["decisionNote"] : undefined;
+  const decisionNote = typeof p["decisionNote"] === "string" ? p["decisionNote"] : undefined;
   const base: PauseRequest = {
     status: (p["status"] as PauseRequest["status"]) ?? "request",
     requestedAt: String(p["requestedAt"] ?? ""),
