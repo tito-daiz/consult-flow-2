@@ -1,17 +1,27 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { Compass } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 import { PortalDashboard } from "@/components/portal-dashboard";
 
 export const Route = createFileRoute("/portal/")({
+  head: () => ({
+    meta: [
+      { title: "My Portal — Khallek Msaytar" },
+      {
+        name: "description",
+        content: "Your 12-week coaching roadmap, bookings, and homework.",
+      },
+    ],
+  }),
   component: PortalIndex,
 });
 
 function PortalIndex() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { stampLogin } = useStore();
+  const { stampLogin, myStudent, loading } = useStore();
 
   useEffect(() => {
     if (user?.studentId) stampLogin(user.studentId);
@@ -22,10 +32,48 @@ function PortalIndex() {
     return null;
   }
 
-  if (user.role !== "student" || !user.studentId) {
+  // Staff signed in here by mistake → send to ops.
+  if (user.role !== "student") {
     void navigate({ to: "/ops" });
     return null;
   }
 
-  return <PortalDashboard studentId={user.studentId} />;
+  // A student with a known record id (demo personas) → straight in.
+  if (user.studentId) {
+    return <PortalDashboard studentId={user.studentId} />;
+  }
+
+  // A real student whose record is linked by user_id (post-migration path).
+  if (myStudent) {
+    return <PortalDashboard studentId={myStudent.id} />;
+  }
+
+  // Brand-new self-signup with no student record yet. Showing a calm
+  // "pending onboarding" screen instead of bouncing to /ops (which would
+  // bounce straight back here and freeze the page).
+  return <PendingOnboarding loading={loading} onSignOut={() => navigate({ to: "/auth" })} />;
+}
+
+function PendingOnboarding({ loading, onSignOut }: { loading: boolean; onSignOut: () => void }) {
+  return (
+    <div className="mx-auto flex min-h-[70vh] max-w-[460px] flex-col items-center justify-center px-5 text-center sm:px-6">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent">
+        <Compass className="h-7 w-7 text-foreground" strokeWidth={1.75} />
+      </div>
+      <h1 className="mt-6 font-display text-[28px] font-extrabold leading-tight text-foreground">
+        Welcome aboard
+      </h1>
+      <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+        {loading
+          ? "Setting up your portal…"
+          : "Your account is created. Your coach will finish setting you up and you'll get access to your 12-week program shortly."}
+      </p>
+      <p className="mt-2 text-[13px] text-muted-foreground">
+        If you believe this is a mistake, contact your coach or support team.
+      </p>
+      <button onClick={onSignOut} className="btn-secondary mt-8">
+        Sign out
+      </button>
+    </div>
+  );
 }
