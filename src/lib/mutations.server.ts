@@ -1,0 +1,126 @@
+// Server-only mutation dispatcher. Applies a named pure mutation helper
+// to a Student and returns the next Student. Imported by data-write.functions.ts
+// so the server function stays a thin wrapper.
+
+import type { Student, CallOutcome, ProgressRating, OnboardingStatus } from "./types";
+import {
+  mutateBookCoachingCall,
+  mutateSubmitHomework,
+  mutateSubmitCheckin,
+  mutateAddCoachFeedback,
+  mutateSubmitFeedback,
+  mutateLogSessionNote,
+  mutateLogIntervention,
+  mutateMarkRecovery,
+  mutateStampLogin,
+  mutateMarkFeedbackViewed,
+  mutateRequestCoachingTime,
+  mutateManualUnlockHomework,
+  mutateSetCoachFlag,
+  mutateResolveCoachFlag,
+  mutateSetProgramStatus,
+  applyRequestPause,
+  applyDecidePauseRequest,
+  applyCompleteOnboarding,
+  applyAddWin,
+  type SubmitHomeworkData,
+} from "./student-mutations";
+import { advanceOnboarding } from "./onboarding";
+
+export function applyMutation(
+  student: Student,
+  mutation: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  params: any,
+): Student {
+  const p = params as Record<string, unknown>;
+  switch (mutation) {
+    case "bookCoachingCall":
+      // mutateBookCoachingCall generates its own video link via makeVideoLink.
+      return mutateBookCoachingCall(student, p["week"] as number, p["slot"] as string);
+    case "submitHomework":
+      return mutateSubmitHomework(student, p["week"] as number, p["data"] as SubmitHomeworkData);
+    case "submitCheckin":
+      return mutateSubmitCheckin(
+        student,
+        p["week"] as number,
+        p["rating"] as number,
+        p["metric1"] as number | undefined,
+        p["metric2"] as number | undefined,
+      );
+    case "addCoachFeedback":
+      return mutateAddCoachFeedback(student, p["week"] as number, p["feedback"] as string);
+    case "submitFeedback":
+      return mutateSubmitFeedback(student, p["week"] as number, p["rating"] as number);
+    case "logSessionNote":
+      return mutateLogSessionNote(
+        student,
+        p["week"] as number,
+        p["outcome"] as CallOutcome,
+        p["progress"] as ProgressRating,
+        p["notes"] as string,
+        p["shared"] as { summary: string; actionItems: string[] } | undefined,
+      );
+    case "logIntervention":
+      return mutateLogIntervention(
+        student,
+        p["reason"] as string,
+        p["action"] as string,
+        p["outcome"] as string,
+        p["followUp"] as string | undefined,
+        p["shareWithCoach"] as boolean | undefined,
+      );
+    case "markRecovery":
+      return mutateMarkRecovery(student);
+    case "stampLogin":
+      return mutateStampLogin(student);
+    case "markFeedbackViewed":
+      return mutateMarkFeedbackViewed(student, p["week"] as number);
+    case "requestCoachingTime":
+      return mutateRequestCoachingTime(
+        student,
+        p["week"] as number,
+        p["preferredTimes"] as string,
+        p["note"] as string,
+      );
+    case "manualUnlockHomework":
+      return mutateManualUnlockHomework(student, p["week"] as number, p["reason"] as string);
+    case "setCoachFlag":
+      return mutateSetCoachFlag(student, p["note"] as string, p["coachId"] as string);
+    case "resolveCoachFlag":
+      return mutateResolveCoachFlag(student, p["resolutionNote"] as string | undefined);
+    case "setProgramStatus":
+      return mutateSetProgramStatus(
+        student,
+        p["status"] as "active" | "paused",
+        p["until"] as string | undefined,
+      );
+    case "requestPause":
+      return applyRequestPause(student, p["reason"] as string, p["resumeDate"] as string);
+    case "decidePauseRequest":
+      return applyDecidePauseRequest(
+        student,
+        p["decision"] as "approved" | "denied",
+        p["csmId"] as string,
+        p["note"] as string | undefined,
+      );
+    case "completeOnboarding":
+      return applyCompleteOnboarding(student);
+    case "addWin":
+      return applyAddWin(student, p["week"] as number, p["text"] as string);
+    case "reassignStaff":
+      return p["role"] === "coach"
+        ? { ...student, coachId: p["staffId"] as string }
+        : { ...student, csmId: p["staffId"] as string };
+    case "setOnboardingStatus":
+      return {
+        ...student,
+        onboardingStatus: advanceOnboarding(
+          student.onboardingStatus,
+          p["status"] as OnboardingStatus,
+        ),
+      };
+    default:
+      return student;
+  }
+}

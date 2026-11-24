@@ -1,0 +1,207 @@
+// Server-only student write-back: the inverse of assembleStudent.
+// Takes an app-shaped Student and writes every changed piece back to its
+// table. Imported only by server functions (never by routes/components).
+
+import type { Student } from "./types";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SupaClient = any;
+
+/**
+ * Persist the difference between an old and new Student to the database.
+ * Updates the students row (scalar + JSONB fields), upserts homework rows,
+ * inserts new session notes / interventions / feedback ratings / wins,
+ * and inserts/resolves time requests.
+ */
+export async function persistStudentDiff(
+  supa: SupaClient,
+  oldStudent: Student,
+  newStudent: Student,
+): Promise<void> {
+  const id = newStudent.id;
+
+  // 1. Update the students row (scalar + JSONB fields).
+  const studentFields: Record<string, unknown> = {
+    current_week: newStudent.currentWeek,
+    week_status: newStudent.weekStatus,
+    week_started_date: newStudent.weekStartedDate,
+    last_activity_date: newStudent.lastActivityDate,
+    last_login_date: newStudent.lastLoginDate,
+    weeks_completed: newStudent.weeksCompleted,
+    no_show_count: newStudent.noShowCount,
+    late_homework_count: newStudent.lateHomeworkCount,
+    last_session_rating: newStudent.lastSessionRating,
+    avg_session_rating: newStudent.avgSessionRating,
+    health_status: newStudent.healthStatus,
+    health_reason: newStudent.healthReason,
+    at_risk_since: newStudent.atRiskSince,
+    recovered_count: newStudent.recoveredCount,
+    pipeline_stage: newStudent.pipelineStage,
+    program_status: newStudent.programStatus,
+    paused_until: newStudent.pausedUntil ?? null,
+    onboarded: newStudent.onboarded ?? null,
+    onboarding_status: newStudent.onboardingStatus ?? null,
+    booked_call: newStudent.bookedCall,
+    coach_flag: newStudent.coachFlag,
+    manual_unlock: newStudent.manualUnlock,
+    pause_request: newStudent.pauseRequest,
+  };
+  if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
+  if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
+  if (newStudent.csmId !== oldStudent.csmId) studentFields["csm_id"] = newStudent.csmId;
+  await supa.from("students").update(studentFields).eq("id", id);
+
+  // 2. Homework — upsert every week that changed.
+  for (const week of Object.keys(newStudent.homework).map(Number)) {
+    const hw = newStudent.homework[week];
+    if (!hw) continue;
+    const oldHw = oldStudent.homework[week];
+    if (oldHw && JSON.stringify(oldHw) === JSON.stringify(hw)) continue;
+    await supa.from("homework").upsert(
+      {
+        student_id: id,
+        week,
+        written: hw.written,
+        link: hw.link,
+        stuck_on: hw.stuckOn,
+        file_name: hw.fileName ?? null,
+        submitted_at: hw.submittedAt,
+        review_status: hw.reviewStatus ?? "Submitted",
+        coach_feedback: hw.coachFeedback ?? null,
+        feedback_at: hw.feedbackAt ?? null,
+        feedback_viewed_at: hw.feedbackViewedAt ?? null,
+        feedback_focus_point: hw.feedbackFocusPoint ?? null,
+        feedback_video_url: hw.feedbackVideoUrl ?? null,
+      },
+      { onConflict: "student_id,week" },
+    );
+  }
+
+  // 3. Session notes — insert any new ones (compare by id).
+  const oldNoteIds = new Set(oldStudent.sessionNotes.map((n) => n.id));
+  for (const note of newStudent.sessionNotes) {
+    if (oldNoteIds.has(note.id)) continue;
+    await supa.from("session_notes").insert({
+      student_id: id,
+      coach_id: note.coachId || null,
+      week: note.week,
+      outcome: note.outcome,
+      progress: note.progress,
+      notes: note.notes,
+      shared_summary: note.sharedSummary ?? null,
+      action_items: note.actionItems ?? null,
+      at: note.at,
+    });
+  }
+
+  // 4. Interventions — insert any new ones.
+  const oldIntIds = new Set(oldStudent.interventions.map((i) => i.id));
+  for (const intv of newStudent.interventions) {
+    if (oldIntIds.has(intv.id)) continue;
+    await supa.from("interventions").insert({
+      student_id: id,
+      csm_id: intv.csmId || null,
+      reason: intv.reason,
+      action: intv.action,
+      outcome: intv.outcome,
+      follow_up_date: intv.followUpDate ?? null,
+      share_with_coach: intv.shareWithCoach ?? false,
+      at: intv.at,
+    });
+  }
+
+  // 5. Feedback ratings — insert any new ones (compare by at timestamp).
+  const oldRatingAts = new Set(oldStudent.feedbackRatings.map((r) => r.at));
+  for (const r of newStudent.feedbackRatings) {
+    if (oldRatingAts.has(r.at)) continue;
+    await supa.from("feedback_ratings").insert({
+      student_id: id,
+      week: r.week ?? null,
+      rating: r.rating,
+      source: r.source,
+      metric1: r.metric1 ?? null,
+      metric2: r.metric2 ?? null,
+      at: r.at,
+    });
+  }
+
+  // 6. Wins — insert any new ones.
+  const oldWinIds = new Set((oldStudent.wins ?? []).map((w) => w.id));
+  for (const w of newStudent.wins ?? []) {
+    if (oldWinIds.has(w.id)) continue;
+    await supa.from("wins").insert({ student_id: id, week: w.week, text: w.text, at: w.at });
+  }
+
+  // 7. Time request — insert if new, resolve if it gained resolvedAt.
+  const oldTr = oldStudent.timeRequest;
+  const newTr = newStudent.timeRequest;
+  if (newTr && !oldTr) {
+    await supa.from("time_requests").insert({
+      student_id: id,
+      week: newTr.week,
+      preferred_times: newTr.preferredTimes,
+      note: newTr.note,
+      status: "open",
+      requested_at: newTr.requestedAt,
+    });
+  } else if (newTr && oldTr && !oldTr.resolvedAt && newTr.resolvedAt) {
+    await supa
+      .from("time_requests")
+      .update({ status: "resolved", resolved_at: newTr.resolvedAt })
+      .eq("student_id", id)
+      .eq("status", "open");
+  }
+}
+
+/**
+ * Insert a brand-new student row (onboarding). Returns the new DB id.
+ */
+export async function insertStudentRow(
+  supa: SupaClient,
+  student: Student,
+  userId: string,
+): Promise<string> {
+  const { data, error } = await supa
+    .from("students")
+    .insert({
+      user_id: userId,
+      name: student.name,
+      email: student.email,
+      phone: student.phone,
+      program: student.program,
+      start_date: student.startDate,
+      goal: student.goal ?? "",
+      coach_id: student.coachId || null,
+      csm_id: student.csmId || null,
+      current_week: student.currentWeek,
+      week_status: student.weekStatus,
+      week_started_date: student.weekStartedDate,
+      last_activity_date: student.lastActivityDate,
+      last_login_date: student.lastLoginDate,
+      weeks_completed: student.weeksCompleted,
+      no_show_count: student.noShowCount,
+      late_homework_count: student.lateHomeworkCount,
+      last_session_rating: student.lastSessionRating,
+      avg_session_rating: student.avgSessionRating,
+      health_status: student.healthStatus,
+      health_reason: student.healthReason,
+      at_risk_since: student.atRiskSince,
+      recovered_count: student.recoveredCount,
+      whatsapp_link: student.whatsappLink,
+      pipeline_stage: student.pipelineStage,
+      program_status: student.programStatus,
+      paused_until: student.pausedUntil ?? null,
+      onboarded: student.onboarded ?? false,
+      ghl_contact_id: student.ghlContactId ?? null,
+      onboarding_status: student.onboardingStatus ?? null,
+      booked_call: student.bookedCall,
+      coach_flag: student.coachFlag,
+      manual_unlock: student.manualUnlock,
+      pause_request: student.pauseRequest,
+      is_test: true,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`student insert ${student.email}: ${error.message}`);
+  return data.id;
+}

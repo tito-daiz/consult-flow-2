@@ -1,0 +1,231 @@
+// Thin server-function wrappers for writes. Safe to import from routes/
+// components — the build replaces these with RPC stubs in client bundles.
+// All real work is in data.server.ts / mutations.server.ts.
+
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  fetchStudent,
+  fetchStaff,
+  fetchAllStudents,
+  fetchActiveAnnouncements,
+  setAnnouncement as dbSetAnnouncement,
+  clearAnnouncements as dbClearAnnouncements,
+} from "./data.server";
+import { persistStudentDiff, insertStudentRow } from "./student-write.server";
+import { applyMutation } from "./mutations.server";
+import { buildOnboardedStudent, OnboardingPayloadSchema, samplePayload } from "./onboarding";
+import { trackEvent } from "./crm.server";
+import type { Student, Staff } from "./types";
+
+// ---------- Generic student mutation ----------
+
+export const mutateStudentFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    z.object({
+      studentId: z.string(),
+      mutation: z.string(),
+      params: z.record(z.string(), z.unknown()),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const oldStudent = await fetchStudent(context.supabase, data.studentId);
+    if (!oldStudent) throw new Error("Student not found");
+    const newStudent = applyMutation(oldStudent, data.mutation, data.params);
+    await persistStudentDiff(context.supabase, oldStudent, newStudent);
+    return newStudent as Student;
+  });
+
+// ---------- Announcements ----------
+
+export const saveAnnouncementFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ text: z.string(), activeUntil: z.string() }))
+  .handler(async ({ context, data }) => {
+    await dbSetAnnouncement(context.supabase, data.text, data.activeUntil);
+    return fetchActiveAnnouncements(context.supabase);
+  });
+
+export const clearAnnouncementsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await dbClearAnnouncements(context.supabase);
+    return fetchActiveAnnouncements(context.supabase);
+  });
+
+// ---------- Onboarding (webhook + manual + simulate) ----------
+
+export const onboardFromGhlFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(OnboardingPayloadSchema)
+  .handler(async ({ data: payload }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getOrCreateAuthUser } = await import("./seed.server");
+
+    const allStudents = await fetchAllStudents(supabaseAdmin);
+    const allStaff = await fetchStaff(supabaseAdmin);
+    const { student, duplicate, coachId, csmId, reason } = buildOnboardedStudent(
+      allStudents,
+      allStaff,
+      payload,
+    );
+
+    if (duplicate || !student) {
+      return {
+        ok: true,
+        duplicate: true,
+        coachName: allStaff.find((x) => x.id === (coachId ?? ""))?.name,
+        csmName: allStaff.find((x) => x.id === csmId)?.name,
+        reason: undefined,
+      };
+    }
+
+    // Create auth user + role + student row
+    const uid = await getOrCreateAuthUser(supabaseAdmin, student.email, student.name, "demo1234");
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
+    await insertStudentRow(supabaseAdmin, student, uid);
+
+    // CRM events
+    await trackEvent(
+      "student_onboarded",
+      { email: student.email, name: student.name, phone: student.phone },
+      { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
+    );
+    if (coachId) {
+      await trackEvent(
+        "portal_sync_back",
+        { email: student.email, name: student.name },
+        {
+          assigned_coach: coachId,
+          program_start_date: student.startDate,
+          portal_status: "account_created",
+          tag: "portal-created",
+        },
+      );
+    } else {
+      await trackEvent("onboarding_no_coach", { email: student.email }, { reason: reason ?? "" });
+    }
+
+    return {
+      ok: true,
+      duplicate: false,
+      coachName: coachId ? allStaff.find((x) => x.id === coachId)?.name : undefined,
+      csmName: allStaff.find((x) => x.id === csmId)?.name,
+      waiting: !coachId,
+      reason,
+    };
+  });
+
+export const simulateEnrollmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const allStudents = await fetchAllStudents(supabaseAdmin);
+    const count = allStudents.filter(
+      (s) => s.email.startsWith("sim") && s.email.endsWith("@student.com"),
+    ).length;
+    return onboardFromGhlFn({ data: samplePayload(count + 1) }) as Promise<{
+      ok: boolean;
+      duplicate?: boolean;
+      coachName: string | undefined;
+      csmName: string | undefined;
+      waiting?: boolean;
+      reason: string | undefined;
+    }>;
+  });
+
+export const onboardStudentFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    z.object({
+      name: z.string(),
+      email: z.string().email(),
+      phone: z.string(),
+      program: z.string(),
+      startDate: z.string(),
+      goal: z.string(),
+      coachId: z.string(),
+      csmId: z.string(),
+      whatsappLink: z.string(),
+    }),
+  )
+  .handler(async ({ data: input }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getOrCreateAuthUser } = await import("./seed.server");
+
+    const nowIso = new Date().toISOString();
+    const student: Student = {
+      id: "",
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      program: input.program,
+      startDate: input.startDate,
+      goal: input.goal || undefined,
+      coachId: input.coachId,
+      csmId: input.csmId,
+      currentWeek: 1,
+      weekStatus: "Ready to Book",
+      weekStartedDate: nowIso,
+      lastActivityDate: nowIso,
+      lastLoginDate: nowIso,
+      weeksCompleted: 0,
+      noShowCount: 0,
+      lateHomeworkCount: 0,
+      lastSessionRating: 0,
+      avgSessionRating: 0,
+      healthStatus: "Green",
+      healthReason: "",
+      atRiskSince: null,
+      recoveredCount: 0,
+      whatsappLink: input.whatsappLink || "https://chat.whatsapp.com/demo-group-link",
+      pipelineStage: "Week 1",
+      bookedCall: null,
+      homework: {},
+      sessionNotes: [],
+      interventions: [],
+      feedbackRatings: [],
+      programStatus: "active",
+      timeRequest: null,
+      manualUnlock: null,
+    };
+
+    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "demo1234");
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
+    await insertStudentRow(supabaseAdmin, student, uid);
+
+    await trackEvent(
+      "student_onboarded",
+      { email: input.email, name: input.name, phone: input.phone },
+      { program: input.program, coachId: input.coachId, csmId: input.csmId, week: "1" },
+    );
+  });
+
+export const onboardStaffFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    z.object({ name: z.string(), email: z.string().email(), role: z.enum(["coach", "csm"]) }),
+  )
+  .handler(async ({ data: input }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getOrCreateAuthUser } = await import("./seed.server");
+
+    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "demo1234");
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: uid, role: input.role }, { onConflict: "user_id,role" });
+    await supabaseAdmin.from("staff").insert({
+      user_id: uid,
+      name: input.name,
+      email: input.email,
+      role: input.role,
+      is_test: true,
+    });
+    return fetchStaff(supabaseAdmin) as Promise<Staff[]>;
+  });

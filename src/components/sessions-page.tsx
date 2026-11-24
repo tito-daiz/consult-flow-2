@@ -48,19 +48,6 @@ export function SessionsPage({ studentId }: { studentId: string }) {
       videoLink: student.bookedCall.videoLink,
     });
   }
-  // CSM support calls from sessions with outcome "Upcoming"
-  for (const sess of state.sessions) {
-    if (sess.studentId === student.id && sess.outcome === "Upcoming" && sess.type === "csm") {
-      upcoming.push({
-        id: sess.id,
-        type: "support",
-        with: csm?.name ?? "your CSM",
-        role: "Customer Success Manager",
-        slot: sess.slot ?? "Scheduled",
-        videoLink: sess.videoLink,
-      });
-    }
-  }
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-5 py-8 sm:px-6">

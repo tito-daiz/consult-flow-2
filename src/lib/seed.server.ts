@@ -50,7 +50,7 @@ export const SEED_STUDENTS: SeedStudent[] = [
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function getOrCreateAuthUser(
+export async function getOrCreateAuthUser(
   admin: any,
   email: string,
   name: string,
