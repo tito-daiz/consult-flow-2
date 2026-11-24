@@ -19,7 +19,7 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
   const [result, setResult] = useState<OnboardingResult | null>(null);
 
   const handleRun = async () => {
-    const res = await simulateEnrollment();
+    const res = (await simulateEnrollment()) as OnboardingResult;
     setResult(res);
   };
 
