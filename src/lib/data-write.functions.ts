@@ -17,6 +17,7 @@ import { persistStudentDiff, insertStudentRow } from "./student-write.server";
 import { applyMutation } from "./mutations.server";
 import { buildOnboardedStudent, OnboardingPayloadSchema, samplePayload } from "./onboarding";
 import { trackEvent } from "./crm.server";
+import { publicConfig } from "./config";
 import type { Student, Staff } from "./types";
 
 // ---------- Generic student mutation ----------
@@ -92,7 +93,7 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    await insertStudentRow(supabaseAdmin, student, uid);
+    const newId = await insertStudentRow(supabaseAdmin, student, uid);
 
     // CRM events
     await trackEvent(
@@ -114,6 +115,21 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
     } else {
       await trackEvent("onboarding_no_coach", { email: student.email }, { reason: reason ?? "" });
     }
+
+    // Fire welcome event → CRM workflow sends welcome email with login link
+    await trackEvent(
+      "student_welcome",
+      { email: student.email, name: student.name, phone: student.phone },
+      {
+        portal_login_url: publicConfig.portalLoginUrl || "/auth",
+        coach_name: coachId ? (allStaff.find((x) => x.id === coachId)?.name ?? "") : "",
+        csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
+      },
+    );
+    await supabaseAdmin
+      .from("students")
+      .update({ onboarding_status: "welcome_sent" })
+      .eq("id", newId);
 
     return {
       ok: true,
@@ -165,13 +181,28 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    await insertStudentRow(supabaseAdmin, student, uid);
+    const newId = await insertStudentRow(supabaseAdmin, student, uid);
 
     await trackEvent(
       "student_onboarded",
       { email: student.email, name: student.name, phone: student.phone },
       { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
     );
+
+    // Fire welcome event → CRM workflow sends welcome email with login link
+    await trackEvent(
+      "student_welcome",
+      { email: student.email, name: student.name, phone: student.phone },
+      {
+        portal_login_url: publicConfig.portalLoginUrl || "/auth",
+        coach_name: coachId ? (allStaff.find((x) => x.id === coachId)?.name ?? "") : "",
+        csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
+      },
+    );
+    await supabaseAdmin
+      .from("students")
+      .update({ onboarding_status: "welcome_sent" })
+      .eq("id", newId);
 
     return {
       ok: true,
@@ -247,13 +278,29 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    await insertStudentRow(supabaseAdmin, student, uid);
+    const newId = await insertStudentRow(supabaseAdmin, student, uid);
 
+    const allStaff = await fetchStaff(supabaseAdmin);
     await trackEvent(
       "student_onboarded",
       { email: input.email, name: input.name, phone: input.phone },
       { program: input.program, coachId: input.coachId, csmId: input.csmId, week: "1" },
     );
+
+    // Fire welcome event → CRM workflow sends welcome email with login link
+    await trackEvent(
+      "student_welcome",
+      { email: input.email, name: input.name, phone: input.phone },
+      {
+        portal_login_url: publicConfig.portalLoginUrl || "/auth",
+        coach_name: allStaff.find((x) => x.id === input.coachId)?.name ?? "",
+        csm_name: allStaff.find((x) => x.id === input.csmId)?.name ?? "",
+      },
+    );
+    await supabaseAdmin
+      .from("students")
+      .update({ onboarding_status: "welcome_sent" })
+      .eq("id", newId);
   });
 
 export const onboardStaffFn = createServerFn({ method: "POST" })

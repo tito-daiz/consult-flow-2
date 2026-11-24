@@ -110,6 +110,12 @@ export const publicConfig = {
   /** WhatsApp Business number for 1:1 support (wa.me deep links). */
   whatsappBusinessNumber: optionalEnv("VITE_WHATSAPP_BUSINESS_NUMBER", "15550000000"),
 
+  /** Portal login page URL — the full URL used in the CRM welcome email so
+   *  the student can click straight to the login page. Set to your published
+   *  portal domain + /auth (e.g. https://portal.northouse.co/auth). Empty in
+   *  the prototype; falls back to the relative "/auth" path. */
+  portalLoginUrl: optionalEnv("VITE_PORTAL_LOGIN_URL", ""),
+
   /** Default max students per coach (overridable per coach via Staff.maxStudents). */
   defaultMaxStudents: Number(optionalEnv("VITE_DEFAULT_MAX_STUDENTS", "15")),
 } as const;
