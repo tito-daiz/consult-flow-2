@@ -289,6 +289,8 @@ export type Database = {
         Row: {
           at_risk_since: string | null
           avg_session_rating: number | null
+          booked_call: Json | null
+          coach_flag: Json | null
           coach_id: string | null
           created_at: string | null
           csm_id: string | null
@@ -304,10 +306,12 @@ export type Database = {
           last_login_date: string | null
           last_session_rating: number | null
           late_homework_count: number | null
+          manual_unlock: Json | null
           name: string
           no_show_count: number | null
           onboarded: boolean | null
           onboarding_status: string | null
+          pause_request: Json | null
           paused_until: string | null
           phone: string | null
           pipeline_stage: string | null
@@ -325,6 +329,8 @@ export type Database = {
         Insert: {
           at_risk_since?: string | null
           avg_session_rating?: number | null
+          booked_call?: Json | null
+          coach_flag?: Json | null
           coach_id?: string | null
           created_at?: string | null
           csm_id?: string | null
@@ -340,10 +346,12 @@ export type Database = {
           last_login_date?: string | null
           last_session_rating?: number | null
           late_homework_count?: number | null
+          manual_unlock?: Json | null
           name: string
           no_show_count?: number | null
           onboarded?: boolean | null
           onboarding_status?: string | null
+          pause_request?: Json | null
           paused_until?: string | null
           phone?: string | null
           pipeline_stage?: string | null
@@ -361,6 +369,8 @@ export type Database = {
         Update: {
           at_risk_since?: string | null
           avg_session_rating?: number | null
+          booked_call?: Json | null
+          coach_flag?: Json | null
           coach_id?: string | null
           created_at?: string | null
           csm_id?: string | null
@@ -376,10 +386,12 @@ export type Database = {
           last_login_date?: string | null
           last_session_rating?: number | null
           late_homework_count?: number | null
+          manual_unlock?: Json | null
           name?: string
           no_show_count?: number | null
           onboarded?: boolean | null
           onboarding_status?: string | null
+          pause_request?: Json | null
           paused_until?: string | null
           phone?: string | null
           pipeline_stage?: string | null
