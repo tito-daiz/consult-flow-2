@@ -155,34 +155,44 @@ const Ctx = createContext<StoreCtx | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
+  // useServerFn must be called at the top level of the component (it's a
+  // hook) — never inside a queryFn callback.
+  const getMyStudentFn = useServerFn(getMyStudent);
+  const getMyStaffFn = useServerFn(getMyStaff);
+  const getAllStaffFn = useServerFn(getAllStaff);
+  const getCoachRosterFn = useServerFn(getCoachRoster);
+  const getCsmRosterFn = useServerFn(getCsmRoster);
+  const getAllStudentsFn = useServerFn(getAllStudents);
+  const getActiveAnnouncementsFn = useServerFn(getActiveAnnouncements);
+
   // Reads — all go through authenticated server functions to the real DB.
   const myStudentQ = useQuery({
     queryKey: Q.myStudent,
-    queryFn: () => useServerFn(getMyStudent)({ data: undefined }),
+    queryFn: () => getMyStudentFn({ data: undefined }),
   });
   const myStaffQ = useQuery({
     queryKey: Q.myStaff,
-    queryFn: () => useServerFn(getMyStaff)({ data: undefined }),
+    queryFn: () => getMyStaffFn({ data: undefined }),
   });
   const allStaffQ = useQuery({
     queryKey: Q.allStaff,
-    queryFn: () => useServerFn(getAllStaff)({ data: undefined }),
+    queryFn: () => getAllStaffFn({ data: undefined }),
   });
   const coachRosterQ = useQuery({
     queryKey: Q.coachRoster,
-    queryFn: () => useServerFn(getCoachRoster)({ data: undefined }),
+    queryFn: () => getCoachRosterFn({ data: undefined }),
   });
   const csmRosterQ = useQuery({
     queryKey: Q.csmRoster,
-    queryFn: () => useServerFn(getCsmRoster)({ data: undefined }),
+    queryFn: () => getCsmRosterFn({ data: undefined }),
   });
   const allStudentsQ = useQuery({
     queryKey: Q.allStudents,
-    queryFn: () => useServerFn(getAllStudents)({ data: undefined }),
+    queryFn: () => getAllStudentsFn({ data: undefined }),
   });
   const announcementsQ = useQuery({
     queryKey: Q.announcements,
-    queryFn: () => useServerFn(getActiveAnnouncements)({ data: undefined }),
+    queryFn: () => getActiveAnnouncementsFn({ data: undefined }),
   });
 
   const invalidateAll = useCallback(() => {
