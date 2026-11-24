@@ -316,12 +316,19 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: input.role }, { onConflict: "user_id,role" });
-    await supabaseAdmin.from("staff").insert({
+    const { error } = await supabaseAdmin.from("staff").insert({
       user_id: uid,
       name: input.name,
       email: input.email,
       role: input.role,
       is_test: true,
     });
+    if (error) {
+      throw new Error(
+        error.code === "23505"
+          ? `A team member with ${input.email} already exists. Use a different email.`
+          : `Could not add team member: ${error.message}`,
+      );
+    }
     return fetchStaff(supabaseAdmin) as Promise<Staff[]>;
   });
