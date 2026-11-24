@@ -238,7 +238,8 @@ export function samplePayload(counter = 1): OnboardingPayload {
     phone: "+1 555-0200",
     program: publicConfig.programName,
     curriculumVersion: "v1",
-    assignedCsmId: "csm-1",
+    // assignedCsmId omitted — buildOnboardedStudent falls back to the first
+    // available CSM in the database, so this works with any CSM roster.
     whatsappConsent: true,
     goal: "Land a senior marketing role by June.",
   };

@@ -129,18 +129,58 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getOrCreateAuthUser } = await import("./seed.server");
+    const { buildOnboardedStudent } = await import("./onboarding");
+    const { insertStudentRow } = await import("./student-write.server");
+
     const allStudents = await fetchAllStudents(supabaseAdmin);
+    const allStaff = await fetchStaff(supabaseAdmin);
     const count = allStudents.filter(
       (s) => s.email.startsWith("sim") && s.email.endsWith("@student.com"),
     ).length;
-    return onboardFromGhlFn({ data: samplePayload(count + 1) }) as Promise<{
-      ok: boolean;
-      duplicate?: boolean;
-      coachName: string | undefined;
-      csmName: string | undefined;
-      waiting?: boolean;
-      reason: string | undefined;
-    }>;
+    const payload = samplePayload(count + 1);
+
+    const { student, duplicate, coachId, csmId, reason } = buildOnboardedStudent(
+      allStudents,
+      allStaff,
+      payload,
+    );
+
+    if (duplicate || !student) {
+      return {
+        ok: true,
+        duplicate: true,
+        coachName: allStaff.find((x) => x.id === (coachId ?? ""))?.name,
+        csmName: allStaff.find((x) => x.id === csmId)?.name,
+        reason: undefined,
+      };
+    }
+
+    const uid = await getOrCreateAuthUser(
+      supabaseAdmin,
+      student.email,
+      student.name,
+      "DemoAcc2026",
+    );
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
+    await insertStudentRow(supabaseAdmin, student, uid);
+
+    await trackEvent(
+      "student_onboarded",
+      { email: student.email, name: student.name, phone: student.phone },
+      { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
+    );
+
+    return {
+      ok: true,
+      duplicate: false,
+      coachName: coachId ? allStaff.find((x) => x.id === coachId)?.name : undefined,
+      csmName: allStaff.find((x) => x.id === csmId)?.name,
+      waiting: !coachId,
+      reason,
+    };
   });
 
 export const onboardStudentFn = createServerFn({ method: "POST" })
@@ -198,6 +238,9 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       timeRequest: null,
       manualUnlock: null,
       onboarded: false,
+      onboardingStatus: "account_created",
+      ghlContactId: undefined,
+      timezone: undefined,
     };
 
     const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "DemoAcc2026");

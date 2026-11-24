@@ -108,6 +108,33 @@ async function resolveUser(u: {
   } catch {
     // fall back to persona role
   }
+
+  // Resolve the student/staff record id from the database by user_id.
+  // This replaces the hardcoded persona ids — newly onboarded users
+  // (who aren't in DEMO_PERSONAS) get their real DB uuid here.
+  let studentId: string | undefined;
+  let staffId: string | undefined;
+  try {
+    const { data: studentRow } = await supabase
+      .from("students")
+      .select("id")
+      .eq("user_id", u.id)
+      .maybeSingle();
+    if (studentRow) studentId = studentRow.id as string;
+  } catch {
+    // not a student
+  }
+  try {
+    const { data: staffRow } = await supabase
+      .from("staff")
+      .select("id")
+      .eq("user_id", u.id)
+      .maybeSingle();
+    if (staffRow) staffId = staffRow.id as string;
+  } catch {
+    // not staff
+  }
+
   const metaName = u.user_metadata ? (u.user_metadata["name"] as string | undefined) : undefined;
   const fallbackName = email.split("@")[0] ?? "Student";
   return {
@@ -115,8 +142,8 @@ async function resolveUser(u: {
     name: persona?.name ?? metaName ?? fallbackName,
     email,
     role,
-    studentId: persona?.studentId,
-    staffId: persona?.staffId,
+    studentId,
+    staffId,
   };
 }
 

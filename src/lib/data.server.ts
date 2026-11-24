@@ -292,8 +292,11 @@ function mapPauseRequest(raw: unknown): PauseRequest | null {
 }
 
 function mapStaff(r: StaffRow): Staff {
+  // Always use the DB UUID as the id — the students table FKs (coach_id,
+  // csm_id) reference staff.id (uuid), so the app id must match. The legacy
+  // app_id ("coach-1") is kept only for the seed bridge, not as the runtime id.
   const base: Staff = {
-    id: r.app_id ?? r.id,
+    id: r.id,
     name: r.name,
     email: r.email,
     role: r.role as Staff["role"],

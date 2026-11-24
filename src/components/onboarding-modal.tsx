@@ -46,25 +46,34 @@ export function OnboardingModal({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [busy, setBusy] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!name.trim()) return setError("Enter the student's name.");
     if (!email.trim()) return setError("Enter the student's email.");
     if (!coachId) return setError("Assign a coach.");
     if (!csmId) return setError("Assign a CSM.");
-    onboardStudent({
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim() || "+1 555-0000",
-      program,
-      startDate: new Date(startDate).toISOString(),
-      goal: goal.trim(),
-      coachId,
-      csmId,
-      whatsappLink: whatsappLink.trim() || `https://wa.me/15550000000`,
-    });
-    setDone(true);
+    setBusy(true);
+    try {
+      await onboardStudent({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim() || "+1 555-0000",
+        program,
+        startDate: new Date(startDate).toISOString(),
+        goal: goal.trim(),
+        coachId,
+        csmId,
+        whatsappLink: whatsappLink.trim() || `https://wa.me/15550000000`,
+      });
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to onboard student.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (done) {

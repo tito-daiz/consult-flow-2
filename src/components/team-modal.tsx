@@ -33,13 +33,22 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [busy, setBusy] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!name.trim()) return setError("Enter the team member's name.");
     if (!email.trim()) return setError("Enter the team member's email.");
-    onboardStaff({ name: name.trim(), email: email.trim(), role });
-    setDone(true);
+    setBusy(true);
+    try {
+      await onboardStaff({ name: name.trim(), email: email.trim(), role });
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add team member.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

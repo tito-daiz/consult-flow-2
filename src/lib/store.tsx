@@ -187,6 +187,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const invalidateAll = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: Q.myStudent });
+    queryClient.invalidateQueries({ queryKey: Q.myStaff });
+    queryClient.invalidateQueries({ queryKey: Q.allStaff });
     queryClient.invalidateQueries({ queryKey: Q.coachRoster });
     queryClient.invalidateQueries({ queryKey: Q.csmRoster });
     queryClient.invalidateQueries({ queryKey: Q.allStudents });

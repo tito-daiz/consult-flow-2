@@ -15,7 +15,7 @@ export interface Staff {
   id: string;
   name: string;
   email: string;
-  role: "coach" | "csm";
+  role: "coach" | "csm" | "admin";
   color: string;
   /** Max active students for capacity-based coach assignment (default 15). */
   maxStudents?: number | undefined;
