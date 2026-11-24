@@ -104,7 +104,7 @@ function AuthPage() {
       return;
     }
     if ("seeded" in res && res.seeded) {
-      setInfo(`Demo accounts created. Sign in with any demo email and password demo1234.`);
+      setInfo(`Demo accounts created. Sign in with any demo email and password DemoAcc2026.`);
       setSeeded(true);
     }
   };
@@ -260,7 +260,7 @@ function AuthPage() {
                 <p className="text-[12px] text-muted-foreground">
                   One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya, Priya,
                   Ops Lead) in the real database so you can sign in and test. Password for all demo
-                  accounts is <span className="font-semibold text-foreground">demo1234</span>.
+                  accounts is <span className="font-semibold text-foreground">DemoAcc2026</span>.
                 </p>
                 {seeded === false ? (
                   <button
@@ -273,7 +273,7 @@ function AuthPage() {
                   </button>
                 ) : seeded === true ? (
                   <p className="text-[12px] text-foreground">
-                    Demo accounts are ready. Sign in with any demo email and password demo1234.
+                    Demo accounts are ready. Sign in with any demo email and password DemoAcc2026.
                   </p>
                 ) : (
                   <p className="text-[12px] text-muted-foreground">Checking…</p>

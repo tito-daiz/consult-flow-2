@@ -3,7 +3,7 @@
 // Guarded by emptiness: refuses to run once any staff row exists, so it can
 // only seed a fresh database. Remove/disable before production launch.
 
-export const SEED_PASSWORD = "demo1234";
+export const SEED_PASSWORD = "DemoAcc2026";
 
 export interface SeedStaff {
   name: string;

@@ -83,7 +83,12 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
     }
 
     // Create auth user + role + student row
-    const uid = await getOrCreateAuthUser(supabaseAdmin, student.email, student.name, "demo1234");
+    const uid = await getOrCreateAuthUser(
+      supabaseAdmin,
+      student.email,
+      student.name,
+      "DemoAcc2026",
+    );
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
@@ -195,7 +200,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       onboarded: false,
     };
 
-    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "demo1234");
+    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "DemoAcc2026");
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
@@ -217,7 +222,7 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getOrCreateAuthUser } = await import("./seed.server");
 
-    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "demo1234");
+    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "DemoAcc2026");
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: input.role }, { onConflict: "user_id,role" });
