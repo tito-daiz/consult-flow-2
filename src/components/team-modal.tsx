@@ -93,8 +93,8 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
             <div className="mt-5 flex items-start gap-2 rounded-[8px] border border-border bg-secondary/50 px-4 py-3 text-left text-[13px] text-muted-foreground">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span>
-                A scoped login account will be provisioned automatically once Cloud is enabled. For
-                now, this creates a demo record in your browser.
+                A real team member account has been created in the database. Share the starter
+                password (DemoAcc2026) so they can sign in.
               </span>
             </div>
             <button onClick={onClose} className="btn-primary mt-6 w-full">
@@ -159,8 +159,8 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
         <p className="mt-4 flex items-start gap-2 text-[13px] text-muted-foreground">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           <span>
-            Scoped login accounts (coaches see only their students, CSMs only theirs) are
-            provisioned once Cloud is enabled. For now, this creates a demo record in your browser.
+            Real login accounts are created in the database — coaches see only their students, CSMs
+            only theirs. The starter password is DemoAcc2026.
           </span>
         </p>
       </div>
