@@ -151,6 +151,10 @@ export interface Student {
   program: string;
   startDate: string;
   goal?: string | undefined;
+  /** The student's IANA time zone (e.g. "America/New_York"). Auto-detected on
+   *  first login, editable during onboarding. Used for calendar booking and
+   *  call-time display so slots show in the student's local time. */
+  timezone?: string | undefined;
   coachId: string;
   csmId: string;
   currentWeek: number;

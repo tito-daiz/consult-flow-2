@@ -19,6 +19,7 @@ import {
   mutateSetCoachFlag,
   mutateResolveCoachFlag,
   mutateSetProgramStatus,
+  mutateSetTimezone,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -120,6 +121,8 @@ export function applyMutation(
           p["status"] as OnboardingStatus,
         ),
       };
+    case "setTimezone":
+      return mutateSetTimezone(student, p["timezone"] as string);
     default:
       return student;
   }

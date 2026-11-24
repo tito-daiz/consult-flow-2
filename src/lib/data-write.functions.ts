@@ -192,6 +192,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       programStatus: "active",
       timeRequest: null,
       manualUnlock: null,
+      onboarded: false,
     };
 
     const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "demo1234");

@@ -338,5 +338,10 @@ export function mutateSetProgramStatus(
   };
 }
 
+/** Set the student's time zone (auto-detected on first login or chosen in onboarding). */
+export function mutateSetTimezone(s: Student, timezone: string): Student {
+  return { ...s, timezone: timezone.trim() || undefined };
+}
+
 // Re-export Level 2 + Level 3 helpers so the store can import them all from here
 export { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applyAddWin };

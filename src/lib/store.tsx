@@ -125,6 +125,7 @@ interface StoreCtx {
     note?: string,
   ) => Promise<void>;
   completeOnboarding: (studentId: string) => Promise<void>;
+  setTimezone: (studentId: string, timezone: string) => Promise<void>;
   addWin: (studentId: string, week: number, text: string) => Promise<void>;
   onboardStudent: (input: {
     name: string;
@@ -266,6 +267,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeOnboarding: StoreCtx["completeOnboarding"] = (id) =>
     runMutation(id, "completeOnboarding", {});
 
+  const setTimezone: StoreCtx["setTimezone"] = (id, timezone) =>
+    runMutation(id, "setTimezone", { timezone });
+
   const addWin: StoreCtx["addWin"] = (id, week, text) => runMutation(id, "addWin", { week, text });
 
   const reassignStaff: StoreCtx["reassignStaff"] = (id, role, staffId) =>
@@ -385,6 +389,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         requestPause,
         decidePauseRequest,
         completeOnboarding,
+        setTimezone,
         addWin,
         onboardStudent,
         onboardFromGhl,

@@ -130,6 +130,7 @@ export async function seedDemoAccounts(
       coach_id: staffIdByApp[s.coachAppId],
       csm_id: staffIdByApp[s.csmAppId],
       is_test: true,
+      onboarded: false,
       start_date: nowIso,
       week_started_date: nowIso,
     });

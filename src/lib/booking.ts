@@ -34,12 +34,13 @@ export async function fetchCalendarFreeSlots(
   calendarId: string,
   startMs: number,
   endMs: number,
+  timezone?: string,
 ): Promise<FreeSlotsByDate> {
   const { startDate, endDate } = clampAvailabilityRange(startMs, endMs);
   const params = new URLSearchParams({
     startDate: String(startDate),
     endDate: String(endDate),
-    timezone: getBrowserTimezone(),
+    timezone: timezone || getBrowserTimezone(),
   });
 
   const response = await fetch(`${BOOKING_API_URL}/calendars/${calendarId}/free-slots?${params}`);
@@ -76,8 +77,10 @@ export async function submitCalendarBooking(payload: BookingPayload) {
   return response.json();
 }
 
-/** Format an ISO slot as a short relative label, e.g. "Tomorrow · 9:00 AM". */
-export function formatSlotLabel(iso: string): string {
+/** Format an ISO slot as a short relative label, e.g. "Tomorrow · 9:00 AM".
+ *  Uses the given time zone (or the browser's) so the time matches what the
+ *  student sees on their calendar. */
+export function formatSlotLabel(iso: string, timezone?: string): string {
   const d = new Date(iso);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -93,6 +96,7 @@ export function formatSlotLabel(iso: string): string {
   const timeLabel = d.toLocaleTimeString(undefined, {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: timezone,
   });
   return `${dayLabel} · ${timeLabel}`;
 }

@@ -216,6 +216,8 @@ export function buildOnboardedStudent(
     programStatus: "active",
     timeRequest: null,
     manualUnlock: null,
+    onboarded: false,
+    timezone: undefined,
     ghlContactId: payload.contactId,
     onboardingStatus: "account_created",
   };

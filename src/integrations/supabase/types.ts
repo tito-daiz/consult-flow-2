@@ -319,6 +319,7 @@ export type Database = {
           program_status: string
           recovered_count: number | null
           start_date: string
+          timezone: string | null
           updated_at: string | null
           user_id: string | null
           week_started_date: string
@@ -359,6 +360,7 @@ export type Database = {
           program_status?: string
           recovered_count?: number | null
           start_date: string
+          timezone?: string | null
           updated_at?: string | null
           user_id?: string | null
           week_started_date?: string
@@ -399,6 +401,7 @@ export type Database = {
           program_status?: string
           recovered_count?: number | null
           start_date?: string
+          timezone?: string | null
           updated_at?: string | null
           user_id?: string | null
           week_started_date?: string

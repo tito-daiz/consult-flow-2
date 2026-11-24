@@ -33,7 +33,12 @@ export function BookingSlots({
     setLoading(true);
     setError(null);
     const now = Date.now();
-    fetchCalendarFreeSlots(publicConfig.roundRobinCalendarId, now, now + 14 * 86400000)
+    fetchCalendarFreeSlots(
+      publicConfig.roundRobinCalendarId,
+      now,
+      now + 14 * 86400000,
+      student.timezone,
+    )
       .then((byDate) => {
         const all: string[] = [];
         for (const date of Object.keys(byDate).sort()) {
@@ -68,7 +73,7 @@ export function BookingSlots({
         selectedSlot: iso,
         notes: `Week ${week} coaching call — ${student.name}`,
       });
-      const label = formatSlotLabel(iso);
+      const label = formatSlotLabel(iso, student.timezone);
       const videoLink = extractVideoLink(res);
       onBook(label, videoLink);
     } catch {
