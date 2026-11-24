@@ -12,6 +12,7 @@ import {
 import { useStore } from "@/lib/store";
 import { studentsByCoach, healthCounts, FEEDBACK_TURNAROUND_HOURS } from "@/lib/metrics";
 import { coachTodayQueue, coachUpcomingCalls, feedbackDueState, callPrep } from "@/lib/coach-queue";
+import { CalendarView, ViewToggle } from "@/components/coach-schedule-calendar";
 import { TOTAL_WEEKS } from "@/lib/program-data";
 import { daysSince } from "@/lib/demo-store";
 import { HealthBadge, WeekStatusBadge } from "@/components/status";
@@ -221,6 +222,8 @@ function ScheduleTab({
   overdue: ReturnType<typeof coachTodayQueue>["overdueNotes"];
   openStudent: (id: string) => void;
 }) {
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
+
   // Group upcoming calls by day
   const byDay = useMemo(() => {
     const groups: Record<string, typeof upcoming> = {};
@@ -235,16 +238,32 @@ function ScheduleTab({
     return Object.entries(groups);
   }, [upcoming]);
 
+  const renderCallCard = (c: (typeof upcoming)[number]) => (
+    <CallCard
+      key={`${c.studentId}-${c.week}`}
+      studentName={c.studentName}
+      week={c.week}
+      at={c.at}
+      slot={c.slot}
+      videoLink={c.videoLink}
+      prep={c.prep}
+      onClick={() => openStudent(c.studentId)}
+    />
+  );
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
-          Schedule
-        </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          {upcoming.length} upcoming coaching {upcoming.length === 1 ? "call" : "calls"}
-          {overdue.length > 0 && ` · ${overdue.length} to log`}
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+            Schedule
+          </h1>
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            {upcoming.length} upcoming coaching {upcoming.length === 1 ? "call" : "calls"}
+            {overdue.length > 0 && ` · ${overdue.length} to log`}
+          </p>
+        </div>
+        <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
       </div>
 
       {/* Notes to log — also surfaces here since it's a scheduling follow-up */}
@@ -279,7 +298,13 @@ function ScheduleTab({
         </Panel>
       )}
 
-      {upcoming.length === 0 ? (
+      {viewMode === "calendar" ? (
+        <CalendarView
+          upcoming={upcoming}
+          openStudent={openStudent}
+          renderCallCard={renderCallCard}
+        />
+      ) : upcoming.length === 0 ? (
         <Panel title="Upcoming calls">
           <Empty text="No upcoming coaching calls scheduled." />
         </Panel>
@@ -289,20 +314,7 @@ function ScheduleTab({
             <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
               {dayLabel}
             </h2>
-            <div className="space-y-3">
-              {calls.map((c) => (
-                <CallCard
-                  key={`${c.studentId}-${c.week}`}
-                  studentName={c.studentName}
-                  week={c.week}
-                  at={c.at}
-                  slot={c.slot}
-                  videoLink={c.videoLink}
-                  prep={c.prep}
-                  onClick={() => openStudent(c.studentId)}
-                />
-              ))}
-            </div>
+            <div className="space-y-3">{calls.map(renderCallCard)}</div>
           </div>
         ))
       )}
