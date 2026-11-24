@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, ChevronRight, Flag } from "lucide-react";
+import { Lock, ChevronRight, Flag, ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
@@ -14,6 +14,7 @@ export function ProgramPage({ studentId }: { studentId: string }) {
   }
 
   const weeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1);
+  const doneCount = weeks.filter((w) => w < student.currentWeek).length;
 
   return (
     <div className="mx-auto w-full max-w-[760px] px-5 py-8 sm:px-6">
@@ -22,7 +23,8 @@ export function ProgramPage({ studentId }: { studentId: string }) {
           Your 12-week program
         </h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">
-          Each week opens its lesson, materials, and homework. Complete a week to unlock the next.
+          {doneCount} {doneCount === 1 ? "week" : "weeks"} planted · you're standing on Week{" "}
+          {student.currentWeek} · {TOTAL_WEEKS - doneCount} to go
         </p>
       </div>
 
@@ -52,6 +54,7 @@ export function ProgramPage({ studentId }: { studentId: string }) {
               isCurrent={isCurrent}
               complete={complete}
               submitted={submitted}
+              student={student}
             />
           );
         })}
@@ -68,6 +71,7 @@ function TimelineStep({
   isCurrent,
   complete,
   submitted,
+  student,
 }: {
   week: number;
   title: string;
@@ -76,17 +80,9 @@ function TimelineStep({
   isCurrent: boolean;
   complete: boolean;
   submitted: boolean;
+  student: Student;
 }) {
-  // Node on the line: filled ink (complete), signal ring (current), hollow (locked/locked)
-  const node = locked
-    ? "hollow"
-    : complete
-      ? "filled"
-      : isCurrent
-        ? "current"
-        : submitted
-          ? "filled"
-          : "current";
+  const node = locked ? "hollow" : complete ? "filled" : "current";
 
   const statusLabel = locked
     ? "Locked"
@@ -95,15 +91,18 @@ function TimelineStep({
       : submitted
         ? "Submitted"
         : isCurrent
-          ? "In progress"
-          : "In progress";
+          ? "You are here"
+          : "Up next";
+
+  const sub = student.homework[week];
 
   return (
-    <li className="relative pl-12 pb-5 last:pb-0">
+    <li className={cn("relative pl-12", isCurrent ? "py-2" : "pb-3")}>
       {/* node */}
       <span
         className={cn(
-          "absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-full border bg-card",
+          "absolute left-0 flex items-center justify-center rounded-full border bg-card",
+          isCurrent ? "top-1/2 h-9 w-9 -translate-y-1/2" : "top-2 h-8 w-8",
           node === "filled" && "border-foreground",
           node === "current" && "border-foreground node-pulse",
           node === "hollow" && "border-border",
@@ -120,7 +119,7 @@ function TimelineStep({
         )}
         {node === "current" && (
           <Flag
-            className="h-4 w-4"
+            className={isCurrent ? "h-5 w-5" : "h-4 w-4"}
             fill="currentColor"
             strokeWidth={1.5}
             style={{ color: "var(--signal)" }}
@@ -135,10 +134,16 @@ function TimelineStep({
         to="/portal/week/$week"
         params={{ week: String(week) }}
         className={cn(
-          "block rounded-[14px] border bg-card px-5 py-4 transition-colors",
-          isCurrent ? "border-foreground" : "border-border",
-          locked ? "cursor-not-allowed opacity-90" : "hover:border-foreground/40",
+          "block rounded-[14px] border bg-card transition-colors",
+          isCurrent ? "border-foreground px-5 py-5 card-shadow" : "border-border px-5 py-3.5",
+          !isCurrent && !locked && "hover:border-foreground/40",
+          locked && "cursor-not-allowed opacity-80",
         )}
+        style={
+          isCurrent
+            ? { backgroundColor: "color-mix(in oklab, var(--signal) 8%, var(--card))" }
+            : undefined
+        }
         onClick={(e) => {
           if (locked) e.preventDefault();
         }}
@@ -146,21 +151,22 @@ function TimelineStep({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium tabular-nums text-muted-foreground">
+              <span
+                className={cn(
+                  "font-medium tabular-nums text-muted-foreground",
+                  isCurrent ? "text-[14px]" : "text-[13px]",
+                )}
+              >
                 Week {week}
               </span>
               <span
                 className={cn(
                   "inline-flex items-center gap-1.5 text-[13px]",
-                  locked ? "text-muted-foreground" : "text-muted-foreground",
+                  isCurrent ? "font-semibold text-foreground" : "text-muted-foreground",
                 )}
               >
                 <span
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    complete && "bg-foreground",
-                    isCurrent && !complete && "",
-                  )}
+                  className={cn("h-1.5 w-1.5 rounded-full", complete && "bg-foreground")}
                   style={isCurrent && !complete ? { backgroundColor: "var(--signal)" } : undefined}
                   aria-hidden
                 />
@@ -169,7 +175,8 @@ function TimelineStep({
             </div>
             <h2
               className={cn(
-                "mt-1 font-display text-[18px] font-bold leading-snug",
+                "font-display font-bold leading-snug",
+                isCurrent ? "mt-1.5 text-[22px]" : "mt-1 text-[17px]",
                 locked ? "text-muted-foreground" : "text-foreground",
               )}
             >
@@ -183,8 +190,32 @@ function TimelineStep({
             >
               {goal}
             </p>
+
+            {/* Current week: the one big call-to-action */}
+            {isCurrent && !locked && (
+              <span className="btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-[14px]">
+                Continue Week {week}
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+              </span>
+            )}
+
+            {/* Completed weeks: compact progress dots */}
+            {complete && sub && (
+              <div className="mt-2 flex items-center gap-3 text-[12px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden />
+                  Homework
+                </span>
+                {sub.coachFeedback && (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden />
+                    Feedback
+                  </span>
+                )}
+              </div>
+            )}
           </div>
-          {!locked && (
+          {!locked && !isCurrent && (
             <ChevronRight
               className="mt-1 h-4 w-4 shrink-0 text-muted-foreground"
               strokeWidth={1.75}
