@@ -1,12 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  MessageCircle,
-  ChevronRight,
-  ArrowRight,
-  Video,
-  BookOpen,
-  TrendingUp,
-} from "lucide-react";
+import { MessageCircle, ChevronRight, ArrowRight, Video, BookOpen, TrendingUp } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { computeNextStep } from "@/lib/metrics";

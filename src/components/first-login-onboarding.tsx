@@ -55,9 +55,7 @@ export function FirstLoginOnboarding({ student }: { student: Student }) {
 
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState(student.goal ?? "");
-  const [timezone, setTimezoneState] = useState(
-    student.timezone ?? getBrowserTimezone(),
-  );
+  const [timezone, setTimezoneState] = useState(student.timezone ?? getBrowserTimezone());
   const [saving, setSaving] = useState(false);
 
   const finish = async () => {
@@ -89,12 +87,7 @@ export function FirstLoginOnboarding({ student }: { student: Student }) {
 
       {step === 0 && <StepHowItWorks firstName={firstName} onNext={() => setStep(1)} />}
       {step === 1 && (
-        <StepMeetTeam
-          coach={coach}
-          csm={csm}
-          onBack={() => setStep(0)}
-          onNext={() => setStep(2)}
-        />
+        <StepMeetTeam coach={coach} csm={csm} onBack={() => setStep(0)} onNext={() => setStep(2)} />
       )}
       {step === 2 && (
         <StepGoalTimezone
@@ -194,9 +187,7 @@ function StepMeetTeam({
 
       <div className="mt-8 space-y-4">
         {coach && <TeamCard name={coach.name} role="Your coach" email={coach.email} />}
-        {csm && (
-          <TeamCard name={csm.name} role="Your support manager" email={csm.email} />
-        )}
+        {csm && <TeamCard name={csm.name} role="Your support manager" email={csm.email} />}
       </div>
 
       <div className="mt-10 flex flex-wrap gap-3">
@@ -282,11 +273,7 @@ function StepGoalTimezone({
           <Globe className="h-3.5 w-3.5" strokeWidth={1.75} />
           Your time zone
         </span>
-        <select
-          value={timezone}
-          onChange={(e) => setTimezone(e.target.value)}
-          className={inputCls}
-        >
+        <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls}>
           {TIMEZONES.includes(timezone) ? null : (
             <option value={timezone}>{timezone} (detected)</option>
           )}
