@@ -122,7 +122,7 @@ function AuthPage() {
             Khallek Msaytar
           </h1>
           <p className="mt-2 text-[15px]" style={{ color: "var(--ink-muted)" }}>
-            12-week coaching portal & operations command center
+            Your 12-week journey to mastery starts here
           </p>
         </div>
       </section>
