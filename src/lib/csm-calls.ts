@@ -136,9 +136,7 @@ export function csmCallSatisfied(s: Student, week: number): boolean {
  * isn't satisfied yet. We check the highest applicable milestone at or before
  * the student's current week.
  */
-export function csmCallGate(
-  s: Student,
-): { week: number; label: string } | null {
+export function csmCallGate(s: Student): { week: number; label: string } | null {
   for (const w of CSM_CALL_WEEKS) {
     // Week 0 (onboarding call) must always be satisfied before any coaching.
     if (w === 0) {
@@ -171,12 +169,7 @@ export function emptyCsmCalls(): Record<number, CsmCall> {
  * without being marked "done" — used when a CSM is unavailable so a student
  * is never blocked by staff availability. Records who waived it and why.
  */
-export function waiveCsmCall(
-  s: Student,
-  week: number,
-  by: string,
-  reason: string,
-): Student {
+export function waiveCsmCall(s: Student, week: number, by: string, reason: string): Student {
   const calls = s.csmCalls ?? {};
   const existing = calls[week] ?? { week, status: "due" as const };
   return {

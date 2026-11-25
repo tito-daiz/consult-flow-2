@@ -199,12 +199,7 @@ export function applyMutation(
     case "completeCsmCall":
       return mutateCompleteCsmCall(student, p["week"] as number, p["onTime"] as boolean);
     case "waiveCsmCall":
-      return waiveCsmCall(
-        student,
-        p["week"] as number,
-        p["by"] as string,
-        p["reason"] as string,
-      );
+      return waiveCsmCall(student, p["week"] as number, p["by"] as string, p["reason"] as string);
     case "saveCallNotes":
       return mutateSaveCallNotes(student, p["week"] as number, {
         notes: p["notes"] as string,

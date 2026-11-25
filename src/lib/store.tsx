@@ -348,7 +348,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const bookCsmCall: StoreCtx["bookCsmCall"] = (id, week, slot) =>
     runMutation(id, "bookCsmCall", { week, slot });
-
+  const waiveCsmCall: StoreCtx["waiveCsmCall"] = (id, week, reason) =>
+    runMutation(id, "waiveCsmCall", { week, by: myStaff?.id ?? "", reason });
   const completeCsmCall: StoreCtx["completeCsmCall"] = (id, week, onTime) =>
     runMutation(id, "completeCsmCall", { week, onTime });
 
@@ -623,6 +624,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         getStudent,
         bookCoachingCall,
         bookCsmCall,
+        waiveCsmCall,
         completeCsmCall,
         saveCallNotes,
         markCallFollowupSent,
