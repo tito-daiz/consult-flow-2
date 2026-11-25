@@ -38,6 +38,7 @@ import { PaymentPanel } from "@/components/payment-panel";
 import { GuaranteePanel } from "@/components/guarantee-panel";
 import { GraduationReportSection } from "@/components/graduation-report";
 import { AdditionalSupportSection } from "@/components/additional-support";
+import { OffboardingChecklistSection } from "@/components/offboarding-checklist";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -208,6 +209,16 @@ export function StudentProfilePage({
       {/* Additional support — CSM/leadership, final stretch (Week 10+) or after exit. */}
       {isCsm && (student.currentWeek >= 10 || isProgramExited(student)) && (
         <AdditionalSupportSection
+          student={student}
+          staff={staff}
+          role={role}
+          currentStaffId={currentStaffId}
+        />
+      )}
+
+      {/* Offboarding checklist — CSM/leadership, final stretch (Week 10+) or after exit. */}
+      {isCsm && (student.currentWeek >= 10 || isProgramExited(student)) && (
+        <OffboardingChecklistSection
           student={student}
           staff={staff}
           role={role}

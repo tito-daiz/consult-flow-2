@@ -241,6 +241,20 @@ interface StoreCtx {
     note?: string,
   ) => Promise<void>;
   endAdditionalSupport: (studentId: string, note?: string) => Promise<void>;
+  startOffboarding: (studentId: string) => Promise<void>;
+  toggleOffboardingStep: (
+    studentId: string,
+    step: import("./offboarding").OffboardingStepKey,
+  ) => Promise<void>;
+  setOffboardingFinalStatus: (
+    studentId: string,
+    finalStatus: import("./offboarding").OffboardingFinalStatus,
+  ) => Promise<void>;
+  setOffboardingMeta: (
+    studentId: string,
+    nextOwner: string,
+    finalFollowupDate: string,
+  ) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -486,6 +500,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const endAdditionalSupport: StoreCtx["endAdditionalSupport"] = (id, note) =>
     runMutation(id, "endAdditionalSupport", { note });
 
+  const startOffboarding: StoreCtx["startOffboarding"] = (id) =>
+    runMutation(id, "startOffboarding", {});
+  const toggleOffboardingStep: StoreCtx["toggleOffboardingStep"] = (id, step) =>
+    runMutation(id, "toggleOffboardingStep", { step });
+  const setOffboardingFinalStatus: StoreCtx["setOffboardingFinalStatus"] = (id, finalStatus) =>
+    runMutation(id, "setOffboardingFinalStatus", { finalStatus });
+  const setOffboardingMeta: StoreCtx["setOffboardingMeta"] = (id, nextOwner, finalFollowupDate) =>
+    runMutation(id, "setOffboardingMeta", { nextOwner, finalFollowupDate });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -628,6 +651,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         startAdditionalSupport,
         decideAdditionalSupport,
         endAdditionalSupport,
+        startOffboarding,
+        toggleOffboardingStep,
+        setOffboardingFinalStatus,
+        setOffboardingMeta,
         saveContentDraft,
         publishContent,
         discardContentDraft,

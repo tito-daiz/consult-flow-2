@@ -318,6 +318,7 @@ export type Database = {
           milestones: Json | null
           name: string
           no_show_count: number | null
+          offboarding_checklist: Json | null
           onboarded: boolean | null
           onboarding_form_answers: Json | null
           onboarding_status: string | null
@@ -373,6 +374,7 @@ export type Database = {
           milestones?: Json | null
           name: string
           no_show_count?: number | null
+          offboarding_checklist?: Json | null
           onboarded?: boolean | null
           onboarding_form_answers?: Json | null
           onboarding_status?: string | null
@@ -428,6 +430,7 @@ export type Database = {
           milestones?: Json | null
           name?: string
           no_show_count?: number | null
+          offboarding_checklist?: Json | null
           onboarded?: boolean | null
           onboarding_form_answers?: Json | null
           onboarding_status?: string | null

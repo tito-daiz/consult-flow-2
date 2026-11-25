@@ -59,6 +59,14 @@ import {
 } from "./additional-support";
 import { mutateCreateVaTask, mutateCompleteVaTask } from "./va-tasks";
 import {
+  mutateStartOffboarding,
+  mutateToggleOffboardingStep,
+  mutateSetOffboardingFinalStatus,
+  mutateSetOffboardingMeta,
+  type OffboardingStepKey,
+  type OffboardingFinalStatus,
+} from "./offboarding";
+import {
   mutateSendPaymentReminder,
   mutateEscalatePayment,
   mutateDecidePaymentEscalation,
@@ -283,6 +291,18 @@ export function applyMutation(
       );
     case "endAdditionalSupport":
       return mutateEndAdditionalSupport(student, p["note"] as string | undefined);
+    case "startOffboarding":
+      return mutateStartOffboarding(student);
+    case "toggleOffboardingStep":
+      return mutateToggleOffboardingStep(student, p["step"] as OffboardingStepKey);
+    case "setOffboardingFinalStatus":
+      return mutateSetOffboardingFinalStatus(student, p["finalStatus"] as OffboardingFinalStatus);
+    case "setOffboardingMeta":
+      return mutateSetOffboardingMeta(
+        student,
+        p["nextOwner"] as string,
+        p["finalFollowupDate"] as string,
+      );
     default:
       return student;
   }

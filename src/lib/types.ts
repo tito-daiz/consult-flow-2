@@ -387,6 +387,10 @@ export interface Student {
    *  the private group and agreed access open while progress and outcomes
    *  continue to be tracked. */
   additionalSupport?: AdditionalSupport | undefined;
+  /** Offboarding checklist (guidebook item 21): the graduation checklist
+   *  inside the profile, ending with a final status, next owner and final
+   *  follow-up date. */
+  offboardingChecklist?: import("./offboarding").OffboardingChecklist | undefined;
 }
 
 /** Graduation report (guidebook item 19): a before/after summary drafted
