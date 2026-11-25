@@ -371,11 +371,7 @@ export function applyMutation(
       return mutateUpdateReferral(student, p["referralId"] as string, upd);
     }
     case "openRefundCase":
-      return mutateOpenRefundCase(
-        student,
-        p["approvalId"] as string,
-        p["createdBy"] as string,
-      );
+      return mutateOpenRefundCase(student, p["approvalId"] as string, p["createdBy"] as string);
     case "addRefundCaseEntry":
       return mutateAddRefundCaseEntry(
         student,

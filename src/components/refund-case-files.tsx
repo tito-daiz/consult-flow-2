@@ -46,9 +46,7 @@ function CaseEntryList({
   staff: Staff[];
 }) {
   if (entries.length === 0) {
-    return (
-      <p className="text-[13px] italic text-muted-foreground">No entries yet.</p>
-    );
+    return <p className="text-[13px] italic text-muted-foreground">No entries yet.</p>;
   }
   return (
     <div className="space-y-2">

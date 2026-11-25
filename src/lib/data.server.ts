@@ -444,7 +444,8 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
       ((row as unknown as Record<string, unknown>)["refund_cases"] as Student["refundCases"]) ??
       undefined,
     programKey:
-      ((row as unknown as Record<string, unknown>)["program_key"] as string | undefined) ?? undefined,
+      ((row as unknown as Record<string, unknown>)["program_key"] as string | undefined) ??
+      undefined,
     homework,
     sessionNotes: ((notes.data ?? []) as SessionNoteRow[]).map(mapSessionNote),
     interventions: ((interventions.data ?? []) as InterventionRow[]).map(mapIntervention),
