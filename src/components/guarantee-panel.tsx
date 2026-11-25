@@ -25,10 +25,12 @@ import {
   GUARANTEE_ATTENDANCE_PCT,
   GUARANTEE_INTERVIEW_TARGET,
 } from "@/lib/guarantee";
+import { computeAttendanceFacts, ATTENDANCE_SCOPE } from "@/lib/group-sessions";
 import { cn } from "@/lib/utils";
 
 export function GuaranteePanel({ student }: { student: Student }) {
   const facts = computeGuaranteeFacts(student);
+  const attendance = computeAttendanceFacts(student);
   const firstName = student.name.split(" ")[0] ?? student.name;
 
   return (
@@ -52,10 +54,18 @@ export function GuaranteePanel({ student }: { student: Student }) {
         {/* Attendance */}
         <FactCard
           icon={<CalendarCheck className="h-4 w-4" strokeWidth={1.75} />}
-          label="Attendance (individual)"
-          value={`${facts.sessionsAttended} / ${facts.sessionsBooked} showed`}
-          sub={`${facts.attendancePct}% · threshold ${GUARANTEE_ATTENDANCE_PCT}%`}
-          meets={facts.attendanceMeets}
+          label={
+            ATTENDANCE_SCOPE === "individual_and_group"
+              ? "Attendance (individual + group)"
+              : "Attendance (individual)"
+          }
+          value={`${attendance.combinedAttended} / ${attendance.combinedTotal} showed`}
+          sub={`${attendance.attendancePct}% · threshold ${GUARANTEE_ATTENDANCE_PCT}%${
+            ATTENDANCE_SCOPE === "individual_and_group"
+              ? ""
+              : " · group not yet counted"
+          }`}
+          meets={attendance.attendancePct >= GUARANTEE_ATTENDANCE_PCT}
         />
 
         {/* 48-hour gaps */}

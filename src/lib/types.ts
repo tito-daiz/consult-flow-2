@@ -398,6 +398,7 @@ export interface Student {
    *  signals (auto-blocked for Yellow/Red), and referrals with the 1.5%
    *  reward calculated for Finance. Stored as JSONB. */
   consentGrowth?: import("./consent-growth").ConsentGrowth | undefined;
+  groupSessions?: import("./group-sessions").GroupSession[] | undefined;
   /** Whether this is a test/demo student (excluded from production views).
    *  Set when onboarding a demo account; real students have this false/undefined. */
   isTest?: boolean | undefined;

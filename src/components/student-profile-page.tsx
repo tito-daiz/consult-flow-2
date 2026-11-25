@@ -40,6 +40,7 @@ import { GraduationReportSection } from "@/components/graduation-report";
 import { AdditionalSupportSection } from "@/components/additional-support";
 import { OffboardingChecklistSection } from "@/components/offboarding-checklist";
 import { ConsentGrowthSection } from "@/components/consent-growth";
+import { GroupSessionsSection } from "@/components/group-sessions-section";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -191,6 +192,10 @@ export function StudentProfilePage({
 
       {isCsm && (
         <VaTaskBoard student={student} staff={staff} role={role} currentStaffId={currentStaffId} />
+      )}
+
+      {isCsm && (
+        <GroupSessionsSection student={student} staff={staff} currentStaffId={currentStaffId} />
       )}
 
       {isCsm && (

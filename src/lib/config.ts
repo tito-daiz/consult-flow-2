@@ -127,6 +127,14 @@ export const publicConfig = {
   isStaging:
     optionalEnv("VITE_ENV", "staging") !== "production" &&
     optionalEnv("VITE_IS_STAGING", "true") === "true",
+
+  /** Whether the 80% attendance threshold counts group sessions alongside
+   *  individual coaching. "individual" (default) or "individual_and_group".
+   *  Configurable until management confirms the contractual scope. */
+  attendanceScope:
+    optionalEnv("VITE_ATTENDANCE_SCOPE", "individual") === "individual_and_group"
+      ? "individual_and_group"
+      : "individual",
 } as const;
 
 /**

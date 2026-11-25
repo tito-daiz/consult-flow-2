@@ -80,6 +80,7 @@ import {
   mutateDecidePaymentEscalation,
   mutateReactivatePayment,
 } from "./payments";
+import { mutateLogGroupSession } from "./group-session-mutations";
 import { advanceOnboarding } from "./onboarding";
 
 export function applyMutation(
@@ -270,6 +271,14 @@ export function applyMutation(
       );
     case "completeVaTask":
       return mutateCompleteVaTask(student, p["taskId"] as string);
+    case "logGroupSession":
+      return mutateLogGroupSession(student, {
+        week: p["week"] as number,
+        date: p["date"] as string,
+        title: p["title"] as string | undefined,
+        attendees: p["attendees"] as string[],
+        loggedBy: p["loggedBy"] as string,
+      });
     case "sendPaymentReminder":
       return mutateSendPaymentReminder(student, p["instalmentLabel"] as string);
     case "escalatePayment":

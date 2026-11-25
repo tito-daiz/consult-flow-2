@@ -224,6 +224,16 @@ interface StoreCtx {
     note?: string,
   ) => Promise<void>;
   completeVaTask: (studentId: string, taskId: string) => Promise<void>;
+  logGroupSession: (
+    studentId: string,
+    session: {
+      week: number;
+      date: string;
+      title?: string;
+      attendees: string[];
+      loggedBy: string;
+    },
+  ) => Promise<void>;
   sendPaymentReminder: (studentId: string, instalmentLabel: string) => Promise<void>;
   escalatePayment: (studentId: string, instalmentLabel: string, summary: string) => Promise<void>;
   decidePaymentEscalation: (
@@ -476,6 +486,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeVaTask: StoreCtx["completeVaTask"] = (id, taskId) =>
     runMutation(id, "completeVaTask", { taskId });
 
+  const logGroupSession: StoreCtx["logGroupSession"] = (id, session) =>
+    runMutation(id, "logGroupSession", { ...session });
+
   const sendPaymentReminder: StoreCtx["sendPaymentReminder"] = (id, instalmentLabel) =>
     runMutation(id, "sendPaymentReminder", { instalmentLabel });
 
@@ -651,6 +664,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         confirmMilestone,
         createVaTask,
         completeVaTask,
+        logGroupSession,
         sendPaymentReminder,
         escalatePayment,
         decidePaymentEscalation,

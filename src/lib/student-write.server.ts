@@ -62,6 +62,7 @@ export async function persistStudentDiff(
     additional_support: newStudent.additionalSupport ?? null,
     offboarding_checklist: newStudent.offboardingChecklist ?? null,
     consent_growth: newStudent.consentGrowth ?? null,
+    group_sessions: newStudent.groupSessions ?? null,
   };
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
@@ -233,6 +234,7 @@ export async function insertStudentRow(
       additional_support: student.additionalSupport ?? null,
       offboarding_checklist: student.offboardingChecklist ?? null,
       consent_growth: student.consentGrowth ?? null,
+      group_sessions: student.groupSessions ?? null,
       is_test: true,
     })
     .select("id")
