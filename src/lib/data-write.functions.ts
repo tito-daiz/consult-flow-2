@@ -36,6 +36,65 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     if (!oldStudent) throw new Error("Student not found");
     const newStudent = applyMutation(oldStudent, data.mutation, data.params);
     await persistStudentDiff(context.supabase, oldStudent, newStudent);
+
+    // Fire CRM notification events for mutations that require student-facing
+    // notifications. The CRM workflow listens for these event keys and sends
+    // the email / WhatsApp message. The app never sends messages directly —
+    // it only fires the event so the CRM workflow can act on it.
+    const contact = {
+      email: newStudent.email,
+      name: newStudent.name,
+      phone: newStudent.phone,
+    };
+    const m = data.mutation;
+
+    if (m === "addCoachFeedback") {
+      // Coach submitted feedback on homework → notify the student
+      const week = (data.params as Record<string, unknown>)["week"] as number;
+      await trackEvent("feedback_ready", contact, {
+        week: String(week),
+        student_name: newStudent.name,
+        portal_url: publicConfig.portalLoginUrl || "/auth",
+      });
+    }
+
+    if (m === "bookCoachingCall") {
+      // Coaching call booked → fire homework-due reminder + call reminder.
+      // The CRM workflow schedules a reminder for the homework that's due
+      // before the next session, and a call reminder with the slot + link.
+      const week = (data.params as Record<string, unknown>)["week"] as number;
+      const booked = newStudent.bookedCall;
+      await trackEvent("homework_due_reminder", contact, {
+        week: String(week),
+        next_week: String(week + 1),
+        student_name: newStudent.name,
+        portal_url: publicConfig.portalLoginUrl || "/auth",
+      });
+      if (booked) {
+        await trackEvent("call_reminder", contact, {
+          call_type: "coaching",
+          week: String(week),
+          slot: booked.slot,
+          video_link: booked.videoLink,
+          student_name: newStudent.name,
+        });
+      }
+    }
+
+    if (m === "bookCsmCall") {
+      // CSM call booked → fire a call reminder with the slot
+      const week = (data.params as Record<string, unknown>)["week"] as number;
+      const call = newStudent.csmCalls?.[week];
+      if (call) {
+        await trackEvent("call_reminder", contact, {
+          call_type: "csm",
+          week: String(week),
+          slot: call.slot ?? "",
+          student_name: newStudent.name,
+        });
+      }
+    }
+
     return newStudent as Student;
   });
 
