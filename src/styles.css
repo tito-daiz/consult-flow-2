@@ -57,6 +57,7 @@
 
   --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Instrument Sans", system-ui, sans-serif;
 
   /* surfaces */
   --background: oklch(0.972 0.005 107.2); /* #F6F6F2 */

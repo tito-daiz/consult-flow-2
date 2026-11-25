@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Clock,
@@ -8,18 +8,22 @@ import {
   AlertTriangle,
   Flag,
   ArrowRight,
+  MessageSquare,
+  ListChecks,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCsm, buildTodayQueue, computeHealth } from "@/lib/metrics";
 import { TOTAL_WEEKS } from "@/lib/program-data";
 import { daysSince } from "@/lib/demo-store";
 import { HealthBadge } from "@/components/status";
+import { MessageTemplates } from "@/components/message-templates";
 import { cn } from "@/lib/utils";
 import type { QueueItem, QueueKind } from "@/lib/metrics";
 
 export function CsmWorkspace({ staffId }: { staffId: string }) {
   const { state } = useStore();
   const navigate = useNavigate();
+  const [tab, setTab] = useState<"today" | "templates">("today");
 
   const myStudents = useMemo(
     () => studentsByCsm(state.students, staffId),
@@ -35,84 +39,135 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
-          Today
-        </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          {queue.length > 0
-            ? `${queue.length} ${queue.length === 1 ? "student needs" : "students need"} your attention today.`
-            : "You're all caught up — no one needs attention today."}
-        </p>
+      {/* Tab switcher */}
+      <div className="flex gap-1.5">
+        <TabButton
+          active={tab === "today"}
+          onClick={() => setTab("today")}
+          icon={<ListChecks className="h-4 w-4" strokeWidth={1.75} />}
+          label="Today"
+        />
+        <TabButton
+          active={tab === "templates"}
+          onClick={() => setTab("templates")}
+          icon={<MessageSquare className="h-4 w-4" strokeWidth={1.75} />}
+          label="Message templates"
+        />
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <HealthStat label="Red" value={String(redCount)} dot="red" />
-        <HealthStat label="Yellow" value={String(amberCount)} dot="amber" />
-        <HealthStat label="Green" value={String(greenCount)} dot="green" />
-      </div>
-
-      <Panel
-        title="Today's queue"
-        subtitle="Prioritised — Red first, then calls, follow-ups, calls, yellow"
-      >
-        {queue.length === 0 ? (
-          <Empty text="Nothing needs your attention right now." />
-        ) : (
-          <div className="divide-y divide-border">
-            {queue.map((item) => (
-              <QueueRow key={item.id} item={item} onOpen={() => openStudent(item.studentId)} />
-            ))}
+      {tab === "templates" ? (
+        <MessageTemplates />
+      ) : (
+        <>
+          <div>
+            <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+              Today
+            </h1>
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              {queue.length > 0
+                ? `${queue.length} ${queue.length === 1 ? "student needs" : "students need"} your attention today.`
+                : "You're all caught up — no one needs attention today."}
+            </p>
           </div>
-        )}
-      </Panel>
 
-      <Panel title="My roster" subtitle={`${myStudents.length} assigned students`}>
-        {myStudents.length === 0 ? (
-          <Empty text="No students assigned to you yet." />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Student</th>
-                  <th className="py-2 pr-3 font-medium">Week</th>
-                  <th className="py-2 pr-3 font-medium">Health</th>
-                  <th className="py-2 pr-3 font-medium">Last login</th>
-                  <th className="py-2 pr-3 font-medium">Last activity</th>
-                </tr>
-              </thead>
-              <tbody>
-                {myStudents.map((s) => {
-                  const h = computeHealth(s);
-                  return (
-                    <tr
-                      key={s.id}
-                      onClick={() => openStudent(s.id)}
-                      className="cursor-pointer border-b border-border/60 transition-colors hover:bg-secondary/40"
-                    >
-                      <td className="py-3 pr-3 font-medium text-foreground">{s.name}</td>
-                      <td className="py-3 pr-3 tabular-nums text-muted-foreground">
-                        {s.currentWeek} / {TOTAL_WEEKS}
-                      </td>
-                      <td className="py-3 pr-3">
-                        <HealthBadge status={h.status} reason={h.reason} size="sm" />
-                      </td>
-                      <td className="py-3 pr-3 tabular-nums text-muted-foreground">
-                        {s.lastLoginDate ? `${daysSince(s.lastLoginDate)}d ago` : "—"}
-                      </td>
-                      <td className="py-3 pr-3 tabular-nums text-muted-foreground">
-                        {daysSince(s.lastActivityDate)}d ago
-                      </td>
+          <div className="grid grid-cols-3 gap-3">
+            <HealthStat label="Red" value={String(redCount)} dot="red" />
+            <HealthStat label="Yellow" value={String(amberCount)} dot="amber" />
+            <HealthStat label="Green" value={String(greenCount)} dot="green" />
+          </div>
+
+          <Panel
+            title="Today's queue"
+            subtitle="Prioritised — Red first, then calls, follow-ups, calls, yellow"
+          >
+            {queue.length === 0 ? (
+              <Empty text="Nothing needs your attention right now." />
+            ) : (
+              <div className="divide-y divide-border">
+                {queue.map((item) => (
+                  <QueueRow key={item.id} item={item} onOpen={() => openStudent(item.studentId)} />
+                ))}
+              </div>
+            )}
+          </Panel>
+
+          <Panel title="My roster" subtitle={`${myStudents.length} assigned students`}>
+            {myStudents.length === 0 ? (
+              <Empty text="No students assigned to you yet." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                      <th className="py-2 pr-3 font-medium">Student</th>
+                      <th className="py-2 pr-3 font-medium">Week</th>
+                      <th className="py-2 pr-3 font-medium">Health</th>
+                      <th className="py-2 pr-3 font-medium">Last login</th>
+                      <th className="py-2 pr-3 font-medium">Last activity</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+                  </thead>
+                  <tbody>
+                    {myStudents.map((s) => {
+                      const h = computeHealth(s);
+                      return (
+                        <tr
+                          key={s.id}
+                          onClick={() => openStudent(s.id)}
+                          className="cursor-pointer border-b border-border/60 transition-colors hover:bg-secondary/40"
+                        >
+                          <td className="py-3 pr-3 font-medium text-foreground">{s.name}</td>
+                          <td className="py-3 pr-3 tabular-nums text-muted-foreground">
+                            {s.currentWeek} / {TOTAL_WEEKS}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <HealthBadge status={h.status} reason={h.reason} size="sm" />
+                          </td>
+                          <td className="py-3 pr-3 tabular-nums text-muted-foreground">
+                            {s.lastLoginDate ? `${daysSince(s.lastLoginDate)}d ago` : "—"}
+                          </td>
+                          <td className="py-3 pr-3 tabular-nums text-muted-foreground">
+                            {daysSince(s.lastActivityDate)}d ago
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+        </>
+      )}
     </div>
+  );
+}
+
+/* ---------- Tab button ---------- */
+
+function TabButton({
+  active,
+  onClick,
+  icon,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "inline-flex items-center gap-2 rounded-[8px] border px-4 py-2 text-[14px] font-medium transition-colors",
+        active
+          ? "border-foreground bg-secondary text-foreground"
+          : "border-border text-muted-foreground hover:border-foreground hover:text-foreground",
+      )}
+    >
+      {icon}
+      {label}
+    </button>
   );
 }
 
