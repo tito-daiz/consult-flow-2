@@ -232,6 +232,7 @@ interface StoreCtx {
     note?: string,
   ) => Promise<void>;
   reactivatePayment: (studentId: string, instalmentLabel: string, paidAt: string) => Promise<void>;
+  saveGraduationReport: (studentId: string, text: string, reviewed: boolean) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -461,6 +462,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const reactivatePayment: StoreCtx["reactivatePayment"] = (id, instalmentLabel, paidAt) =>
     runMutation(id, "reactivatePayment", { instalmentLabel, paidAt });
 
+  const saveGraduationReport: StoreCtx["saveGraduationReport"] = (id, text, reviewed) =>
+    runMutation(id, "saveGraduationReport", { text, reviewed });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -599,6 +603,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         escalatePayment,
         decidePaymentEscalation,
         reactivatePayment,
+        saveGraduationReport,
         saveContentDraft,
         publishContent,
         discardContentDraft,

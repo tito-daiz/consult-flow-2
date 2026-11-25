@@ -51,6 +51,7 @@ import {
   applyAddWin,
   type SubmitHomeworkData,
 } from "./student-mutations";
+import { mutateSaveGraduationReport } from "./graduation-report";
 import { mutateCreateVaTask, mutateCompleteVaTask } from "./va-tasks";
 import {
   mutateSendPaymentReminder,
@@ -264,6 +265,8 @@ export function applyMutation(
         p["instalmentLabel"] as string,
         p["paidAt"] as string,
       );
+    case "saveGraduationReport":
+      return mutateSaveGraduationReport(student, p["text"] as string, p["reviewed"] as boolean);
     default:
       return student;
   }

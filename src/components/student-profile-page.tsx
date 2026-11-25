@@ -36,6 +36,7 @@ import { MilestonesSection } from "@/components/coach-milestones";
 import { VaTaskBoard } from "@/components/va-task-board";
 import { PaymentPanel } from "@/components/payment-panel";
 import { GuaranteePanel } from "@/components/guarantee-panel";
+import { GraduationReportSection } from "@/components/graduation-report";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -196,6 +197,11 @@ export function StudentProfilePage({
       {/* Guarantee compliance — internal only, final stretch (Week 10+) or after exit. */}
       {isCsm && (student.currentWeek >= 10 || isProgramExited(student)) && (
         <GuaranteePanel student={student} />
+      )}
+
+      {/* Graduation report — CSM only, final stretch (Week 10+) or after exit. */}
+      {isCsm && (student.currentWeek >= 10 || isProgramExited(student)) && (
+        <GraduationReportSection student={student} staff={staff} currentStaffId={currentStaffId} />
       )}
 
       {isCsm && <InterventionSection student={student} />}

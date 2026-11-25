@@ -380,6 +380,24 @@ export interface Student {
    *  days overdue and still unpaid in CRM, the CSM escalates to the Head of
    *  CSMs for approval to pause for payment. */
   paymentEscalation?: PaymentEscalation | undefined;
+  /** Graduation report (guidebook item 19): the CSM's before/after summary. */
+  graduationReport?: GraduationReport | undefined;
+}
+
+/** Graduation report (guidebook item 19): a before/after summary drafted
+ *  from verified data. The CSM reviews and edits it before the Week 12
+ *  call. The guidebook warns against exaggerating results. */
+export interface GraduationReport {
+  /** The auto-drafted before/after summary text (read-only reference). */
+  draft: string;
+  /** The CSM's edited version — null until they save. */
+  savedText: string | null;
+  /** When the report was last saved (ISO), null until first save. */
+  savedAt: string | null;
+  /** Whether the CSM has reviewed and approved the draft for the Week 12 call. */
+  reviewed: boolean;
+  /** When the CSM marked it reviewed (ISO). */
+  reviewedAt: string | null;
 }
 
 /** A Day-7 payment escalation (guidebook section 09, item 11). The CSM

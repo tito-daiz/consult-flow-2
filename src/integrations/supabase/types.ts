@@ -302,6 +302,7 @@ export type Database = {
           followups: Json | null
           ghl_contact_id: string | null
           goal: string | null
+          graduation_report: Json | null
           health_reason: string | null
           health_signals: Json | null
           health_status: string
@@ -355,6 +356,7 @@ export type Database = {
           followups?: Json | null
           ghl_contact_id?: string | null
           goal?: string | null
+          graduation_report?: Json | null
           health_reason?: string | null
           health_signals?: Json | null
           health_status?: string
@@ -408,6 +410,7 @@ export type Database = {
           followups?: Json | null
           ghl_contact_id?: string | null
           goal?: string | null
+          graduation_report?: Json | null
           health_reason?: string | null
           health_signals?: Json | null
           health_status?: string
