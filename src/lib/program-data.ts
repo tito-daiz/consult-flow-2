@@ -21,9 +21,18 @@ const WEEK_PDFS: string[] = [
   "https://vibe.filesafe.space/1794555656230256332/assets/57822d86-758b-448f-acdb-22f6b5b14f82.png",
 ];
 
-/** Get the official PDF URL for a given week (1-indexed). */
-export function getWeekPdf(week: number): string {
+/** The raw cloud-storage URL for a given week (1-indexed), or "#" if none. */
+export function getWeekPdfSourceUrl(week: number): string {
   return WEEK_PDFS[week - 1] ?? "#";
+}
+
+/** Get the official PDF URL for a given week (1-indexed).
+ *  Returns the app-proxied path so the browser only talks to the app
+ *  origin — avoids third-party file-storage domains being blocked by
+ *  ad blockers / privacy extensions. The proxy reads the real source. */
+export function getWeekPdf(week: number): string {
+  if (week < 1 || week > TOTAL_WEEKS) return "#";
+  return `/api/week-pdf/${week}`;
 }
 
 /**

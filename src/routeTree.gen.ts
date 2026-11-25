@@ -24,6 +24,7 @@ import { Route as PortalPlaybookRouteImport } from './routes/portal/playbook'
 import { Route as PortalProgramRouteImport } from './routes/portal/program'
 import { Route as PortalSessionsRouteImport } from './routes/portal/sessions'
 import { Route as PortalSupportRouteImport } from './routes/portal/support'
+import { Route as ApiWeekPdfWeekRouteImport } from './routes/api/week-pdf.$week'
 import { Route as OpsStudentIdRouteImport } from './routes/ops/student.$id'
 import { Route as PortalWeekWeekRouteImport } from './routes/portal/week/$week'
 
@@ -102,6 +103,11 @@ const PortalSupportRoute = PortalSupportRouteImport.update({
   path: '/support',
   getParentRoute: () => PortalRoute,
 } as any)
+const ApiWeekPdfWeekRoute = ApiWeekPdfWeekRouteImport.update({
+  id: '/api/week-pdf/$week',
+  path: '/api/week-pdf/$week',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OpsStudentIdRoute = OpsStudentIdRouteImport.update({
   id: '/student/$id',
   path: '/student/$id',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/portal/support': typeof PortalSupportRoute
   '/ops/': typeof OpsIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/api/week-pdf/$week': typeof ApiWeekPdfWeekRoute
   '/ops/student/$id': typeof OpsStudentIdRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/portal/support': typeof PortalSupportRoute
   '/ops': typeof OpsIndexRoute
   '/portal': typeof PortalIndexRoute
+  '/api/week-pdf/$week': typeof ApiWeekPdfWeekRoute
   '/ops/student/$id': typeof OpsStudentIdRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/portal/support': typeof PortalSupportRoute
   '/ops/': typeof OpsIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/api/week-pdf/$week': typeof ApiWeekPdfWeekRoute
   '/ops/student/$id': typeof OpsStudentIdRoute
   '/portal/week/$week': typeof PortalWeekWeekRoute
 }
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/portal/support'
     | '/ops/'
     | '/portal/'
+    | '/api/week-pdf/$week'
     | '/ops/student/$id'
     | '/portal/week/$week'
   fileRoutesByTo: FileRoutesByTo
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/portal/support'
     | '/ops'
     | '/portal'
+    | '/api/week-pdf/$week'
     | '/ops/student/$id'
     | '/portal/week/$week'
   id:
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/portal/support'
     | '/ops/'
     | '/portal/'
+    | '/api/week-pdf/$week'
     | '/ops/student/$id'
     | '/portal/week/$week'
   fileRoutesById: FileRoutesById
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   OpsRoute: typeof OpsRouteWithChildren
   PortalRoute: typeof PortalRouteWithChildren
   ApiOnboardRoute: typeof ApiOnboardRoute
+  ApiWeekPdfWeekRoute: typeof ApiWeekPdfWeekRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalSupportRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/api/week-pdf/$week': {
+      id: '/api/week-pdf/$week'
+      path: '/api/week-pdf/$week'
+      fullPath: '/api/week-pdf/$week'
+      preLoaderRoute: typeof ApiWeekPdfWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ops/student/$id': {
       id: '/ops/student/$id'
       path: '/student/$id'
@@ -406,6 +426,7 @@ const rootRouteChildren: RootRouteChildren = {
   OpsRoute: OpsRouteWithChildren,
   PortalRoute: PortalRouteWithChildren,
   ApiOnboardRoute: ApiOnboardRoute,
+  ApiWeekPdfWeekRoute: ApiWeekPdfWeekRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
