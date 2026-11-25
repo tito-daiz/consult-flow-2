@@ -415,6 +415,14 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     milestones: (row.milestones as Student["milestones"]) ?? undefined,
     vaTasks: (row.va_tasks as Student["vaTasks"]) ?? undefined,
     paymentEscalation: (row.payment_escalation as Student["paymentEscalation"]) ?? undefined,
+    graduationReport:
+      ((row as unknown as Record<string, unknown>)[
+        "graduation_report"
+      ] as Student["graduationReport"]) ?? undefined,
+    additionalSupport:
+      ((row as unknown as Record<string, unknown>)[
+        "additional_support"
+      ] as Student["additionalSupport"]) ?? undefined,
     bookedCall: mapBookedCall(row.booked_call),
     homework,
     sessionNotes: ((notes.data ?? []) as SessionNoteRow[]).map(mapSessionNote),

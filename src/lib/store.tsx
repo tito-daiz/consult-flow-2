@@ -233,6 +233,14 @@ interface StoreCtx {
   ) => Promise<void>;
   reactivatePayment: (studentId: string, instalmentLabel: string, paidAt: string) => Promise<void>;
   saveGraduationReport: (studentId: string, text: string, reviewed: boolean) => Promise<void>;
+  startAdditionalSupport: (studentId: string, pack: string, requestedBy: string) => Promise<void>;
+  decideAdditionalSupport: (
+    studentId: string,
+    decision: "approved" | "declined",
+    decidedBy: string,
+    note?: string,
+  ) => Promise<void>;
+  endAdditionalSupport: (studentId: string, note?: string) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -465,6 +473,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const saveGraduationReport: StoreCtx["saveGraduationReport"] = (id, text, reviewed) =>
     runMutation(id, "saveGraduationReport", { text, reviewed });
 
+  const startAdditionalSupport: StoreCtx["startAdditionalSupport"] = (id, pack, requestedBy) =>
+    runMutation(id, "startAdditionalSupport", { pack, requestedBy });
+
+  const decideAdditionalSupport: StoreCtx["decideAdditionalSupport"] = (
+    id,
+    decision,
+    decidedBy,
+    note,
+  ) => runMutation(id, "decideAdditionalSupport", { decision, decidedBy, note });
+
+  const endAdditionalSupport: StoreCtx["endAdditionalSupport"] = (id, note) =>
+    runMutation(id, "endAdditionalSupport", { note });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -604,6 +625,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         decidePaymentEscalation,
         reactivatePayment,
         saveGraduationReport,
+        startAdditionalSupport,
+        decideAdditionalSupport,
+        endAdditionalSupport,
         saveContentDraft,
         publishContent,
         discardContentDraft,

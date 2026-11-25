@@ -382,6 +382,11 @@ export interface Student {
   paymentEscalation?: PaymentEscalation | undefined;
   /** Graduation report (guidebook item 19): the CSM's before/after summary. */
   graduationReport?: GraduationReport | undefined;
+  /** Additional support (guidebook item 20): a 3-month tracking mode for
+   *  students who need extended support after the 12-week program. Keeps
+   *  the private group and agreed access open while progress and outcomes
+   *  continue to be tracked. */
+  additionalSupport?: AdditionalSupport | undefined;
 }
 
 /** Graduation report (guidebook item 19): a before/after summary drafted
@@ -398,6 +403,37 @@ export interface GraduationReport {
   reviewed: boolean;
   /** When the CSM marked it reviewed (ISO). */
   reviewedAt: string | null;
+}
+
+/** Additional support (guidebook item 20). An eligibility pack for
+ *  management review, then a 3-month tracking mode that keeps the private
+ *  WhatsApp group and agreed access open while progress and outcomes
+ *  continue to be tracked. */
+export interface AdditionalSupport {
+  /** "requested" = CSM built the pack, awaiting management review;
+   *  "approved" = management approved, 3-month tracking active;
+   *  "declined" = management declined; "ended" = the period ended. */
+  status: "requested" | "approved" | "declined" | "ended";
+  /** The eligibility pack — facts summary for management review. */
+  pack: string;
+  /** When the request was created (ISO). */
+  requestedAt: string;
+  /** Staff id of who requested it. */
+  requestedBy: string;
+  /** When management decided (ISO). */
+  decidedAt?: string | undefined;
+  /** Staff id of the approver. */
+  decidedBy?: string | undefined;
+  /** The approver's note. */
+  decisionNote?: string | undefined;
+  /** When the 3-month tracking period starts (ISO), set on approval. */
+  startedAt?: string | undefined;
+  /** When the 3-month tracking period ends (ISO), set on approval (90 days). */
+  endsAt?: string | undefined;
+  /** When the period ended (ISO), if status is "ended". */
+  endedAt?: string | undefined;
+  /** Optional note when ending the period. */
+  endNote?: string | undefined;
 }
 
 /** A Day-7 payment escalation (guidebook section 09, item 11). The CSM

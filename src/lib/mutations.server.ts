@@ -52,6 +52,11 @@ import {
   type SubmitHomeworkData,
 } from "./student-mutations";
 import { mutateSaveGraduationReport } from "./graduation-report";
+import {
+  mutateStartAdditionalSupport,
+  mutateDecideAdditionalSupport,
+  mutateEndAdditionalSupport,
+} from "./additional-support";
 import { mutateCreateVaTask, mutateCompleteVaTask } from "./va-tasks";
 import {
   mutateSendPaymentReminder,
@@ -267,6 +272,17 @@ export function applyMutation(
       );
     case "saveGraduationReport":
       return mutateSaveGraduationReport(student, p["text"] as string, p["reviewed"] as boolean);
+    case "startAdditionalSupport":
+      return mutateStartAdditionalSupport(student, p["pack"] as string, p["requestedBy"] as string);
+    case "decideAdditionalSupport":
+      return mutateDecideAdditionalSupport(
+        student,
+        p["decision"] as "approved" | "declined",
+        p["decidedBy"] as string,
+        p["note"] as string | undefined,
+      );
+    case "endAdditionalSupport":
+      return mutateEndAdditionalSupport(student, p["note"] as string | undefined);
     default:
       return student;
   }
