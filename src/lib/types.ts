@@ -264,6 +264,12 @@ export interface Intervention {
   at: string;
   /** Phase 2: whether to share this intervention note with the coach. */
   shareWithCoach?: boolean | undefined;
+  /** Recovery plan: the root cause of the issue being addressed. */
+  cause?: string | undefined;
+  /** Recovery plan: who owns the actions (staff id). */
+  ownerId?: string | undefined;
+  /** Recovery plan: whether this is a structured recovery plan (not just a touchpoint). */
+  isRecoveryPlan?: boolean | undefined;
 }
 
 /** A student's request to pause their program (Level 2). */

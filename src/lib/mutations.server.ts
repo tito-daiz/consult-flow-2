@@ -34,6 +34,7 @@ import {
   mutateAddFollowup,
   mutateSendFollowup,
   mutateRecordReply,
+  mutateUpdateIntervention,
   mutateCompleteOnboardingStep,
   applyRequestPause,
   applyDecidePauseRequest,
@@ -85,7 +86,21 @@ export function applyMutation(
         p["outcome"] as string,
         p["followUp"] as string | undefined,
         p["shareWithCoach"] as boolean | undefined,
+        p["recovery"] as
+          | {
+              cause?: string | undefined;
+              ownerId?: string | undefined;
+              isRecoveryPlan?: boolean | undefined;
+            }
+          | undefined,
       );
+    case "updateIntervention":
+      return mutateUpdateIntervention(student, p["interventionId"] as string, {
+        outcome: p["outcome"] as string | undefined,
+        cause: p["cause"] as string | undefined,
+        ownerId: p["ownerId"] as string | undefined,
+        action: p["action"] as string | undefined,
+      });
     case "markRecovery":
       return mutateMarkRecovery(student);
     case "stampLogin":

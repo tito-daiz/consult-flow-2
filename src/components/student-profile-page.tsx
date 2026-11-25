@@ -27,6 +27,7 @@ import {
 import { ProgramJourneySelector } from "@/components/program-journey-selector";
 import { OnboardingTracker } from "@/components/onboarding-tracker";
 import { SalesHandoverCard } from "@/components/sales-handover-card";
+import { RecoveryPlanSection } from "@/components/recovery-plan";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
@@ -147,6 +148,8 @@ export function StudentProfilePage({
         </div>
         <CoachFlagBlock student={student} csm={csm} isCoach={isCoach} isCsm={isCsm} />
       </div>
+
+      {isCsm && <RecoveryPlanSection student={student} staff={staff} />}
 
       {isCsm && <InterventionSection student={student} />}
 

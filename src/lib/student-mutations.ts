@@ -233,6 +233,11 @@ export function mutateLogIntervention(
   outcome: string,
   followUp?: string,
   shareWithCoach?: boolean,
+  recovery?: {
+    cause?: string | undefined;
+    ownerId?: string | undefined;
+    isRecoveryPlan?: boolean | undefined;
+  },
 ): Student {
   return {
     ...s,
@@ -247,8 +252,39 @@ export function mutateLogIntervention(
         csmId: s.csmId,
         at: new Date().toISOString(),
         shareWithCoach: shareWithCoach ?? false,
+        cause: recovery?.cause,
+        ownerId: recovery?.ownerId,
+        isRecoveryPlan: recovery?.isRecoveryPlan,
       },
     ],
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Update an existing intervention (e.g. set the outcome of a recovery plan). */
+export function mutateUpdateIntervention(
+  s: Student,
+  interventionId: string,
+  updates: {
+    outcome?: string | undefined;
+    cause?: string | undefined;
+    ownerId?: string | undefined;
+    action?: string | undefined;
+  },
+): Student {
+  return {
+    ...s,
+    interventions: s.interventions.map((iv) =>
+      iv.id === interventionId
+        ? {
+            ...iv,
+            outcome: updates.outcome ?? iv.outcome,
+            cause: updates.cause ?? iv.cause,
+            ownerId: updates.ownerId ?? iv.ownerId,
+            action: updates.action ?? iv.action,
+          }
+        : iv,
+    ),
     lastActivityDate: new Date().toISOString(),
   };
 }

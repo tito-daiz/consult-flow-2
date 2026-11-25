@@ -125,6 +125,16 @@ interface StoreCtx {
     outcome: string,
     followUp?: string,
     shareWithCoach?: boolean,
+    recovery?: {
+      cause?: string | undefined;
+      ownerId?: string | undefined;
+      isRecoveryPlan?: boolean | undefined;
+    },
+  ) => Promise<void>;
+  updateIntervention: (
+    studentId: string,
+    interventionId: string,
+    updates: { outcome?: string; cause?: string; ownerId?: string; action?: string },
   ) => Promise<void>;
   markRecovery: (studentId: string) => Promise<void>;
   stampLogin: (studentId: string) => Promise<void>;
@@ -301,7 +311,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     outcome,
     followUp,
     shareWithCoach,
-  ) => runMutation(id, "logIntervention", { reason, action, outcome, followUp, shareWithCoach });
+    recovery,
+  ) =>
+    runMutation(id, "logIntervention", {
+      reason,
+      action,
+      outcome,
+      followUp,
+      shareWithCoach,
+      recovery,
+    });
+
+  const updateIntervention: StoreCtx["updateIntervention"] = (id, interventionId, updates) =>
+    runMutation(id, "updateIntervention", { interventionId, ...updates });
 
   const markRecovery: StoreCtx["markRecovery"] = (id) => runMutation(id, "markRecovery", {});
 
@@ -452,6 +474,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         submitFeedback,
         logSessionNote,
         logIntervention,
+        updateIntervention,
         markRecovery,
         stampLogin,
         markFeedbackViewed,
