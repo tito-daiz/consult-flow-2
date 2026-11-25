@@ -42,8 +42,8 @@ export const BEFORE_SESSION_WINDOW_HOURS = 48;
  * All follow-ups for a student, sorted newest-first.
  */
 export function studentFollowups(s: Student): Followup[] {
-  return [...(s.followups ?? [])].sort((a, b) =>
-    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  return [...(s.followups ?? [])].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 }
 

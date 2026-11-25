@@ -65,9 +65,7 @@ export function FollowupQueue({ students }: { students: Student[] }) {
             followups={followups}
             coachName={staffName(student.coachId)}
             onSend={(fuId) => void sendFollowup(student.id, fuId)}
-            onRecord={(fuId, replied, note) =>
-              void recordReply(student.id, fuId, replied, note)
-            }
+            onRecord={(fuId, replied, note) => void recordReply(student.id, fuId, replied, note)}
           />
         ))}
       </div>
@@ -103,9 +101,7 @@ function StudentFollowupCard({
           <span
             className={cn(
               "rounded-[6px] px-2 py-0.5 text-[12px] font-medium",
-              gaps >= 2
-                ? "bg-[#B3261E]/10 text-[#B3261E]"
-                : "bg-secondary text-foreground",
+              gaps >= 2 ? "bg-[#B3261E]/10 text-[#B3261E]" : "bg-secondary text-foreground",
             )}
           >
             {gaps} reply gap{gaps !== 1 ? "s" : ""}
@@ -145,23 +141,20 @@ function FollowupRow({
   const [showReply, setShowReply] = useState(false);
   const [note, setNote] = useState("");
 
-  const kindLabel =
-    followup.kind === "after_session" ? "After session" : "Before next session";
+  const kindLabel = followup.kind === "after_session" ? "After session" : "Before next session";
 
   // Build the Saudi Arabic draft from the template
   const draftText = useMemo(() => {
     const fields: Record<string, string | number> = {
-      studentName: student.name.split(" ")[0],
-      coachName: coachName.split(" ")[0],
+      studentName: student.name.split(" ")[0] ?? "",
+      coachName: coachName.split(" ")[0] ?? "",
       csmName: "CSM",
       weekNumber: student.currentWeek,
       nextSessionDate: followup.kind === "before_next" ? "قريباً" : "",
       task: "راجع مهامك الأسبوعية",
     };
     const templateId =
-      followup.kind === "after_session"
-        ? "tpl-twice-weekly-after"
-        : "tpl-twice-weekly-before";
+      followup.kind === "after_session" ? "tpl-twice-weekly-after" : "tpl-twice-weekly-before";
     // Use the seed template text directly
     return fillTemplate(getTemplateBody(templateId), fields);
   }, [followup.kind, student.name, coachName, student.currentWeek]);
@@ -200,7 +193,11 @@ function FollowupRow({
             </div>
             {followup.sentAt && (
               <p className="mt-0.5 text-[13px] text-muted-foreground">
-                Sent {new Date(followup.sentAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                Sent{" "}
+                {new Date(followup.sentAt).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
                 {followup.status === "no_reply" && " · no reply"}
                 {followup.status === "replied" && " · replied"}
               </p>
@@ -289,7 +286,11 @@ function FollowupRow({
                   }}
                   className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--signal)]/40 bg-[var(--signal)]/10 px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-[var(--signal)]/20"
                 >
-                  <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
+                  <CheckCircle2
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--signal)" }}
+                  />
                   Yes, replied
                 </button>
                 <button
@@ -347,8 +348,6 @@ const STATUS_META: Record<
 function getTemplateBody(id: string): string {
   // Lazy import to avoid circular deps at module scope
   const { SEED_TEMPLATES } = require("./message-templates");
-  const tpl = (SEED_TEMPLATES as { id: string; arabicText: string }[]).find(
-    (t) => t.id === id,
-  );
+  const tpl = (SEED_TEMPLATES as { id: string; arabicText: string }[]).find((t) => t.id === id);
   return tpl?.arabicText ?? "";
 }

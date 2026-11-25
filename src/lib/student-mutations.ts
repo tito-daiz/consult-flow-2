@@ -379,7 +379,13 @@ export function mutateCompleteCsmCall(s: Student, week: number, onTime: boolean)
 /** Add a follow-up to the student's follow-ups list. */
 export function mutateAddFollowup(
   s: Student,
-  followup: { id: string; kind: "after_session" | "before_next"; week: number; sessionWeek: number; draft: string },
+  followup: {
+    id: string;
+    kind: "after_session" | "before_next";
+    week: number;
+    sessionWeek: number;
+    draft: string;
+  },
 ): Student {
   const followups = s.followups ?? [];
   // Don't duplicate: same kind + sessionWeek
@@ -411,9 +417,7 @@ export function mutateSendFollowup(s: Student, followupId: string): Student {
   return {
     ...s,
     followups: followups.map((f) =>
-      f.id === followupId
-        ? { ...f, status: "sent", sentAt: new Date().toISOString() }
-        : f,
+      f.id === followupId ? { ...f, status: "sent", sentAt: new Date().toISOString() } : f,
     ),
     lastActivityDate: new Date().toISOString(),
   };

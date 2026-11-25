@@ -74,7 +74,8 @@ export function evaluateSignals(s: Student): HealthSignals {
       level: "red",
       reason: stale
         ? `No reply ${daysSince(
-            (s.followups ?? []).find((f) => f.status === "no_reply" && f.sentAt)?.sentAt ?? new Date().toISOString(),
+            (s.followups ?? []).find((f) => f.status === "no_reply" && f.sentAt)?.sentAt ??
+              new Date().toISOString(),
           )}+ days`
         : `${gaps} reply gaps`,
       at: now,
