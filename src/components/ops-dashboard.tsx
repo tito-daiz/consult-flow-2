@@ -319,7 +319,59 @@ function LeadershipOverview({ students, staff }: { students: Student[]; staff: S
           </div>
         )}
       </Panel>
+
+      <PendingRefundAlerts students={students} staff={staff} />
     </div>
+  );
+}
+
+/* ---------- Pending refund requests (item 13) ---------- */
+
+function PendingRefundAlerts({ students, staff }: { students: Student[]; staff: Staff[] }) {
+  const navigate = useNavigate();
+  const pending = students
+    .map((s) => ({
+      student: s,
+      approval: (s.approvals ?? []).find((a) => a.type === "refund" && a.status === "pending"),
+    }))
+    .filter((x) => x.approval);
+
+  if (pending.length === 0) return null;
+
+  return (
+    <Panel title="Pending refund requests" accent="danger">
+      <div className="space-y-2">
+        {pending.map(({ student: s, approval }) => {
+          const csm = staff.find((x) => x.id === s.csmId);
+          return (
+            <button
+              key={s.id}
+              onClick={() => void navigate({ to: "/ops/student/$id", params: { id: s.id } })}
+              className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[#B3261E]/20 bg-[#B3261E]/5 px-3 py-2.5 text-left transition-colors hover:bg-[#B3261E]/10"
+            >
+              <div className="flex items-center gap-3">
+                <AlertTriangle
+                  className="h-4 w-4 shrink-0"
+                  strokeWidth={1.75}
+                  style={{ color: "#B3261E" }}
+                />
+                <div>
+                  <div className="text-sm font-semibold text-foreground">{s.name}</div>
+                  <div className="text-xs text-muted-foreground">
+                    Refund requested ·{" "}
+                    {approval?.requestedAt ? `${daysSince(approval.requestedAt)}d ago` : ""}
+                  </div>
+                </div>
+              </div>
+              <div className="text-right text-xs text-muted-foreground">
+                CSM: <span className="font-medium text-foreground">{csm?.name ?? "—"}</span>
+                <div className="mt-0.5 text-[11px]">Click to review &amp; decide</div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </Panel>
   );
 }
 
