@@ -10,6 +10,7 @@ import type {
   OnboardingStepKey,
   ProgramStatus,
   ApprovalType,
+  OutcomeType,
 } from "./types";
 import {
   mutateBookCoachingCall,
@@ -39,6 +40,8 @@ import {
   mutateCompleteOnboardingStep,
   mutateCreateApproval,
   mutateDecideApproval,
+  mutateAddOutcome,
+  mutateVerifyOutcome,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -202,6 +205,22 @@ export function applyMutation(
         p["decidedBy"] as string,
         p["note"] as string | undefined,
       );
+    case "addOutcome":
+      return mutateAddOutcome(student, {
+        type: p["type"] as OutcomeType,
+        company: p["company"] as string,
+        role: p["role"] as string,
+        date: p["date"] as string,
+        stage: p["stage"] as string,
+        outcome: p["outcome"] as string,
+        note: p["note"] as string | undefined,
+        evidenceUrl: p["evidenceUrl"] as string | undefined,
+        evidenceFileName: p["evidenceFileName"] as string | undefined,
+        evidenceRedacted: p["evidenceRedacted"] as boolean | undefined,
+        loggedBy: p["loggedBy"] as string,
+      });
+    case "verifyOutcome":
+      return mutateVerifyOutcome(student, p["outcomeId"] as string, p["verifiedBy"] as string);
     default:
       return student;
   }

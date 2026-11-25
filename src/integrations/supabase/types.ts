@@ -319,6 +319,7 @@ export type Database = {
           onboarding_form_answers: Json | null
           onboarding_status: string | null
           onboarding_steps: Json | null
+          outcomes: Json | null
           pause_request: Json | null
           paused_until: string | null
           phone: string | null
@@ -368,6 +369,7 @@ export type Database = {
           onboarding_form_answers?: Json | null
           onboarding_status?: string | null
           onboarding_steps?: Json | null
+          outcomes?: Json | null
           pause_request?: Json | null
           paused_until?: string | null
           phone?: string | null
@@ -417,6 +419,7 @@ export type Database = {
           onboarding_form_answers?: Json | null
           onboarding_status?: string | null
           onboarding_steps?: Json | null
+          outcomes?: Json | null
           pause_request?: Json | null
           paused_until?: string | null
           phone?: string | null

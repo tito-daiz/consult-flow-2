@@ -51,6 +51,10 @@ export async function persistStudentDiff(
     closer_notes: newStudent.closerNotes ?? null,
     onboarding_form_answers: newStudent.onboardingFormAnswers ?? null,
     instalments: newStudent.instalments ?? null,
+    csm_calls: newStudent.csmCalls ?? null,
+    followups: newStudent.followups ?? null,
+    approvals: newStudent.approvals ?? null,
+    outcomes: newStudent.outcomes ?? null,
   };
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
@@ -210,6 +214,10 @@ export async function insertStudentRow(
       closer_notes: student.closerNotes ?? null,
       onboarding_form_answers: student.onboardingFormAnswers ?? null,
       instalments: student.instalments ?? null,
+      csm_calls: student.csmCalls ?? null,
+      followups: student.followups ?? null,
+      approvals: student.approvals ?? null,
+      outcomes: student.outcomes ?? null,
       is_test: true,
     })
     .select("id")

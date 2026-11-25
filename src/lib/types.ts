@@ -365,6 +365,9 @@ export interface Student {
    *  change, extra coaching, discount, refund. Each routes to the Head of
    *  CSMs (or Operations Manager as backup) for a decision. */
   approvals?: ApprovalRequest[] | undefined;
+  /** Career outcomes log (guidebook section 06): applications, interviews,
+   *  offers and promotions with verification status. Stored as JSONB. */
+  outcomes?: Outcome[] | undefined;
 }
 
 /** One instalment in a student's payment plan (mirrored from CRM). */
@@ -414,6 +417,45 @@ export interface ApprovalRequest {
   decidedAt?: string | undefined;
   /** The approver's note. */
   decisionNote?: string | undefined;
+}
+
+/** One career outcome logged by the student or CSM (guidebook section 06). */
+export type OutcomeType =
+  "application" | "recruiter_response" | "interview" | "offer" | "promotion";
+
+export const OUTCOME_TYPE_LABELS: Record<OutcomeType, string> = {
+  application: "Job application",
+  recruiter_response: "Recruiter response",
+  interview: "Interview",
+  offer: "Job offer",
+  promotion: "Promotion / salary increase",
+};
+
+export interface Outcome {
+  id: string;
+  type: OutcomeType;
+  company: string;
+  role: string;
+  /** Date of the outcome (ISO). */
+  date: string;
+  /** Current stage, e.g. "Applied", "Phone screen", "Onsite", "Final". */
+  stage: string;
+  /** Result, e.g. "Pending", "Rejected", "Offer received", "Accepted". */
+  outcome: string;
+  note?: string | undefined;
+  /** Optional evidence link (student may redact confidential details). */
+  evidenceUrl?: string | undefined;
+  evidenceFileName?: string | undefined;
+  /** Whether the student redacted confidential details before sharing. */
+  evidenceRedacted?: boolean | undefined;
+  /** "unverified" or "verified" — never "dishonest". */
+  verification: "unverified" | "verified";
+  /** Staff id of the verifier. */
+  verifiedBy?: string | undefined;
+  verifiedAt?: string | undefined;
+  /** Who logged this: "student" or a staff id. */
+  loggedBy: string;
+  loggedAt: string;
 }
 
 /** A twice-weekly CSM follow-up (guidebook section 05). */

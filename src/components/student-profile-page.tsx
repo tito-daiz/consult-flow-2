@@ -31,6 +31,7 @@ import { RecoveryPlanSection } from "@/components/recovery-plan";
 import { ApprovalRequestsSection } from "@/components/approval-requests";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
 import { RefundAlertSection } from "@/components/refund-alert";
+import { OutcomesLogSection } from "@/components/outcomes-log";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -164,6 +165,10 @@ export function StudentProfilePage({
           role={role}
           currentStaffId={currentStaffId}
         />
+      )}
+
+      {isCsm && (
+        <OutcomesLogSection student={student} staff={staff} currentStaffId={currentStaffId} />
       )}
 
       {isCsm && <InterventionSection student={student} />}

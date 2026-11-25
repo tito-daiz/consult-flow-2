@@ -6,6 +6,7 @@ import { computeNextStep } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import { metric1TrendString, resultsMetric1Label } from "@/lib/results";
 import { FirstLoginOnboarding } from "@/components/first-login-onboarding";
+import { StudentOutcomesCard } from "@/components/outcomes-log";
 import type { Student } from "@/lib/types";
 
 const initials = (name: string) =>
@@ -148,6 +149,9 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 
             {/* Level 3: Results trend — replaces the milestones tracker */}
             <ResultsTrendCard student={student} />
+
+            {/* Level 3: Career outcomes log — replaces the leads results numbers */}
+            <StudentOutcomesCard studentId={studentId} />
           </div>
 
           {/* ---------- RIGHT COLUMN ---------- */}

@@ -191,6 +191,23 @@ interface StoreCtx {
     decidedBy: string,
     note?: string,
   ) => Promise<void>;
+  addOutcome: (
+    studentId: string,
+    outcome: {
+      type: "application" | "recruiter_response" | "interview" | "offer" | "promotion";
+      company: string;
+      role: string;
+      date: string;
+      stage: string;
+      outcome: string;
+      note?: string;
+      evidenceUrl?: string;
+      evidenceFileName?: string;
+      evidenceRedacted?: boolean;
+      loggedBy: string;
+    },
+  ) => Promise<void>;
+  verifyOutcome: (studentId: string, outcomeId: string, verifiedBy: string) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -389,6 +406,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const decideApproval: StoreCtx["decideApproval"] = (id, approvalId, decision, decidedBy, note) =>
     runMutation(id, "decideApproval", { approvalId, decision, decidedBy, note });
 
+  const addOutcome: StoreCtx["addOutcome"] = (id, outcome) =>
+    runMutation(id, "addOutcome", { ...outcome });
+
+  const verifyOutcome: StoreCtx["verifyOutcome"] = (id, outcomeId, verifiedBy) =>
+    runMutation(id, "verifyOutcome", { outcomeId, verifiedBy });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -518,6 +541,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         onboardStaff,
         createApproval,
         decideApproval,
+        addOutcome,
+        verifyOutcome,
         saveContentDraft,
         publishContent,
         discardContentDraft,

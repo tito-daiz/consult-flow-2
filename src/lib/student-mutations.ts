@@ -5,6 +5,7 @@ import type {
   ProgramStatus,
   OnboardingStepKey,
   ApprovalType,
+  OutcomeType,
 } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
@@ -598,6 +599,72 @@ export function mutateDecideApproval(
             decisionNote: note?.trim() || undefined,
           }
         : a,
+    ),
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+// ---------- Outcomes and evidence log (guidebook section 06) ----------
+
+/** Add a career outcome (application, interview, offer, etc.) logged by the
+ *  student or CSM. Replaces the old "leads" results numbers. */
+export function mutateAddOutcome(
+  s: Student,
+  outcome: {
+    type: OutcomeType;
+    company: string;
+    role: string;
+    date: string;
+    stage: string;
+    outcome: string;
+    note?: string | undefined;
+    evidenceUrl?: string | undefined;
+    evidenceFileName?: string | undefined;
+    evidenceRedacted?: boolean | undefined;
+    loggedBy: string;
+  },
+): Student {
+  const outcomes = s.outcomes ?? [];
+  return {
+    ...s,
+    outcomes: [
+      ...outcomes,
+      {
+        id: `oc-${Date.now()}`,
+        type: outcome.type,
+        company: outcome.company.trim(),
+        role: outcome.role.trim(),
+        date: outcome.date,
+        stage: outcome.stage.trim(),
+        outcome: outcome.outcome.trim(),
+        note: outcome.note?.trim() || undefined,
+        evidenceUrl: outcome.evidenceUrl?.trim() || undefined,
+        evidenceFileName: outcome.evidenceFileName || undefined,
+        evidenceRedacted: outcome.evidenceRedacted ?? false,
+        verification: "unverified" as const,
+        loggedBy: outcome.loggedBy,
+        loggedAt: new Date().toISOString(),
+      },
+    ],
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Verify an outcome (CSM confirms the evidence). Never "dishonest" — only
+ *  Verified or Unverified. */
+export function mutateVerifyOutcome(s: Student, outcomeId: string, verifiedBy: string): Student {
+  const outcomes = s.outcomes ?? [];
+  return {
+    ...s,
+    outcomes: outcomes.map((o) =>
+      o.id === outcomeId
+        ? {
+            ...o,
+            verification: "verified" as const,
+            verifiedBy,
+            verifiedAt: new Date().toISOString(),
+          }
+        : o,
     ),
     lastActivityDate: new Date().toISOString(),
   };
