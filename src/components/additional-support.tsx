@@ -189,7 +189,11 @@ export function AdditionalSupportSection({
                     style={{ color: "var(--signal)" }}
                   />
                 ) : (
-                  <XCircle className="h-4 w-4" strokeWidth={1.75} style={{ color: "#B3261E" }} />
+                  <XCircle
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--danger)" }}
+                  />
                 )}
                 <span className="text-[13px] font-semibold text-foreground">
                   {support.status === "approved" ? "Approved" : "Declined"}
@@ -280,8 +284,8 @@ function StatusBadge({ status }: { status: string }) {
     },
     declined: {
       label: "Declined",
-      color: "#B3261E",
-      bg: "color-mix(in oklab, #B3261E 10%, transparent)",
+      color: "var(--danger)",
+      bg: "color-mix(in oklab, var(--danger) 10%, transparent)",
     },
     ended: { label: "Ended", color: "var(--muted-foreground)", bg: "var(--secondary)" },
   };
@@ -353,7 +357,7 @@ function DecideForm({
             setNote("");
             setOpen(false);
           }}
-          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B3261E]/40 px-4 py-2.5 text-[14px] font-medium text-[#B3261E] transition-colors hover:bg-[#B3261E]/8"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--danger)]/40 px-4 py-2.5 text-[14px] font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger)]/8"
         >
           <XCircle className="h-4 w-4" strokeWidth={1.75} />
           Decline

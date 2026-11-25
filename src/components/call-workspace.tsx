@@ -96,7 +96,7 @@ export function CallWorkspace({
               c.week === activeWeek
                 ? "border-foreground bg-secondary text-foreground"
                 : c.status === "late"
-                  ? "border-[#B3261E]/40 text-[#B3261E] hover:border-[#B3261E]"
+                  ? "border-[var(--danger)]/40 text-[var(--danger)] hover:border-[var(--danger)]"
                   : c.status === "done"
                     ? "border-border text-muted-foreground hover:border-foreground"
                     : "border-border text-foreground hover:border-foreground",
@@ -251,10 +251,10 @@ function CallScreen({
               {journeyLines.join("\n")}
             </pre>
           </div>
-          <div className="mt-3 rounded-[10px] border border-[#B3261E]/30 bg-[#B3261E]/5 p-3">
+          <div className="mt-3 rounded-[10px] border border-[var(--danger)]/30 bg-[var(--danger)]/5 p-3">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-[#B3261E]" strokeWidth={1.75} />
-              <span className="text-[13px] font-medium text-[#B3261E]">Guarantee check</span>
+              <AlertTriangle className="h-4 w-4 text-[var(--danger)]" strokeWidth={1.75} />
+              <span className="text-[13px] font-medium text-[var(--danger)]">Guarantee check</span>
             </div>
             <p className="mt-1 text-[12px] text-muted-foreground">
               Attendance{" "}
@@ -317,7 +317,7 @@ function CallScreen({
               className="flex items-start gap-2 rounded-[8px] border border-border bg-secondary/20 p-3"
             >
               <AlertTriangle
-                className="mt-0.5 h-4 w-4 flex-none text-[#B3261E]/70"
+                className="mt-0.5 h-4 w-4 flex-none text-[var(--danger)]/70"
                 strokeWidth={1.75}
               />
               <span className="text-[13px] text-foreground">{sign.text}</span>
@@ -474,7 +474,7 @@ function DocFieldInput({
     <div>
       <label className="mb-1.5 block text-[13px] font-medium text-foreground">
         {field.label}
-        {field.required && <span className="ml-1 text-[#B3261E]">*</span>}
+        {field.required && <span className="ml-1 text-[var(--danger)]">*</span>}
       </label>
       {field.type === "select" ? (
         <select value={value} onChange={(e) => onChange(e.target.value)} className={baseClass}>

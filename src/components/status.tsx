@@ -35,7 +35,7 @@ export function WeekStatusBadge({ status }: { status: WeekStatus }) {
  * Health status badge — dot + label + reason.
  * Green: filled Signal dot + "Green"
  * Amber: hollow circle (2px secondary border) + "Amber"
- * Red: filled #B3261E dot + "RED" bold uppercase (internal-only alert colour)
+ * Red: filled var(--danger) dot + "RED" bold uppercase (internal-only alert colour)
  * Status never relies on colour alone: the label + reason always follow.
  */
 export function HealthBadge({
@@ -90,7 +90,11 @@ export function HealthBadge({
   // Red
   return (
     <span className="inline-flex items-center gap-2 text-[13px] font-bold uppercase text-foreground">
-      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "#B3261E" }} aria-hidden />
+      <span
+        className="h-2 w-2 rounded-full"
+        style={{ backgroundColor: "var(--danger)" }}
+        aria-hidden
+      />
       {size === "md" ? "RED" : "R"}
       {reason && <span className="font-normal normal-case text-muted-foreground">— {reason}</span>}
     </span>

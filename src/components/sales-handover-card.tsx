@@ -154,8 +154,8 @@ function InstalmentStatusBadge({ status }: { status: Instalment["status"] }) {
   const styles: Record<Instalment["status"], { label: string; color: string }> = {
     paid: { label: "Paid", color: "var(--signal)" },
     pending: { label: "Pending", color: "var(--muted-foreground)" },
-    overdue: { label: "Overdue", color: "#B3261E" },
-    failed: { label: "Failed", color: "#B3261E" },
+    overdue: { label: "Overdue", color: "var(--danger)" },
+    failed: { label: "Failed", color: "var(--danger)" },
   };
   const s = styles[status];
   return (

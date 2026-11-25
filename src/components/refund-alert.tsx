@@ -92,7 +92,7 @@ export function RefundAlertSection({
               "flex-none rounded-[6px] border px-3.5 py-2.5 text-[13px] font-medium transition-colors",
               pendingRefund
                 ? "cursor-not-allowed border-border text-muted-foreground"
-                : "border-[#B3261E]/40 text-[#B3261E] hover:bg-[#B3261E]/8",
+                : "border-[var(--danger)]/40 text-[var(--danger)] hover:bg-[var(--danger)]/8",
             )}
           >
             <AlertTriangle className="mr-1.5 inline h-[16px] w-[16px]" strokeWidth={1.75} />
@@ -102,11 +102,11 @@ export function RefundAlertSection({
       </div>
 
       {pendingRefund && (
-        <div className="mt-3 flex items-start gap-2 rounded-[6px] border border-[#B3261E]/20 bg-[#B3261E]/5 px-3.5 py-2.5 text-[13px] text-foreground">
+        <div className="mt-3 flex items-start gap-2 rounded-[6px] border border-[var(--danger)]/20 bg-[var(--danger)]/5 px-3.5 py-2.5 text-[13px] text-foreground">
           <ShieldAlert
             className="mt-0.5 h-4 w-4 shrink-0"
             strokeWidth={1.75}
-            style={{ color: "#B3261E" }}
+            style={{ color: "var(--danger)" }}
           />
           <span>
             A refund request is already pending with the Head of CSMs. The student continues to
@@ -178,7 +178,7 @@ export function RefundAlertSection({
                       "rounded-[4px] px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.04em]",
                       a.status === "approved"
                         ? "bg-[var(--signal)]/15 text-[var(--signal)]"
-                        : "bg-[#B3261E]/10 text-[#B3261E]",
+                        : "bg-[var(--danger)]/10 text-[var(--danger)]",
                     )}
                   >
                     {a.status}

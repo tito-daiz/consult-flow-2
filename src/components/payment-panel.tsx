@@ -160,7 +160,7 @@ function InstalmentStatusBadge({ inst }: { inst: Instalment }) {
     return (
       <span
         className="inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[12px] font-medium"
-        style={{ borderColor: "#B3261E", color: "#B3261E" }}
+        style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
       >
         <AlertTriangle className="h-3 w-3" strokeWidth={2} />
         Failed
@@ -171,7 +171,7 @@ function InstalmentStatusBadge({ inst }: { inst: Instalment }) {
     return (
       <span
         className="inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[12px] font-medium"
-        style={{ borderColor: "#B3261E", color: "#B3261E" }}
+        style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
       >
         <Clock className="h-3 w-3" strokeWidth={2} />
         Overdue · {days}d

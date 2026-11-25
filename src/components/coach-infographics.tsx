@@ -17,7 +17,7 @@ export function HealthStrip({ students }: { students: Student[] }) {
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
       <StripItem dot="filled" color="var(--signal)" label="Green" value={hc.green} />
       <StripItem dot="hollow" label="Yellow" value={hc.yellow} />
-      <StripItem dot="filled" color="#B3261E" label="Red" value={hc.red} bold />
+      <StripItem dot="filled" color="var(--danger)" label="Red" value={hc.red} bold />
       {paused > 0 && <StripItem dot="hollow" label="Paused" value={paused} muted />}
     </div>
   );
@@ -125,28 +125,28 @@ export function FeedbackGauge({ review }: { review: ReviewItem[] }) {
         {overdue > 0 && (
           <div
             className="h-full"
-            style={{ width: `${(overdue / total) * 100}%`, backgroundColor: "#B3261E" }}
+            style={{ width: `${(overdue / total) * 100}%`, backgroundColor: "var(--danger)" }}
           />
         )}
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         <GaugeLegend color="var(--signal)" label="On time" value={normal} />
         <GaugeLegend color="var(--foreground)" label="Due soon" value={urgent} />
-        <GaugeLegend color="#B3261E" label="Overdue" value={overdue} />
+        <GaugeLegend color="var(--danger)" label="Overdue" value={overdue} />
       </div>
     </div>
   );
 }
 
 function GaugeLegend({ color, label, value }: { color: string; label: string; value: number }) {
-  const isOverdue = color === "#B3261E";
+  const isOverdue = color === "var(--danger)";
   return (
     <div className="inline-flex items-center gap-1.5 text-[13px]">
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} aria-hidden />
       <span
         className={cn(
           "tabular-nums",
-          isOverdue ? "font-semibold text-[#B3261E]" : "font-medium text-muted-foreground",
+          isOverdue ? "font-semibold text-[var(--danger)]" : "font-medium text-muted-foreground",
         )}
       >
         {value} {label}

@@ -375,7 +375,7 @@ function ReviewTab({
           {overdueCount > 0 && (
             <>
               {" · "}
-              <span className="font-semibold text-[#B3261E]">{overdueCount} overdue</span>
+              <span className="font-semibold text-[var(--danger)]">{overdueCount} overdue</span>
             </>
           )}
         </p>
@@ -589,7 +589,7 @@ function DueBadge({ due }: { due: { label: string; state: "normal" | "urgent" | 
     <span
       className={cn(
         "flex-none text-[13px] font-medium tabular-nums",
-        due.state === "overdue" && "font-semibold text-[#B3261E]",
+        due.state === "overdue" && "font-semibold text-[var(--danger)]",
         due.state === "urgent" && "font-semibold text-foreground",
         due.state === "normal" && "text-muted-foreground",
       )}
@@ -616,7 +616,7 @@ function Panel({
     <div
       className={cn(
         "rounded-[14px] border bg-card p-6",
-        accent === "danger" ? "border-[#B3261E]/30" : "border-border",
+        accent === "danger" ? "border-[var(--danger)]/30" : "border-border",
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-4">

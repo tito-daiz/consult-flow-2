@@ -23,6 +23,7 @@ import { HeadCsmDashboard } from "@/components/head-csm-dashboard";
 import { WeeklySummary } from "@/components/weekly-summary";
 import { studentsByCoach, studentsByCsm } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
+import { publicConfig } from "@/lib/config";
 import type { AuthRole } from "@/lib/auth";
 
 export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: string | undefined }) {
@@ -34,10 +35,14 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
   const [showAutomation, setShowAutomation] = useState(false);
 
   const scopedStudents = useMemo(() => {
-    if (role === "leadership") return state.students;
-    if (role === "coach" && staffId) return studentsByCoach(state.students, staffId);
-    if (role === "csm" && staffId) return studentsByCsm(state.students, staffId);
-    return state.students;
+    const all = (() => {
+      if (role === "leadership") return state.students;
+      if (role === "coach" && staffId) return studentsByCoach(state.students, staffId);
+      if (role === "csm" && staffId) return studentsByCsm(state.students, staffId);
+      return state.students;
+    })();
+    // Filter out test/demo students in production views.
+    return publicConfig.isStaging ? all : all.filter((s) => !s.isTest);
   }, [state.students, role, staffId]);
 
   if (role === "coach" && staffId) {
@@ -92,7 +97,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Manage team
             </button>
           )}
-          {role === "leadership" && (
+          {role === "leadership" && publicConfig.isStaging && (
             <button
               onClick={() => setShowAutomation(true)}
               className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
@@ -137,10 +142,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
           staffId={staffId}
         />
       )}
-      {tab === "coaches" && <CoachPerformance students={state.students} staff={state.staff} />}
-      {tab === "csms" && <CsmProductivity students={state.students} staff={state.staff} />}
-      {tab === "head-csm" && <HeadCsmDashboard students={state.students} staff={state.staff} />}
-      {tab === "weekly" && <WeeklySummary students={state.students} staff={state.staff} />}
+      {tab === "coaches" && <CoachPerformance students={scopedStudents} staff={state.staff} />}
+      {tab === "csms" && <CsmProductivity students={scopedStudents} staff={state.staff} />}
+      {tab === "head-csm" && <HeadCsmDashboard students={scopedStudents} staff={state.staff} />}
+      {tab === "weekly" && <WeeklySummary students={scopedStudents} staff={state.staff} />}
 
       {showOnboard && (
         <OnboardingModal

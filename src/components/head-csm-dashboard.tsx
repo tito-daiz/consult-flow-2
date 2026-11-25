@@ -80,7 +80,7 @@ export function HeadCsmDashboard({ students, staff }: { students: Student[]; sta
       {/* Pending approvals & escalations */}
       {(totals.pendingApprovals > 0 || totals.pendingEscalations > 0) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-[14px] border border-[#B3261E]/30 bg-[#B3261E]/5 p-5">
+          <div className="rounded-[14px] border border-[var(--danger)]/30 bg-[var(--danger)]/5 p-5">
             <h3 className="text-[13px] font-medium uppercase tracking-[0.08em] text-foreground">
               Pending approvals
             </h3>
@@ -91,7 +91,7 @@ export function HeadCsmDashboard({ students, staff }: { students: Student[]; sta
               Pause, coach change, extra coaching, discount, or refund requests awaiting a decision.
             </p>
           </div>
-          <div className="rounded-[14px] border border-[#B3261E]/30 bg-[#B3261E]/5 p-5">
+          <div className="rounded-[14px] border border-[var(--danger)]/30 bg-[var(--danger)]/5 p-5">
             <h3 className="text-[13px] font-medium uppercase tracking-[0.08em] text-foreground">
               Pending payment escalations
             </h3>
@@ -140,7 +140,7 @@ export function HeadCsmDashboard({ students, staff }: { students: Student[]; sta
                 </td>
                 <td className="py-2.5 pr-3">
                   {r.replyPromptsOpen > 0 ? (
-                    <span className="font-semibold text-[#B3261E]">{r.replyPromptsOpen}</span>
+                    <span className="font-semibold text-[var(--danger)]">{r.replyPromptsOpen}</span>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
@@ -182,7 +182,7 @@ function TotalCard({
     <div
       className={cn(
         "rounded-[14px] border bg-card p-5",
-        warn ? "border-[#B3261E]/30" : "border-border",
+        warn ? "border-[var(--danger)]/30" : "border-border",
       )}
     >
       <div className="flex items-center gap-2 text-muted-foreground">

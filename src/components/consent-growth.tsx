@@ -135,8 +135,8 @@ export function ConsentGrowthSection({
                     <span
                       className="inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium"
                       style={{
-                        backgroundColor: "color-mix(in oklab, #B3261E 10%, transparent)",
-                        color: "#B3261E",
+                        backgroundColor: "color-mix(in oklab, var(--danger) 10%, transparent)",
+                        color: "var(--danger)",
                       }}
                     >
                       <Lock className="h-3 w-3" strokeWidth={1.75} />
@@ -234,7 +234,7 @@ function ConsentRow({
               rec.status === "granted"
                 ? "text-[var(--signal)]"
                 : rec.status === "declined"
-                  ? "text-[#B3261E]"
+                  ? "text-[var(--danger)]"
                   : "text-muted-foreground",
             )}
             style={{
@@ -242,7 +242,7 @@ function ConsentRow({
                 rec.status === "granted"
                   ? "color-mix(in oklab, var(--signal) 12%, transparent)"
                   : rec.status === "declined"
-                    ? "color-mix(in oklab, #B3261E 8%, transparent)"
+                    ? "color-mix(in oklab, var(--danger) 8%, transparent)"
                     : "var(--secondary)",
             }}
           >
@@ -285,7 +285,7 @@ function ConsentRow({
         </button>
         <button
           onClick={() => onSet("declined", note || undefined)}
-          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B3261E]/40 px-3 py-2 text-[13px] font-medium text-[#B3261E] transition-colors hover:bg-[#B3261E]/8"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--danger)]/40 px-3 py-2 text-[13px] font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger)]/8"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.75} />
           Declined
@@ -498,7 +498,7 @@ function ReferralRow({
     pending: "var(--muted-foreground)",
     enrolled: "var(--signal)",
     paid: "var(--signal)",
-    not_enrolled: "#B3261E",
+    not_enrolled: "var(--danger)",
   };
   return (
     <div className="rounded-[8px] border border-border px-3.5 py-3">

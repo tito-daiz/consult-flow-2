@@ -271,7 +271,7 @@ function QueueRow({ item, onOpen }: { item: QueueItem; onOpen: () => void }) {
           className={cn(
             "mt-0.5 flex h-7 w-7 flex-none items-center justify-center rounded-[6px] border",
             isRed
-              ? "border-[#B3261E]/40 bg-[#B3261E]/8 text-[#B3261E]"
+              ? "border-[var(--danger)]/40 bg-[var(--danger)]/8 text-[var(--danger)]"
               : "border-border text-muted-foreground",
           )}
           aria-hidden
@@ -312,7 +312,7 @@ function HealthStat({
 }) {
   const dotStyle =
     dot === "red"
-      ? { backgroundColor: "#B3261E" }
+      ? { backgroundColor: "var(--danger)" }
       : dot === "amber"
         ? { border: "2px solid var(--muted-foreground)" }
         : { backgroundColor: "var(--signal)" };
@@ -543,7 +543,7 @@ function PaymentGroup({
 }) {
   const dot =
     tone === "red"
-      ? { backgroundColor: "#B3261E" }
+      ? { backgroundColor: "var(--danger)" }
       : tone === "amber"
         ? { border: "2px solid var(--muted-foreground)" }
         : { backgroundColor: "var(--muted-foreground)" };
@@ -569,7 +569,7 @@ function PaymentGroup({
               {item.overdueDays > 0 && (
                 <span
                   className="tabular-nums"
-                  style={{ color: tone === "red" ? "#B3261E" : undefined }}
+                  style={{ color: tone === "red" ? "var(--danger)" : undefined }}
                 >
                   {item.overdueDays}d overdue
                 </span>

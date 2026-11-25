@@ -50,7 +50,10 @@ export function CaseloadByPhase({ students }: { students: Student[] }) {
                 {g.yellow}
               </span>
               <span className="flex items-center gap-1 text-muted-foreground">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "#B3261E" }} />
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: "var(--danger)" }}
+                />
                 {g.red}
               </span>
             </div>

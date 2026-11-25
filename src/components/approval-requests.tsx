@@ -241,7 +241,11 @@ export function ApprovalRequestsSection({
                     style={{ color: "var(--signal)" }}
                   />
                 ) : (
-                  <XCircle className="h-4 w-4" strokeWidth={1.75} style={{ color: "#B3261E" }} />
+                  <XCircle
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--danger)" }}
+                  />
                 )}
                 <span className="text-[13px] font-semibold text-foreground">
                   {APPROVAL_TYPE_LABELS[a.type]}
@@ -251,7 +255,7 @@ export function ApprovalRequestsSection({
                     "rounded-[4px] px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.04em]",
                     a.status === "approved"
                       ? "bg-[var(--signal)]/15 text-[var(--signal)]"
-                      : "bg-[#B3261E]/10 text-[#B3261E]",
+                      : "bg-[var(--danger)]/10 text-[var(--danger)]",
                   )}
                 >
                   {a.status}
@@ -340,7 +344,7 @@ function DecideForm({
             setNote("");
             setOpen(false);
           }}
-          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B3261E]/40 px-4 py-2.5 text-[14px] font-medium text-[#B3261E] transition-colors hover:bg-[#B3261E]/8"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--danger)]/40 px-4 py-2.5 text-[14px] font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger)]/8"
         >
           <XCircle className="h-4 w-4" strokeWidth={1.75} />
           Decline

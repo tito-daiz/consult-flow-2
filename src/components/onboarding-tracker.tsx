@@ -117,7 +117,7 @@ function StepIcon({ status, onTime }: { status: OnboardingStepState["status"]; o
     );
   }
   if (status === "late") {
-    return <AlertTriangle className="h-5 w-5 text-[#B3261E]" strokeWidth={1.75} />;
+    return <AlertTriangle className="h-5 w-5 text-[var(--danger)]" strokeWidth={1.75} />;
   }
   if (status === "waiting") {
     return <Circle className="h-5 w-5 text-border" strokeWidth={1.75} />;
@@ -138,7 +138,7 @@ function StepMeta({ step }: { step: OnboardingStepState }) {
               minute: "2-digit",
             })
           : ""}
-        {step.onTime === false && <span className="ml-1.5 text-[#B3261E]">· late</span>}
+        {step.onTime === false && <span className="ml-1.5 text-[var(--danger)]">· late</span>}
       </p>
     );
   }
@@ -146,7 +146,7 @@ function StepMeta({ step }: { step: OnboardingStepState }) {
     const mins = step.minutesLate ?? 0;
     const hrs = Math.round(mins / 60);
     return (
-      <p className="mt-0.5 text-[12px] font-medium text-[#B3261E]">
+      <p className="mt-0.5 text-[12px] font-medium text-[var(--danger)]">
         {hrs > 0 ? `${hrs}h overdue` : `${mins}m overdue`}
       </p>
     );

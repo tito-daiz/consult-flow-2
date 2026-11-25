@@ -93,7 +93,7 @@ function CallRow({
       className={cn(
         "rounded-[10px] border p-4 transition-colors",
         status === "late"
-          ? "border-[#B3261E]/40 bg-[#B3261E]/5"
+          ? "border-[var(--danger)]/40 bg-[var(--danger)]/5"
           : status === "done"
             ? "border-border bg-secondary/30"
             : "border-border bg-card",
@@ -303,7 +303,7 @@ const STATUS_META: Record<
   late: {
     icon: AlertCircle,
     label: "Overdue",
-    iconClass: "border-[#B3261E]/40 text-[#B3261E]",
-    badgeClass: "bg-[#B3261E]/10 text-[#B3261E]",
+    iconClass: "border-[var(--danger)]/40 text-[var(--danger)]",
+    badgeClass: "bg-[var(--danger)]/10 text-[var(--danger)]",
   },
 };

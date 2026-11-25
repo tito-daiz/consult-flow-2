@@ -101,7 +101,9 @@ function StudentFollowupCard({
           <span
             className={cn(
               "rounded-[6px] px-2 py-0.5 text-[12px] font-medium",
-              gaps >= 2 ? "bg-[#B3261E]/10 text-[#B3261E]" : "bg-secondary text-foreground",
+              gaps >= 2
+                ? "bg-[var(--danger)]/10 text-[var(--danger)]"
+                : "bg-secondary text-foreground",
             )}
           >
             {gaps} reply gap{gaps !== 1 ? "s" : ""}
@@ -167,7 +169,7 @@ function FollowupRow({
       className={cn(
         "rounded-[10px] border p-4",
         followup.status === "no_reply"
-          ? "border-[#B3261E]/30 bg-[#B3261E]/5"
+          ? "border-[var(--danger)]/30 bg-[var(--danger)]/5"
           : followup.status === "replied"
             ? "border-border bg-secondary/20"
             : "border-border bg-card",
@@ -300,7 +302,7 @@ function FollowupRow({
                     setNote("");
                     toast.success("Marked as no reply");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B3261E]/40 bg-[#B3261E]/8 px-3 py-2 text-[13px] font-medium text-[#B3261E] transition-colors hover:bg-[#B3261E]/15"
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--danger)]/40 bg-[var(--danger)]/8 px-3 py-2 text-[13px] font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger)]/15"
                 >
                   <XCircle className="h-4 w-4" strokeWidth={1.75} />
                   No reply
@@ -339,8 +341,8 @@ const STATUS_META: Record<
   no_reply: {
     icon: XCircle,
     label: "No reply",
-    iconClass: "border-[#B3261E]/40 text-[#B3261E]",
-    badgeClass: "bg-[#B3261E]/10 text-[#B3261E]",
+    iconClass: "border-[var(--danger)]/40 text-[var(--danger)]",
+    badgeClass: "bg-[var(--danger)]/10 text-[var(--danger)]",
   },
 };
 

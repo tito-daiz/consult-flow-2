@@ -395,6 +395,9 @@ export interface Student {
    *  signals (auto-blocked for Yellow/Red), and referrals with the 1.5%
    *  reward calculated for Finance. Stored as JSONB. */
   consentGrowth?: import("./consent-growth").ConsentGrowth | undefined;
+  /** Whether this is a test/demo student (excluded from production views).
+   *  Set when onboarding a demo account; real students have this false/undefined. */
+  isTest?: boolean | undefined;
 }
 
 /** Graduation report (guidebook item 19): a before/after summary drafted

@@ -81,7 +81,11 @@ export function PaymentEscalationCard({
     return (
       <div className="rounded-[14px] border border-border bg-card p-6">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5" style={{ color: "#B3261E" }} strokeWidth={1.75} />
+          <AlertTriangle
+            className="h-5 w-5"
+            style={{ color: "var(--danger)" }}
+            strokeWidth={1.75}
+          />
           <div className="section-label">Payment escalation · Day 7</div>
         </div>
         <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
@@ -97,7 +101,7 @@ export function PaymentEscalationCard({
                   ? "bg-secondary text-muted-foreground"
                   : esc.status === "approved"
                     ? "bg-[var(--signal)]/15 text-[var(--signal)]"
-                    : "bg-[#B3261E]/10 text-[#B3261E]",
+                    : "bg-[var(--danger)]/10 text-[var(--danger)]",
               )}
             >
               {esc.status}
@@ -132,7 +136,7 @@ export function PaymentEscalationCard({
               </button>
               <button
                 onClick={() => void decidePaymentEscalation(student.id, "declined", currentStaffId)}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#B3261E]/40 px-4 py-2.5 text-[14px] font-medium text-[#B3261E] transition-colors hover:bg-[#B3261E]/8"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--danger)]/40 px-4 py-2.5 text-[14px] font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger)]/8"
               >
                 <XCircle className="h-4 w-4" strokeWidth={1.75} />
                 Decline
@@ -182,7 +186,7 @@ export function PaymentEscalationCard({
   return (
     <div className="rounded-[14px] border border-border bg-card p-6">
       <div className="flex items-center gap-2">
-        <AlertTriangle className="h-5 w-5" style={{ color: "#B3261E" }} strokeWidth={1.75} />
+        <AlertTriangle className="h-5 w-5" style={{ color: "var(--danger)" }} strokeWidth={1.75} />
         <div className="section-label">Payment escalation · Day 7</div>
       </div>
       <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">

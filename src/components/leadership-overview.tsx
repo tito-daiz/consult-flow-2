@@ -188,13 +188,13 @@ function PendingRefundAlerts({ students, staff }: { students: Student[]; staff: 
             <button
               key={s.id}
               onClick={() => void navigate({ to: "/ops/student/$id", params: { id: s.id } })}
-              className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[#B3261E]/20 bg-[#B3261E]/5 px-3 py-2.5 text-left transition-colors hover:bg-[#B3261E]/10"
+              className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--danger)]/20 bg-[var(--danger)]/5 px-3 py-2.5 text-left transition-colors hover:bg-[var(--danger)]/10"
             >
               <div className="flex items-center gap-3">
                 <AlertTriangle
                   className="h-4 w-4 shrink-0"
                   strokeWidth={1.75}
-                  style={{ color: "#B3261E" }}
+                  style={{ color: "var(--danger)" }}
                 />
                 <div>
                   <div className="text-sm font-semibold text-foreground">{s.name}</div>
