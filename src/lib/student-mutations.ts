@@ -1,4 +1,4 @@
-import type { Student, CallOutcome, ProgressRating } from "./types";
+import type { Student, CallOutcome, ProgressRating, ProgramStatus } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
 import { slotToIso } from "./demo-store";
@@ -318,13 +318,11 @@ export function mutateResolveCoachFlag(s: Student, resolutionNote?: string): Stu
   };
 }
 
-export function mutateSetProgramStatus(
-  s: Student,
-  status: "active" | "paused",
-  until?: string,
-): Student {
+export function mutateSetProgramStatus(s: Student, status: ProgramStatus, until?: string): Student {
   let weekStartedDate = s.weekStartedDate;
-  if (status === "paused" && until) {
+  // Paused statuses shift the week-start forward by the pause duration so
+  // "days on current week" doesn't accumulate while paused.
+  if ((status === "paused" || status === "paused_payment") && until) {
     const pauseDays = Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
     weekStartedDate = new Date(
       new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
@@ -333,7 +331,8 @@ export function mutateSetProgramStatus(
   return {
     ...s,
     programStatus: status,
-    pausedUntil: status === "paused" ? (until ?? undefined) : undefined,
+    pausedUntil:
+      status === "paused" || status === "paused_payment" ? (until ?? undefined) : undefined,
     weekStartedDate,
   };
 }

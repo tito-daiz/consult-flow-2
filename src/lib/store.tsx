@@ -19,7 +19,7 @@ import {
   simulateEnrollmentFn,
   onboardStaffFn,
 } from "./data-write.functions";
-import type { Student, Staff, CallOutcome, ProgressRating } from "./types";
+import type { Student, Staff, CallOutcome, ProgressRating, ProgramStatus } from "./types";
 import type { OnboardingPayload, OnboardingResult, OnboardingStatus } from "./onboarding";
 import type { CoachWeekContent } from "./types";
 
@@ -110,11 +110,7 @@ interface StoreCtx {
   manualUnlockHomework: (studentId: string, week: number, reason: string) => Promise<void>;
   setCoachFlag: (studentId: string, note: string, coachId: string) => Promise<void>;
   resolveCoachFlag: (studentId: string, resolutionNote?: string) => Promise<void>;
-  setProgramStatus: (
-    studentId: string,
-    status: "active" | "paused",
-    until?: string,
-  ) => Promise<void>;
+  setProgramStatus: (studentId: string, status: ProgramStatus, until?: string) => Promise<void>;
   setAnnouncement: (text: string, activeUntil: string) => Promise<void>;
   clearAnnouncement: () => Promise<void>;
   requestPause: (studentId: string, reason: string, resumeDate: string) => Promise<void>;

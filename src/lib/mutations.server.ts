@@ -2,7 +2,13 @@
 // to a Student and returns the next Student. Imported by data-write.functions.ts
 // so the server function stays a thin wrapper.
 
-import type { Student, CallOutcome, ProgressRating, OnboardingStatus } from "./types";
+import type {
+  Student,
+  CallOutcome,
+  ProgressRating,
+  OnboardingStatus,
+  ProgramStatus,
+} from "./types";
 import {
   mutateBookCoachingCall,
   mutateSubmitHomework,
@@ -93,7 +99,7 @@ export function applyMutation(
     case "setProgramStatus":
       return mutateSetProgramStatus(
         student,
-        p["status"] as "active" | "paused",
+        p["status"] as ProgramStatus,
         p["until"] as string | undefined,
       );
     case "requestPause":

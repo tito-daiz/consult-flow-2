@@ -25,6 +25,7 @@ import type {
   SignalKey,
   SignalLevel,
 } from "./types";
+import { isProgramPaused } from "./types";
 import { daysSince } from "./demo-store";
 import { STALLED_AMBER_DAYS, STALLED_RED_DAYS, timeRequestOverdue } from "./metrics";
 
@@ -175,7 +176,7 @@ export function computeHealth(s: Student): {
   reason: string;
   signals: HealthSignals;
 } {
-  if (s.programStatus === "paused") {
+  if (isProgramPaused(s)) {
     return {
       status: "Paused",
       reason: "Program paused",

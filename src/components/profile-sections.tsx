@@ -24,11 +24,14 @@ export function ProfileHeader({ student }: { student: Student }) {
 
 export function SpecialStates({ student, csm }: { student: Student; csm?: Staff | undefined }) {
   const csmFirst = csm?.name.split(" ")[0] ?? "CSM";
+  const isPaused = student.programStatus === "paused" || student.programStatus === "paused_payment";
   return (
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-      {student.programStatus === "paused" && student.pausedUntil && (
+      {isPaused && student.pausedUntil && (
         <StateDot
-          label={`Paused until ${new Date(student.pausedUntil).toLocaleDateString(undefined, {
+          label={`${student.programStatus === "paused_payment" ? "Paused (payment)" : "Paused"} until ${new Date(
+            student.pausedUntil,
+          ).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
           })}`}

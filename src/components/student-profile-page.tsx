@@ -24,6 +24,7 @@ import {
   InterventionSection,
   SharedInterventionsSection,
 } from "@/components/profile-actions";
+import { ProgramJourneySelector } from "@/components/program-journey-selector";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -62,6 +63,8 @@ export function StudentProfilePage({
       <ProfileHeader student={student} />
 
       <OnboardingStatusBlock student={student} />
+
+      {(isCsm || isCoach) && <ProgramJourneySelector student={student} role={role} />}
 
       <GoalBlock student={student} />
 

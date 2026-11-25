@@ -1,4 +1,7 @@
 import type { Student } from "./types";
+// isProgramPaused not needed here — applyDecidePauseRequest sets "paused"
+// (approved request) which is correct. Payment pauses are set by the Day 7
+// escalation flow, not the pause-request flow.
 
 /**
  * Pure mutation helpers for Level 2 pause-request / onboarding flows.

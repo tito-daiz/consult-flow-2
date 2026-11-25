@@ -82,8 +82,107 @@ export interface Win {
   at: string;
 }
 
-/** Program lifecycle status, shared by the portal and the CSM dashboard. */
-export type ProgramStatus = "active" | "paused" | "complete";
+/**
+ * Program lifecycle status — the guidebook's distinct journeys.
+ * "active" and "additional_support" are in-program (count toward active
+ * totals); "paused" and "paused_payment" are paused (excluded from active
+ * health counts); "graduated", "cancelled_refunded", and "complete" are
+ * exited (excluded from active counts entirely).
+ */
+export type ProgramStatus =
+  | "active"
+  | "paused"
+  | "paused_payment"
+  | "graduated"
+  | "additional_support"
+  | "cancelled_refunded"
+  | "complete";
+
+export const PROGRAM_STATUS_LABELS: Record<ProgramStatus, string> = {
+  active: "Active",
+  paused: "Paused (approved request)",
+  paused_payment: "Paused (payment)",
+  graduated: "Graduated",
+  additional_support: "Additional support (3 months)",
+  cancelled_refunded: "Cancelled / refunded",
+  complete: "Complete",
+};
+
+export interface ProgramStatusEffect {
+  /** Whether the private WhatsApp group stays open. */
+  groupOpen: boolean;
+  /** Whether the student keeps community group access. */
+  communityAccess: boolean;
+  /** Whether the student keeps portal access. */
+  portalAccess: boolean;
+  /** Short description of what this status means. */
+  description: string;
+}
+
+export const PROGRAM_STATUS_EFFECTS: Record<ProgramStatus, ProgramStatusEffect> = {
+  active: {
+    groupOpen: true,
+    communityAccess: true,
+    portalAccess: true,
+    description: "In the 12-week program.",
+  },
+  paused: {
+    groupOpen: true,
+    communityAccess: true,
+    portalAccess: true,
+    description: "Paused by approved request. Portal and group stay open.",
+  },
+  paused_payment: {
+    groupOpen: true,
+    communityAccess: false,
+    portalAccess: true,
+    description:
+      "Paused for payment. Private group stays open; community access removed by the VA.",
+  },
+  graduated: {
+    groupOpen: false,
+    communityAccess: true,
+    portalAccess: false,
+    description: "Graduated. Private group closed; community access stays; portal closed.",
+  },
+  additional_support: {
+    groupOpen: true,
+    communityAccess: true,
+    portalAccess: true,
+    description: "3-month additional support. Group and portal stay open; progress continues.",
+  },
+  cancelled_refunded: {
+    groupOpen: false,
+    communityAccess: false,
+    portalAccess: false,
+    description: "Cancelled or refunded. All access closed.",
+  },
+  complete: {
+    groupOpen: false,
+    communityAccess: true,
+    portalAccess: false,
+    description: "Program complete. Portal closed; community access stays.",
+  },
+};
+
+/** Whether the student is in an active coaching phase (counts toward active totals). */
+export function isProgramActive(s: { programStatus: ProgramStatus }): boolean {
+  return s.programStatus === "active" || s.programStatus === "additional_support";
+}
+
+/** Whether the student is paused (excluded from active health counts). */
+export function isProgramPaused(s: { programStatus: ProgramStatus }): boolean {
+  return s.programStatus === "paused" || s.programStatus === "paused_payment";
+}
+
+/** Whether the student has exited the program (graduated, cancelled, or complete). */
+export function isProgramExited(s: { programStatus: ProgramStatus }): boolean {
+  return (
+    s.programStatus === "graduated" ||
+    s.programStatus === "cancelled_refunded" ||
+    s.programStatus === "complete"
+  );
+}
 
 /** A student's request for a different coaching-call time (Part B1). */
 export interface TimeRequest {

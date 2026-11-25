@@ -1,4 +1,5 @@
 import type { Student, Staff, HealthStatus, Announcement, HomeworkSubmission } from "./types";
+import { isProgramActive, isProgramPaused, isProgramExited, ProgramStatus } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { daysSince } from "./demo-store";
 
@@ -135,24 +136,33 @@ export function computeNextStep(s: Student, coachName: string, csmName: string):
     feedbackReady &&
     (!hw?.feedbackViewedAt || (hw?.feedbackAt && hw.feedbackViewedAt < hw.feedbackAt));
 
-  // --- 1. Paused ---
-  if (s.programStatus === "paused") {
+  // --- 1. Paused (approved or payment) ---
+  if (isProgramPaused(s)) {
     const until = s.pausedUntil
       ? new Date(s.pausedUntil).toLocaleDateString(undefined, { month: "short", day: "numeric" })
       : "a later date";
     return {
       state: "paused",
-      message: `Your program is paused until ${until}. Your work is saved.`,
+      message:
+        s.programStatus === "paused_payment"
+          ? `Your program is paused for payment. Your work is saved — once your instalment is settled, you'll pick right back up.`
+          : `Your program is paused until ${until}. Your work is saved.`,
       ctaLabel: `Message ${csmFirst}`,
       ctaTo: "/portal/support",
     };
   }
 
-  // --- 2. Complete ---
-  if (s.programStatus === "complete" || s.weeksCompleted >= TOTAL_WEEKS) {
+  // --- 2. Exited (graduated, cancelled, or complete) ---
+  if (isProgramExited(s) || s.weeksCompleted >= TOTAL_WEEKS) {
+    const msg =
+      s.programStatus === "graduated"
+        ? "You graduated. Welcome to the alumni community."
+        : s.programStatus === "additional_support"
+          ? "You're in additional support — your coach and CSM are still here."
+          : "You did it. All 12 weeks complete.";
     return {
       state: "complete",
-      message: "You did it. All 12 weeks complete.",
+      message: msg,
       ctaLabel: "View your program",
       ctaTo: "/portal/program",
     };
@@ -277,7 +287,7 @@ export interface HealthCounts {
 export function healthCounts(students: Student[]): HealthCounts {
   const c: HealthCounts = { green: 0, yellow: 0, red: 0, total: students.length };
   for (const s of students) {
-    if (s.programStatus === "paused") continue; // excluded
+    if (isProgramPaused(s) || isProgramExited(s)) continue; // excluded from G/Y/R
     if (s.healthStatus === "Green") c.green++;
     else if (s.healthStatus === "Yellow") c.yellow++;
     else if (s.healthStatus === "Red") c.red++;
@@ -286,11 +296,11 @@ export function healthCounts(students: Student[]): HealthCounts {
 }
 
 export function noActivity7d(students: Student[]) {
-  return students.filter((s) => s.programStatus !== "paused" && daysSince(s.lastActivityDate) >= 7);
+  return students.filter((s) => isProgramActive(s) && daysSince(s.lastActivityDate) >= 7);
 }
 
 export function pausedStudents(students: Student[]) {
-  return students.filter((s) => s.programStatus === "paused");
+  return students.filter((s) => isProgramPaused(s));
 }
 
 /* ------------------------------------------------------------------ */
@@ -343,8 +353,8 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
   const now = Date.now();
 
   for (const s of students) {
-    // Paused students: only the pause-ending reminder, nothing else.
-    if (s.programStatus === "paused") {
+    // Paused students (approved or payment): only the pause-ending reminder.
+    if (isProgramPaused(s)) {
       if (s.pausedUntil) {
         const daysUntilPauseEnds = (new Date(s.pausedUntil).getTime() - now) / 86400000;
         if (daysUntilPauseEnds <= 2 && daysUntilPauseEnds >= 0) {
@@ -365,6 +375,9 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
       }
       continue; // no other items for paused students
     }
+
+    // Exited students (graduated, cancelled, complete): no queue items.
+    if (isProgramExited(s)) continue;
 
     // Time-request overdue (CSM task, not a student health flag)
     if (timeRequestOverdue(s)) {
@@ -508,7 +521,7 @@ export interface CoachMetric {
 }
 
 export function coachMetrics(coach: Staff, students: Student[], all: Student[]): CoachMetric {
-  const mine = studentsByCoach(all, coach.id).filter((s) => s.programStatus !== "paused");
+  const mine = studentsByCoach(all, coach.id).filter((s) => isProgramActive(s));
   const active = mine.length;
   const hc = healthCounts(mine);
   const greenPct = active ? Math.round((hc.green / active) * 100) : 0;
@@ -554,7 +567,7 @@ export interface CsmMetric {
 }
 
 export function csmMetrics(csm: Staff, all: Student[]): CsmMetric {
-  const mine = studentsByCsm(all, csm.id).filter((s) => s.programStatus !== "paused");
+  const mine = studentsByCsm(all, csm.id).filter((s) => isProgramActive(s));
   const assigned = mine.length;
   const hc = healthCounts(mine);
   const pct = (n: number) => (assigned ? Math.round((n / assigned) * 100) : 0);
