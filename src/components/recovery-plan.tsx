@@ -63,6 +63,10 @@ export function RecoveryPlanSection({ student, staff }: { student: Student; staf
           cause: cause.trim() || undefined,
           ownerId: ownerId || undefined,
           isRecoveryPlan: true,
+        } as {
+          cause?: string;
+          ownerId?: string;
+          isRecoveryPlan?: boolean;
         },
       );
       setCause("");
