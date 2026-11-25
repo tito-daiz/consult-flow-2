@@ -196,7 +196,8 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
             ) : timeRequested ? (
               <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" strokeWidth={1.5} />
-                Time requested — your CSM will get back to you within 1 business day.
+                Time requested — your Customer Success Manager will get back to you within 1 business
+                day.
               </div>
             ) : (
               <div className="mt-4">
@@ -251,7 +252,9 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 <Lock className="h-4 w-4" strokeWidth={1.5} />
                 Book this week's coaching call to unlock submission.
                 {student.manualUnlock?.week === week && (
-                  <span className="ml-1">— or your CSM has unlocked it for you.</span>
+                  <span className="ml-1">
+                    — or your Customer Success Manager has unlocked it for you.
+                  </span>
                 )}
               </div>
             ) : homeworkSubmitted || alreadySubmitted ? (
@@ -325,7 +328,7 @@ function TimeRequestLink({
     return (
       <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-[13px] text-muted-foreground">
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-        Request sent. Your CSM will get back to you within 1 business day.
+        Request sent. Your Customer Success Manager will get back to you within 1 business day.
       </div>
     );
   }

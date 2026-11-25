@@ -4,6 +4,7 @@ import { Compass, ArrowRight, ChevronDown, Lock, CheckCircle2 } from "lucide-rea
 import { useAuth } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { bootstrapDemoAccounts, checkSeedStatus } from "@/lib/seed.functions";
+import { publicConfig } from "@/lib/config";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -241,46 +242,48 @@ function AuthPage() {
             Your progress is private to you and your coach.
           </p>
 
-          {/* One-time demo seeding (pilot only) */}
-          <div className="mt-6 border-t border-border pt-5">
-            <button
-              type="button"
-              onClick={() => setShowSeed((v) => !v)}
-              className="flex w-full items-center justify-between text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-              aria-expanded={showSeed}
-            >
-              <span>Pilot demo accounts</span>
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${showSeed ? "rotate-180" : ""}`}
-                strokeWidth={1.75}
-              />
-            </button>
-            {showSeed && (
-              <div className="mt-3 space-y-3">
-                <p className="text-[12px] text-muted-foreground">
-                  One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya, Priya,
-                  Ops Lead) in the real database so you can sign in and test. Password for all demo
-                  accounts is <span className="font-semibold text-foreground">DemoAcc2026</span>.
-                </p>
-                {seeded === false ? (
-                  <button
-                    type="button"
-                    onClick={handleSeed}
-                    disabled={busy}
-                    className="btn-secondary w-full"
-                  >
-                    Create demo accounts
-                  </button>
-                ) : seeded === true ? (
-                  <p className="text-[12px] text-foreground">
-                    Demo accounts are ready. Sign in with any demo email and password DemoAcc2026.
+          {/* One-time demo seeding (pilot/staging only — hidden in production) */}
+          {publicConfig.isStaging && (
+            <div className="mt-6 border-t border-border pt-5">
+              <button
+                type="button"
+                onClick={() => setShowSeed((v) => !v)}
+                className="flex w-full items-center justify-between text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                aria-expanded={showSeed}
+              >
+                <span>Pilot demo accounts</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${showSeed ? "rotate-180" : ""}`}
+                  strokeWidth={1.75}
+                />
+              </button>
+              {showSeed && (
+                <div className="mt-3 space-y-3">
+                  <p className="text-[12px] text-muted-foreground">
+                    One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya, Priya,
+                    Ops Lead) in the real database so you can sign in and test. Password for all demo
+                    accounts is <span className="font-semibold text-foreground">DemoAcc2026</span>.
                   </p>
-                ) : (
-                  <p className="text-[12px] text-muted-foreground">Checking…</p>
-                )}
-              </div>
-            )}
-          </div>
+                  {seeded === false ? (
+                    <button
+                      type="button"
+                      onClick={handleSeed}
+                      disabled={busy}
+                      className="btn-secondary w-full"
+                    >
+                      Create demo accounts
+                    </button>
+                  ) : seeded === true ? (
+                    <p className="text-[12px] text-foreground">
+                      Demo accounts are ready. Sign in with any demo email and password DemoAcc2026.
+                    </p>
+                  ) : (
+                    <p className="text-[12px] text-muted-foreground">Checking…</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <p className="mt-6 text-center text-[13px] text-muted-foreground">© 2026 Khallek Msaytar</p>
       </div>

@@ -2,13 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Video, CalendarPlus, ArrowRight, ChevronRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
-
-const CSM_SLOTS = [
-  "Tomorrow · 10:00 AM",
-  "Tomorrow · 2:00 PM",
-  "Friday · 11:00 AM",
-  "Friday · 3:30 PM",
-];
+import { BookingSlots } from "@/components/booking-slots";
+import { csmCalendarId } from "@/lib/config";
 
 const initials = (name: string) =>
   name
@@ -18,12 +13,12 @@ const initials = (name: string) =>
     .join("");
 
 export function SessionsPage({ studentId }: { studentId: string }) {
-  const { getStudent, state } = useStore();
+  const { getStudent, state, bookCsmCall } = useStore();
   const student = getStudent(studentId);
   if (!student) return <div className="text-muted-foreground">Student not found.</div>;
 
   const csm = state.staff.find((s) => s.id === student.csmId);
-  const csmFirst = csm?.name.split(" ")[0] ?? "your CSM";
+  const csmFirst = csm?.name.split(" ")[0] ?? "your Customer Success Manager";
   const coach = state.staff.find((s) => s.id === student.coachId);
 
   // Build a unified list of ALL upcoming calls (coaching + support)
@@ -126,7 +121,7 @@ export function SessionsPage({ studentId }: { studentId: string }) {
           )}
         </div>
 
-        {/* Book a support call */}
+        {/* Book a support call — real availability from the CSM's calendar */}
         <div className="rounded-[14px] border border-border bg-card p-6">
           <div className="section-label">BOOK A SUPPORT CALL</div>
           <div className="mt-4 flex items-center gap-3">
@@ -141,14 +136,15 @@ export function SessionsPage({ studentId }: { studentId: string }) {
             </div>
           </div>
           <p className="mt-3 text-[15px] text-muted-foreground">
-            Book a support call any time, whatever week you're on.
+            Book a support call any time, whatever week you're on. Pick a time below.
           </p>
-          <div className="mt-4 space-y-2">
-            {CSM_SLOTS.map((slot) => (
-              <a key={slot} href="#" className="btn-secondary tabular-nums">
-                {slot}
-              </a>
-            ))}
+          <div className="mt-4">
+            <BookingSlots
+              student={student}
+              week={student.currentWeek}
+              calendarId={csm ? csmCalendarId(csm.id) : undefined}
+              onBook={(slot) => bookCsmCall(studentId, student.currentWeek, slot)}
+            />
           </div>
         </div>
       </div>

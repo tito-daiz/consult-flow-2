@@ -118,6 +118,15 @@ export const publicConfig = {
 
   /** Default max students per coach (overridable per coach via Staff.maxStudents). */
   defaultMaxStudents: Number(optionalEnv("VITE_DEFAULT_MAX_STUDENTS", "15")),
+
+  /** Whether the app is running in a staging/preview environment (not production).
+   *  Controls visibility of pilot-only tooling: the demo-account seeding panel
+   *  on the login page and the automation test panel. Defaults to true so the
+   *  pilot tooling stays visible in preview; set VITE_IS_STAGING=false (or
+   *  VITE_ENV=production) to hide it in production. */
+  isStaging:
+    optionalEnv("VITE_ENV", "staging") !== "production" &&
+    optionalEnv("VITE_IS_STAGING", "true") === "true",
 } as const;
 
 /**

@@ -28,7 +28,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
   const csm = state.staff.find((s) => s.id === student.csmId);
   const content = getWeekContent(student.currentWeek);
   const firstName = student.name.split(" ")[0] ?? student.name;
-  const csmFirst = csm?.name.split(" ")[0] ?? "your CSM";
+  const csmFirst = csm?.name.split(" ")[0] ?? "your Customer Success Manager";
   const next = computeNextStep(student, coach?.name ?? "", csm?.name ?? "");
 
   // Full first-login onboarding — replaces the dashboard until finished.

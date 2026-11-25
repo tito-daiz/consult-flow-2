@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BookOpen, Calendar, LifeBuoy } from "lucide-react";
+import { Home, BookOpen, Calendar, LifeBuoy, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -7,6 +7,7 @@ const NAV = [
   { to: "/portal/program", label: "Program", icon: BookOpen },
   { to: "/portal/sessions", label: "Sessions", icon: Calendar },
   { to: "/portal/support", label: "Support", icon: LifeBuoy },
+  { to: "/portal/account", label: "Settings", icon: Settings },
 ] as const;
 
 export function PortalNav() {

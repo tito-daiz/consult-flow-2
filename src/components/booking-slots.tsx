@@ -19,10 +19,13 @@ export function BookingSlots({
   student,
   week,
   onBook,
+  calendarId,
 }: {
   student: Student;
   week: number;
   onBook: (slot: string, videoLink?: string) => void;
+  /** Calendar to book against. Defaults to the round-robin coaching calendar. */
+  calendarId?: string;
 }) {
   const [slots, setSlots] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +37,7 @@ export function BookingSlots({
     setError(null);
     const now = Date.now();
     fetchCalendarFreeSlots(
-      publicConfig.roundRobinCalendarId,
+      calendarId ?? publicConfig.roundRobinCalendarId,
       now,
       now + 14 * 86400000,
       student.timezone,
@@ -65,7 +68,7 @@ export function BookingSlots({
       const [firstName, ...rest] = student.name.split(" ");
       const res = await submitCalendarBooking({
         locationId: publicConfig.locationId,
-        calendarId: publicConfig.roundRobinCalendarId,
+        calendarId: calendarId ?? publicConfig.roundRobinCalendarId,
         firstName: firstName ?? student.name,
         lastName: rest.join(" ") || "—",
         email: student.email,

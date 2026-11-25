@@ -9,7 +9,7 @@
 
 import type { Student } from "./types";
 import { isProgramPaused, isProgramExited } from "./types";
-import { timeRequestOverdue } from "./metrics";
+import { timeRequestOverdue, coachReviewOverdue, FEEDBACK_TURNAROUND_HOURS } from "./metrics";
 import { csmCallDue } from "./csm-calls";
 import { computeOnboardingTracker } from "./onboarding-tracker";
 
@@ -25,7 +25,8 @@ export type QueueKind =
   | "yellow"
   | "followup-draft"
   | "followup-reply-due"
-  | "onboarding-late";
+  | "onboarding-late"
+  | "coach-review-overdue";
 
 export interface QueueItem {
   id: string;
