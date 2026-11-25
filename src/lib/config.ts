@@ -135,6 +135,19 @@ export const publicConfig = {
     optionalEnv("VITE_ATTENDANCE_SCOPE", "individual") === "individual_and_group"
       ? "individual_and_group"
       : "individual",
+
+  /** Multi-program support (audit item A23): a comma-separated list of
+   *  program keys with display names, e.g.
+   *  `khallek_msaytar=Khallek Msaytar,career_boost=Career Boost`.
+   *  The first entry is the default program. When only one program is
+   *  configured (the default), the program switcher is hidden. */
+  programs: parseProgramMap(optionalEnv("VITE_PROGRAMS", "khallek_msaytar=Khallek Msaytar")),
+
+  /** The default program key (first in the list). New students without an
+   *  explicit program are assigned to this one. */
+  defaultProgramKey:
+    parseProgramMap(optionalEnv("VITE_PROGRAMS", "khallek_msaytar=Khallek Msaytar"))[0]?.key ??
+    "khallek_msaytar",
 } as const;
 
 /**
@@ -175,4 +188,18 @@ function parseCsmCalendarMap(raw: string): Record<string, string> {
     if (key && val) out[key.trim()] = val.trim();
   }
   return out;
+}
+
+/** Parse `key=Display Name,key2=Name 2` into an ordered program list. */
+function parseProgramMap(raw: string): { key: string; name: string }[] {
+  if (!raw) return [{ key: "khallek_msaytar", name: "Khallek Msaytar" }];
+  return raw
+    .split(",")
+    .map((pair) => {
+      const [key, ...rest] = pair.split("=");
+      const k = (key ?? "").trim();
+      const name = rest.join("=").trim();
+      return { key: k, name: name || k };
+    })
+    .filter((p) => p.key);
 }

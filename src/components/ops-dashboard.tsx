@@ -24,6 +24,7 @@ import { HeadCsmDashboard } from "@/components/head-csm-dashboard";
 import { WeeklySummary } from "@/components/weekly-summary";
 import { CsmScorecardPanel } from "@/components/csm-scorecard-panel";
 import { CoachEvaluationsPanel } from "@/components/coach-evaluations-panel";
+import { MorningSweepPanel } from "@/components/morning-sweep-panel";
 import { studentsByCoach, studentsByCsm } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import { publicConfig } from "@/lib/config";
@@ -32,10 +33,11 @@ import type { AuthRole } from "@/lib/auth";
 export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: string | undefined }) {
   const { state } = useStore();
   const navigate = useNavigate();
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState("sweep");
   const [showOnboard, setShowOnboard] = useState(false);
   const [showTeam, setShowTeam] = useState(false);
   const [showAutomation, setShowAutomation] = useState(false);
+  const [programFilter, setProgramFilter] = useState<string>("all");
 
   const scopedStudents = useMemo(() => {
     const all = (() => {
@@ -46,8 +48,11 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
       return state.students;
     })();
     // Filter out test/demo students in production views.
-    return publicConfig.isStaging ? all : all.filter((s) => !s.isTest);
-  }, [state.students, role, staffId]);
+    const noTest = publicConfig.isStaging ? all : all.filter((s) => !s.isTest);
+    // Multi-program filter (audit item A23): scope to the selected program.
+    if (programFilter === "all") return noTest;
+    return noTest.filter((s) => (s.programKey ?? publicConfig.defaultProgramKey) === programFilter);
+  }, [state.students, role, staffId, programFilter]);
 
   if ((role === "coach" || role === "head_coach") && staffId) {
     return <CoachWorkspace staffId={staffId} headCoach={role === "head_coach"} />;
@@ -60,6 +65,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
   const tabs =
     role === "leadership"
       ? [
+          { id: "sweep", label: "Morning Sweep", icon: <ClipboardList className="h-4 w-4" /> },
           { id: "overview", label: "Leadership Overview", icon: <Users className="h-4 w-4" /> },
           { id: "health", label: "Student Health", icon: <HeartPulse className="h-4 w-4" /> },
           { id: "coaches", label: "Coach Performance", icon: <Award className="h-4 w-4" /> },
@@ -89,6 +95,20 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {role === "leadership" && publicConfig.programs.length > 1 && (
+            <select
+              value={programFilter}
+              onChange={(e) => setProgramFilter(e.target.value)}
+              className="rounded-[6px] border border-border bg-card px-3 py-2.5 text-[14px] font-medium text-foreground"
+            >
+              <option value="all">All programs</option>
+              {publicConfig.programs.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
           {role === "leadership" && (
             <button
               onClick={() => void navigate({ to: "/ops/content" })}
@@ -143,6 +163,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
         ))}
       </div>
 
+      {tab === "sweep" && <MorningSweepPanel students={scopedStudents} staff={state.staff} />}
       {tab === "overview" && <LeadershipOverview students={scopedStudents} staff={state.staff} />}
       {tab === "health" && (
         <StudentHealth
