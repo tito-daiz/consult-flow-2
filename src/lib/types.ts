@@ -637,30 +637,11 @@ export interface Followup {
   note?: string | undefined;
 }
 
-/** One of the six mandatory CSM calls (Weeks 0, 2, 4, 7, 10, 12). */
-export interface CsmCall {
-  /** Which milestone week this call belongs to (0, 2, 4, 7, 10, 12). */
-  week: number;
-  /** "due" = not yet booked; "booked" = slot chosen; "done" = happened;
-   *  "late" = past its window without happening. */
-  status: "due" | "booked" | "done" | "late";
-  /** Human-readable slot label, e.g. "Tomorrow · 10:00 AM". */
-  slot?: string | undefined;
-  /** When the call was booked (ISO). */
-  bookedAt?: string | undefined;
-  /** When the call happened (ISO), set by the CSM. */
-  completedAt?: string | undefined;
-  /** Whether the call happened within its on-time window. */
-  onTime?: boolean | undefined;
-  /** Free-text notes the CSM recorded during/after the call. */
-  notes?: string | undefined;
-  /** Structured documentation form fields (guidebook section 04). */
-  docFields?: Record<string, string> | undefined;
-  /** The drafted Saudi Arabic follow-up message (from the template library). */
-  followupDraft?: string | undefined;
-  /** When the follow-up was sent (ISO), if the CSM marked it sent. */
-  followupSentAt?: string | undefined;
-}
+/** One of the six mandatory CSM calls (Weeks 0, 2, 4, 7, 10, 12).
+ *  Definition lives in ./csm-calls and is re-exported here so other modules
+ *  can keep importing it from ./types. */
+import type { CsmCall as CsmCallType } from "./csm-calls";
+export type CsmCall = CsmCallType;
 
 export interface WeekContent {
   week: number;

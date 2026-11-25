@@ -71,6 +71,7 @@ interface StoreCtx {
     videoLink?: string,
   ) => Promise<void>;
   bookCsmCall: (studentId: string, week: number, slot: string) => Promise<void>;
+  waiveCsmCall: (studentId: string, week: number, reason: string) => Promise<void>;
   completeCsmCall: (studentId: string, week: number, onTime: boolean) => Promise<void>;
   saveCallNotes: (
     studentId: string,

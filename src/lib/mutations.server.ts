@@ -57,6 +57,7 @@ import {
   mutateDecideAdditionalSupport,
   mutateEndAdditionalSupport,
 } from "./additional-support";
+import { waiveCsmCall } from "./csm-calls";
 import { mutateCreateVaTask, mutateCompleteVaTask } from "./va-tasks";
 import {
   mutateStartOffboarding,
@@ -197,6 +198,13 @@ export function applyMutation(
       return mutateBookCsmCall(student, p["week"] as number, p["slot"] as string);
     case "completeCsmCall":
       return mutateCompleteCsmCall(student, p["week"] as number, p["onTime"] as boolean);
+    case "waiveCsmCall":
+      return waiveCsmCall(
+        student,
+        p["week"] as number,
+        p["by"] as string,
+        p["reason"] as string,
+      );
     case "saveCallNotes":
       return mutateSaveCallNotes(student, p["week"] as number, {
         notes: p["notes"] as string,
