@@ -15,6 +15,7 @@ const initials = (name: string) =>
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   if (!user) {
@@ -41,10 +42,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <nav className="hidden items-center gap-1 sm:flex">
-              <StudentNavLink to="/portal" label="Home" />
-              <StudentNavLink to="/portal/program" label="Program" />
-              <StudentNavLink to="/portal/sessions" label="Sessions" />
-              <StudentNavLink to="/portal/support" label="Support" />
+              <StudentNavLink to="/portal" label={t("nav.home")} />
+              <StudentNavLink to="/portal/program" label={t("nav.program")} />
+              <StudentNavLink to="/portal/sessions" label={t("nav.sessions")} />
+              <StudentNavLink to="/portal/support" label={t("nav.support")} />
             </nav>
             <div className="flex items-center gap-3">
               <LanguageToggle variant="desktop" />
@@ -61,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={handleLogout}
                 className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                Sign out
+                {t("common.signOut")}
               </button>
             </div>
           </div>
@@ -75,10 +76,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
         {/* Mobile bottom nav */}
         <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center border-t border-border bg-card sm:hidden">
-          <StudentNavLink to="/portal" label="Home" />
-          <StudentNavLink to="/portal/program" label="Program" />
-          <StudentNavLink to="/portal/sessions" label="Sessions" />
-          <StudentNavLink to="/portal/support" label="Support" />
+          <StudentNavLink to="/portal" label={t("nav.home")} />
+          <StudentNavLink to="/portal/program" label={t("nav.program")} />
+          <StudentNavLink to="/portal/sessions" label={t("nav.sessions")} />
+          <StudentNavLink to="/portal/support" label={t("nav.support")} />
           <LanguageToggle variant="mobile" />
         </nav>
       </div>
@@ -96,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {PROGRAM_NAME}
             </span>
             <span className="ml-1 hidden text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground sm:inline">
-              Operations
+              {t("common.operations")}
             </span>
           </Link>
 
@@ -104,14 +105,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             {user.role === "leadership" && (
               <NavLink
                 to="/ops"
-                label="Command Center"
+                label={t("common.operations")}
                 icon={<BarChart3 className="h-4 w-4" strokeWidth={1.75} />}
               />
             )}
             {(user.role === "coach" || user.role === "csm") && (
               <NavLink
                 to="/ops"
-                label="My Students"
+                label={t("nav.home")}
                 icon={<MessageCircle className="h-4 w-4" strokeWidth={1.75} />}
               />
             )}
@@ -130,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={handleLogout}
                 className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                Sign out
+                {t("common.signOut")}
               </button>
             </div>
           </nav>

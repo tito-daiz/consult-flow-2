@@ -17,16 +17,17 @@ import {
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
+import { useI18n } from "@/lib/i18n";
 import type { WeekStatus, Student } from "@/lib/types";
 import { SubmittedState } from "@/components/submitted-state";
 import { BookingSlots } from "@/components/booking-slots";
 
-const STATUS_LABEL: Record<WeekStatus, string> = {
-  "Ready to Book": "Book your call",
-  "Call Booked": "Call booked",
-  "Homework Open": "Homework open",
-  "Homework Submitted": "Submitted",
-  Complete: "Complete",
+const STATUS_KEYS: Record<WeekStatus, string> = {
+  "Ready to Book": "week.status.readyToBook",
+  "Call Booked": "week.status.callBooked",
+  "Homework Open": "week.status.homeworkOpen",
+  "Homework Submitted": "week.status.submitted",
+  Complete: "week.status.complete",
 };
 
 export function WeekPage({ studentId, week }: { studentId: string; week: number }) {
@@ -39,11 +40,12 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
     requestCoachingTime,
     markFeedbackViewed,
   } = useStore();
+  const { t } = useI18n();
   const student = getStudent(studentId);
   const content = getWeekContent(week);
 
   if (!student) {
-    return <div className="text-muted-foreground">Student not found.</div>;
+    return <div className="text-muted-foreground">{t("common.notFound")}</div>;
   }
 
   const coach = state.staff.find((x) => x.id === student.coachId);
@@ -77,7 +79,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-        Back to program
+        {t("week.backToProgram")}
       </Link>
 
       {/* Block 1 — About this week */}
@@ -85,7 +87,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="section-label">
-              WEEK {week} OF {TOTAL_WEEKS}
+              {t("common.weekLabel")} {week} {t("common.ofLabel")} {TOTAL_WEEKS}
             </div>
             <h1 className="mt-2 font-display text-[24px] font-extrabold leading-tight text-foreground">
               {content.title}
@@ -95,20 +97,20 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
           {isCurrent && (
             <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--signal)" }} />
-              {STATUS_LABEL[student.weekStatus]}
+              {t(STATUS_KEYS[student.weekStatus])}
             </span>
           )}
         </div>
       </div>
 
       {locked ? (
-        <LockedNotice week={week} currentWeek={student.currentWeek} />
+        <LockedNotice week={week} currentWeek={student.currentWeek} t={t} />
       ) : (
         <>
           {/* Block 2 — Lesson */}
           {content.lesson && (
             <div className="week-in rounded-[14px] border border-border bg-card p-6">
-              <div className="section-label">LESSON</div>
+              <div className="section-label">{t("week.lessonLabel")}</div>
               {content.lesson.type === "video" && content.lesson.embedUrl ? (
                 <div className="mt-4 overflow-hidden rounded-[10px] border border-border">
                   <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
@@ -133,7 +135,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
           {/* Block 3 — Materials (one card, merged with resources) */}
           {(content.materials?.length || content.resources.length > 0) && (
             <div className="rounded-[14px] border border-border bg-card p-6">
-              <div className="section-label">MATERIALS</div>
+              <div className="section-label">{t("week.materialsLabel")}</div>
               <div className="mt-4 flex flex-wrap gap-2">
                 {content.materials?.map((m) => (
                   <a
@@ -166,21 +168,18 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
 
           {/* Block 4 — Book your coaching call */}
           <div className="rounded-[14px] border border-border bg-card p-6">
-            <div className="section-label">BOOK YOUR COACHING CALL</div>
+            <div className="section-label">{t("week.bookCallLabel")}</div>
             <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
-              Book this week's coaching call with{" "}
-              {(student.coachId && "your coach") || "your coach"}
+              {t("week.bookWithCoach")}{" "}
+              {(student.coachId && t("common.yourCoachLower")) || t("common.yourCoachLower")}
             </h2>
-            <p className="mt-2 text-[15px] text-muted-foreground">
-              This booking routes to your assigned coach. Booking it unlocks your homework
-              submission.
-            </p>
+            <p className="mt-2 text-[15px] text-muted-foreground">{t("week.routesToCoach")}</p>
 
             {student.bookedCall && student.bookedCall.week === week ? (
               <div className="mt-4 space-y-3">
                 <div className="flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
                   <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-                  Call booked — homework is now unlocked below.
+                  {t("week.callBooked")}
                 </div>
                 <a
                   href={student.bookedCall.videoLink}
@@ -189,15 +188,14 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                   className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
                 >
                   <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
-                  Join video call
+                  {t("sessions.joinVideoCall")}
                   <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
                 </a>
               </div>
             ) : timeRequested ? (
               <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" strokeWidth={1.5} />
-                Time requested — your Customer Success Manager will get back to you within 1
-                business day.
+                {t("week.timeRequested")}
               </div>
             ) : (
               <div className="mt-4">
@@ -210,6 +208,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                   onSubmitted={(preferred, note) =>
                     requestCoachingTime(studentId, week, preferred, note)
                   }
+                  t={t}
                 />
               </div>
             )}
@@ -218,14 +217,14 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
           {/* Shared call summary + recording — shown whenever the coach logs a
               shared summary or a recording link for this week */}
           {(sharedCallNote?.sharedSummary || sharedCallNote?.recordingUrl) && (
-            <SharedCallNote student={student} coachName={coach?.name} week={week} />
+            <SharedCallNote student={student} coachName={coach?.name} week={week} t={t} />
           )}
 
           {/* Block 5 — Your homework */}
           <div className="rounded-[14px] border border-border bg-card p-6">
-            <div className="section-label">YOUR HOMEWORK</div>
+            <div className="section-label">{t("week.homeworkLabel")}</div>
             <h2 className="mt-1 font-display text-[18px] font-bold leading-tight text-foreground">
-              Week {week} assignment
+              {t("common.week")} {week} {t("week.assignmentSuffix")}
             </h2>
 
             {/* The prompt + resources are always shown (Part A #5) */}
@@ -251,11 +250,9 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
             {!formUnlocked ? (
               <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                 <Lock className="h-4 w-4" strokeWidth={1.5} />
-                Book this week's coaching call to unlock submission.
+                {t("week.bookToUnlock")}
                 {student.manualUnlock?.week === week && (
-                  <span className="ml-1">
-                    — or your Customer Success Manager has unlocked it for you.
-                  </span>
+                  <span className="ml-1">{t("week.csmUnlocked")}</span>
                 )}
               </div>
             ) : homeworkSubmitted || alreadySubmitted ? (
@@ -271,6 +268,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                 studentId={studentId}
                 week={week}
                 onSubmit={(data) => submitHomework(studentId, week, data)}
+                t={t}
               />
             )}
           </div>
@@ -284,21 +282,23 @@ function SharedCallNote({
   student,
   coachName,
   week,
+  t,
 }: {
   student: Student;
   coachName: string | undefined;
   week: number;
+  t: (key: string, fallback?: string) => string;
 }) {
   const note = student.sessionNotes
     .filter((n) => n.week === week && (n.sharedSummary || n.recordingUrl))
     .sort((a, b) => b.at.localeCompare(a.at))[0];
   if (!note?.sharedSummary && !note?.recordingUrl) return null;
-  const coachFirst = coachName?.split(" ")[0] ?? "your coach";
+  const coachFirst = coachName?.split(" ")[0] ?? t("common.yourCoachLower");
   return (
     <div className="rounded-md border border-border bg-background p-4">
-      <div className="section-label">FROM YOUR CALL</div>
+      <div className="section-label">{t("week.fromYourCall")}</div>
       <h3 className="mt-1 font-display text-[16px] font-bold leading-tight text-foreground">
-        From your call with {coachFirst}
+        {t("week.fromCallWith")} {coachFirst}
       </h3>
       {note.recordingUrl && (
         <a
@@ -308,7 +308,7 @@ function SharedCallNote({
           className="mt-3 inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
         >
           <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
-          Watch the recording
+          {t("week.watchRecording")}
           <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
         </a>
       )}
@@ -331,8 +331,10 @@ function SharedCallNote({
 
 function TimeRequestLink({
   onSubmitted,
+  t,
 }: {
   onSubmitted: (preferred: string, note: string) => void;
+  t: (key: string, fallback?: string) => string;
 }) {
   const [open, setOpen] = useState(false);
   const [preferred, setPreferred] = useState("");
@@ -343,7 +345,7 @@ function TimeRequestLink({
     return (
       <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-[13px] text-muted-foreground">
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-        Request sent. Your Customer Success Manager will get back to you within 1 business day.
+        {t("week.requestSent")}
       </div>
     );
   }
@@ -354,7 +356,7 @@ function TimeRequestLink({
         onClick={() => setOpen(true)}
         className="mt-3 text-[13px] text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
       >
-        None of these work? Request another time
+        {t("week.noneWork")}
       </button>
     );
   }
@@ -371,7 +373,7 @@ function TimeRequestLink({
     >
       <div>
         <label className="mb-1 block text-sm font-medium text-foreground">
-          Preferred days/times
+          {t("week.preferredTimes")}
         </label>
         <input
           value={preferred}
@@ -382,7 +384,9 @@ function TimeRequestLink({
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-foreground">Note (optional)</label>
+        <label className="mb-1 block text-sm font-medium text-foreground">
+          {t("week.noteOptional")}
+        </label>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -392,29 +396,37 @@ function TimeRequestLink({
         />
       </div>
       <button type="submit" className="btn-primary w-full sm:w-auto">
-        Send request
+        {t("week.sendRequest")}
         <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
       </button>
     </form>
   );
 }
 
-function LockedNotice({ week, currentWeek }: { week: number; currentWeek: number }) {
+function LockedNotice({
+  week,
+  currentWeek,
+  t,
+}: {
+  week: number;
+  currentWeek: number;
+  t: (key: string, fallback?: string) => string;
+}) {
   return (
     <div className="rounded-[14px] border border-border bg-card p-12 text-center">
       <Lock className="mx-auto h-8 w-8 text-locked" strokeWidth={1.5} />
       <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">
-        Week {week} is locked
+        {t("common.week")} {week} {t("week.isLocked")}
       </h2>
       <p className="mt-2 text-[15px] text-muted-foreground">
-        Complete Week {currentWeek} first. You're currently on Week {currentWeek}.
+        {t("week.completeWeekFirst")} {currentWeek} {t("week.currentlyOn")} {currentWeek}.
       </p>
       <Link
         to="/portal/week/$week"
         params={{ week: String(currentWeek) }}
         className="btn-primary mt-6"
       >
-        Go to Week {currentWeek}
+        {t("week.goToWeek")} {currentWeek}
         <ChevronRight className="ml-1.5 h-4 w-4" strokeWidth={1.5} />
       </Link>
     </div>
@@ -425,6 +437,7 @@ function HomeworkForm({
   studentId,
   week,
   onSubmit,
+  t,
 }: {
   studentId: string;
   week: number;
@@ -434,6 +447,7 @@ function HomeworkForm({
     stuckOn: string;
     fileName?: string | undefined;
   }) => void;
+  t: (key: string, fallback?: string) => string;
 }) {
   const draftKey = `hw-draft-${studentId}-${week}`;
   const [written, setWritten] = useState("");
@@ -466,21 +480,21 @@ function HomeworkForm({
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!written && !link && !stuckOn) return;
-    const t = setTimeout(() => {
+    const t2 = setTimeout(() => {
       try {
         localStorage.setItem(draftKey, JSON.stringify({ written, link, stuckOn }));
       } catch {
         // ignore
       }
     }, 800);
-    return () => clearTimeout(t);
+    return () => clearTimeout(t2);
   }, [draftKey, written, link, stuckOn]);
 
   if (submitted) {
     return (
       <div className="state-fade mt-4 flex items-center gap-2 rounded-md border border-border border-l-[3px] border-l-primary bg-card px-4 py-3 text-sm font-medium text-foreground">
         <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
-        Submitted. Your coach will review it within 48 hours.
+        {t("week.submitted")}
       </div>
     );
   }
@@ -500,10 +514,8 @@ function HomeworkForm({
       }}
       className="mt-4 space-y-5"
     >
-      {restored && (
-        <p className="text-[13px] text-muted-foreground">Restored your draft from last time.</p>
-      )}
-      <Field label="Your written answer" required>
+      {restored && <p className="text-[13px] text-muted-foreground">{t("week.restoredDraft")}</p>}
+      <Field label={t("week.writtenAnswer")} required>
         <textarea
           value={written}
           onChange={(e) => setWritten(e.target.value)}
@@ -515,10 +527,10 @@ function HomeworkForm({
       </Field>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="File upload (documents/images)">
+        <Field label={t("week.fileUpload")}>
           <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-input bg-background px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:border-primary">
             <Upload className="h-4 w-4" strokeWidth={1.5} />
-            {fileName ?? "Choose a file"}
+            {fileName ?? t("week.chooseFile")}
             <input
               type="file"
               className="hidden"
@@ -526,7 +538,7 @@ function HomeworkForm({
             />
           </label>
         </Field>
-        <Field label="Link (Loom / Drive / YouTube — recommended for video)">
+        <Field label={t("week.linkLabel")}>
           <div className="relative">
             <LinkIcon
               className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -543,19 +555,19 @@ function HomeworkForm({
         </Field>
       </div>
 
-      <Field label="Anything you're stuck on?">
+      <Field label={t("week.stuckOn")}>
         <textarea
           value={stuckOn}
           onChange={(e) => setStuckOn(e.target.value)}
           rows={3}
-          placeholder="Optional — tell your coach what's blocking you."
+          placeholder={t("week.stuckPlaceholder")}
           className="w-full rounded-md border border-input bg-background px-3 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
         />
       </Field>
 
       <button type="submit" className="btn-primary w-full sm:w-auto">
         <Send className="mr-1.5 h-4 w-4" strokeWidth={1.5} />
-        Submit homework
+        {t("common.submitHomework")}
       </button>
     </form>
   );

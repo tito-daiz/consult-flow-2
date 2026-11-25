@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { BookingSlots } from "@/components/booking-slots";
 import { csmCalendarId } from "@/lib/config";
+import { useI18n } from "@/lib/i18n";
 
 const initials = (name: string) =>
   name
@@ -14,11 +15,12 @@ const initials = (name: string) =>
 
 export function SessionsPage({ studentId }: { studentId: string }) {
   const { getStudent, state, bookCsmCall } = useStore();
+  const { t } = useI18n();
   const student = getStudent(studentId);
-  if (!student) return <div className="text-muted-foreground">Student not found.</div>;
+  if (!student) return <div className="text-muted-foreground">{t("common.notFound")}</div>;
 
   const csm = state.staff.find((s) => s.id === student.csmId);
-  const csmFirst = csm?.name.split(" ")[0] ?? "your Customer Success Manager";
+  const csmFirst = csm?.name.split(" ")[0] ?? t("common.yourCsm");
   const coach = state.staff.find((s) => s.id === student.coachId);
 
   // Build a unified list of ALL upcoming calls (coaching + support)
@@ -36,8 +38,8 @@ export function SessionsPage({ studentId }: { studentId: string }) {
     upcoming.push({
       id: "booked-coaching",
       type: "coaching",
-      with: coach?.name ?? "your coach",
-      role: "Coach",
+      with: coach?.name ?? t("common.yourCoachLower"),
+      role: t("dash.coach"),
       week: student.bookedCall.week,
       slot: student.bookedCall.slot,
       videoLink: student.bookedCall.videoLink,
@@ -48,22 +50,19 @@ export function SessionsPage({ studentId }: { studentId: string }) {
     <div className="mx-auto w-full max-w-[1120px] px-5 py-8 sm:px-6">
       <div className="mb-6">
         <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground sm:text-[32px]">
-          Sessions
+          {t("sessions.title")}
         </h1>
-        <p className="mt-1.5 text-[15px] text-muted-foreground">
-          Your upcoming coaching calls and support bookings.
-        </p>
+        <p className="mt-1.5 text-[15px] text-muted-foreground">{t("sessions.subtitle")}</p>
       </div>
 
       <div className="space-y-6">
         {/* Upcoming calls — unified list */}
         <div className="rounded-[14px] border border-border bg-card p-6">
-          <div className="section-label">UPCOMING CALLS</div>
+          <div className="section-label">{t("sessions.upcoming")}</div>
           {upcoming.length === 0 ? (
             <div className="mt-4 space-y-3">
               <p className="text-[15px] text-muted-foreground">
-                No calls booked yet. Book your Week {student.currentWeek} coaching call to unlock
-                this week's homework, or book a support call with {csmFirst} anytime.
+                {t("sessions.noCallsYet")} {student.currentWeek} {t("sessions.noCallsYet2")}
               </p>
               <Link
                 to="/portal/week/$week"
@@ -71,7 +70,7 @@ export function SessionsPage({ studentId }: { studentId: string }) {
                 className="btn-primary"
               >
                 <CalendarPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                Book Week {student.currentWeek} coaching call
+                {t("sessions.bookWeek")} {student.currentWeek} {t("sessions.coachingCallShort")}
                 <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </Link>
             </div>
@@ -92,14 +91,14 @@ export function SessionsPage({ studentId }: { studentId: string }) {
                     <div>
                       <div className="text-[15px] font-semibold text-foreground">
                         {call.type === "coaching"
-                          ? `Coaching call${call.week ? ` — Week ${call.week}` : ""}`
-                          : "Support call"}
+                          ? `${t("sessions.coachingCall")}${call.week ? ` — ${t("common.week")} ${call.week}` : ""}`
+                          : t("sessions.supportCall")}
                       </div>
                       <div className="text-[13px] tabular-nums text-muted-foreground">
                         {call.slot}
                       </div>
                       <div className="text-[12px] text-muted-foreground">
-                        with {call.with} · {call.role}
+                        {t("sessions.with")} {call.with} · {call.role}
                       </div>
                     </div>
                   </div>
@@ -111,7 +110,7 @@ export function SessionsPage({ studentId }: { studentId: string }) {
                       className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:border-foreground"
                     >
                       <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                      Join video call
+                      {t("sessions.joinVideoCall")}
                       <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
                     </a>
                   )}
@@ -123,7 +122,7 @@ export function SessionsPage({ studentId }: { studentId: string }) {
 
         {/* Book a support call — real availability from the CSM's calendar */}
         <div className="rounded-[14px] border border-border bg-card p-6">
-          <div className="section-label">BOOK A SUPPORT CALL</div>
+          <div className="section-label">{t("sessions.bookSupport")}</div>
           <div className="mt-4 flex items-center gap-3">
             <div className="portal-avatar flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold">
               {csm ? initials(csm.name) : "—"}
@@ -132,12 +131,10 @@ export function SessionsPage({ studentId }: { studentId: string }) {
               <div className="font-display text-lg font-bold leading-tight text-foreground">
                 {csm?.name}
               </div>
-              <div className="text-[13px] text-muted-foreground">Customer Success Manager</div>
+              <div className="text-[13px] text-muted-foreground">{t("dash.csm")}</div>
             </div>
           </div>
-          <p className="mt-3 text-[15px] text-muted-foreground">
-            Book a support call any time, whatever week you're on. Pick a time below.
-          </p>
+          <p className="mt-3 text-[15px] text-muted-foreground">{t("sessions.bookAnytime")}</p>
           <div className="mt-4">
             <BookingSlots
               student={student}

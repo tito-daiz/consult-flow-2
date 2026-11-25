@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { metric1TrendString, resultsMetric1Label } from "@/lib/results";
 import { FirstLoginOnboarding } from "@/components/first-login-onboarding";
 import { StudentOutcomesCard } from "@/components/outcomes-log";
+import { useI18n } from "@/lib/i18n";
 import type { Student } from "@/lib/types";
 
 const initials = (name: string) =>
@@ -18,17 +19,18 @@ const initials = (name: string) =>
 
 export function PortalDashboard({ studentId }: { studentId: string }) {
   const { getStudent, state } = useStore();
+  const { t } = useI18n();
   const student = getStudent(studentId);
 
   if (!student) {
-    return <div className="text-muted-foreground">Student not found.</div>;
+    return <div className="text-muted-foreground">{t("common.notFound")}</div>;
   }
 
   const coach = state.staff.find((s) => s.id === student.coachId);
   const csm = state.staff.find((s) => s.id === student.csmId);
   const content = getWeekContent(student.currentWeek);
   const firstName = student.name.split(" ")[0] ?? student.name;
-  const csmFirst = csm?.name.split(" ")[0] ?? "your Customer Success Manager";
+  const csmFirst = csm?.name.split(" ")[0] ?? t("common.yourCsm");
   const next = computeNextStep(student, coach?.name ?? "", csm?.name ?? "");
 
   // Full first-login onboarding — replaces the dashboard until finished.
@@ -38,7 +40,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
         <section className="lime-band">
           <div className="mx-auto w-full max-w-[1120px] px-5 pb-10 pt-12 sm:px-6">
             <div className="section-label" style={{ color: "var(--ink-muted)" }}>
-              GETTING STARTED
+              {t("common.gettingStarted")}
             </div>
           </div>
         </section>
@@ -63,17 +65,17 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
       <section className="lime-band">
         <div className="mx-auto w-full max-w-[1120px] px-5 pb-12 pt-14 sm:px-6 sm:pb-12 sm:pt-14">
           <div className="section-label" style={{ color: "var(--ink-muted)" }}>
-            WEEK {student.currentWeek} OF {TOTAL_WEEKS}
+            {t("common.weekLabel")} {student.currentWeek} {t("common.ofLabel")} {TOTAL_WEEKS}
           </div>
           <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.05] text-foreground sm:text-[44px]">
-            Welcome back, {firstName}
+            {t("dash.welcomePrefix")} {firstName}
           </h1>
           {student.goal && (
             <p
               className="mt-2 text-[15px] text-foreground/80"
               style={{ color: "var(--ink-muted)" }}
             >
-              Your goal: {student.goal}
+              {t("dash.yourGoal")} {student.goal}
             </p>
           )}
 
@@ -97,7 +99,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
             })}
           </div>
           <p className="mt-3 text-sm tabular-nums" style={{ color: "var(--ink-muted)" }}>
-            {student.weeksCompleted} of {TOTAL_WEEKS} weeks complete
+            {student.weeksCompleted} {t("common.of")} {TOTAL_WEEKS} {t("dash.weeksComplete")}
           </p>
         </div>
       </section>
@@ -107,7 +109,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
         {/* Active announcement */}
         {announcement && (
           <div className="mb-6 rounded-[8px] border border-border bg-card px-5 py-3 text-[15px] text-foreground">
-            <span className="section-label mr-2 align-middle">ANNOUNCEMENT</span>
+            <span className="section-label mr-2 align-middle">{t("dash.announcement")}</span>
             {announcement.text}
           </div>
         )}
@@ -117,10 +119,10 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
           <div className="space-y-6">
             {/* THIS WEEK — the next-step engine card */}
             <div className="card-shadow rounded-[14px] border border-border bg-card p-6">
-              <div className="section-label">THIS WEEK</div>
+              <div className="section-label">{t("dash.thisWeekLabel")}</div>
               <div className="card-ink mt-3 inline-block rounded-lg px-4 pb-2.5 pt-1.5">
                 <span className="font-display text-[22px] font-extrabold leading-tight sm:text-[28px]">
-                  Week {student.currentWeek} · {content.title}
+                  {t("common.week")} {student.currentWeek} · {content.title}
                 </span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">{next.message}</p>
@@ -142,7 +144,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 to="/portal/program"
                 className="inline-flex items-center gap-1 text-[14px] text-muted-foreground transition-colors hover:text-foreground"
               >
-                View full program
+                {t("dash.viewFullProgram")}
                 <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </div>
@@ -156,16 +158,16 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 
           {/* ---------- RIGHT COLUMN ---------- */}
           <div className="space-y-6">
-            <div className="section-label">YOUR SUPPORT</div>
+            <div className="section-label">{t("dash.yourSupport")}</div>
 
             {/* Your next call — compact summary (booking lives on Sessions) */}
             <div className="rounded-[14px] border border-border bg-card p-6">
-              <div className="section-label">YOUR NEXT CALL</div>
+              <div className="section-label">{t("dash.yourNextCall")}</div>
               {nextCall ? (
                 <div className="mt-3 space-y-3">
                   <div>
                     <div className="text-[15px] font-semibold text-foreground">
-                      Coaching call — Week {nextCall.week}
+                      {t("dash.coachingCallWeek")} {nextCall.week}
                     </div>
                     <div className="text-[13px] tabular-nums text-muted-foreground">
                       {nextCall.slot}
@@ -178,20 +180,19 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                     className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:border-foreground"
                   >
                     <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                    Join video call
+                    {t("dash.joinVideoCall")}
                   </a>
                 </div>
               ) : (
                 <p className="mt-3 text-[14px] text-muted-foreground">
-                  No call booked yet. Book your Week {student.currentWeek} coaching call or a
-                  support call on the Sessions page.
+                  {t("dash.noCallYet")} {student.currentWeek} {t("dash.noCallYet2")}
                 </p>
               )}
               <Link
                 to="/portal/sessions"
                 className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-foreground transition-colors hover:opacity-70"
               >
-                Book a support call with {csmFirst}
+                {t("dash.bookSupportWith")} {csmFirst}
                 <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </div>
@@ -209,7 +210,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                   <div className="font-display text-lg font-bold leading-tight text-foreground">
                     {coach?.name}
                   </div>
-                  <div className="text-[13px] text-muted-foreground">Coach</div>
+                  <div className="text-[13px] text-muted-foreground">{t("dash.coach")}</div>
                 </div>
               </div>
               {coach?.email && (
@@ -235,14 +236,14 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                   <div className="font-display text-lg font-bold leading-tight text-foreground">
                     {csm?.name}
                   </div>
-                  <div className="text-[13px] text-muted-foreground">Customer Success Manager</div>
+                  <div className="text-[13px] text-muted-foreground">{t("dash.csm")}</div>
                 </div>
               </div>
               <p className="mt-3 text-[15px] text-muted-foreground">
-                Book a support call any time, whatever week you're on.
+                {t("dash.bookSupportAnytime")}
               </p>
               <Link to="/portal/sessions" className="btn-secondary mt-4 tabular-nums">
-                Book a support call with {csmFirst}
+                {t("dash.bookSupportWith")} {csmFirst}
               </Link>
             </div>
 
@@ -258,10 +259,10 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
                 strokeWidth={1.75}
               />
               <div className="flex-1">
-                <div className="text-[15px] font-semibold text-foreground">WhatsApp group</div>
-                <div className="text-[13px] text-muted-foreground">
-                  Your private support channel
+                <div className="text-[15px] font-semibold text-foreground">
+                  {t("dash.whatsappGroup")}
                 </div>
+                <div className="text-[13px] text-muted-foreground">{t("dash.privateChannel")}</div>
               </div>
               <ChevronRight
                 className="h-[18px] w-[18px] text-muted-foreground"
@@ -276,10 +277,10 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
             >
               <BookOpen className="h-[20px] w-[20px] shrink-0 text-foreground" strokeWidth={1.75} />
               <div className="flex-1">
-                <div className="text-[15px] font-semibold text-foreground">Your playbook</div>
-                <div className="text-[13px] text-muted-foreground">
-                  All your homework and feedback in one place
+                <div className="text-[15px] font-semibold text-foreground">
+                  {t("dash.yourPlaybook")}
                 </div>
+                <div className="text-[13px] text-muted-foreground">{t("dash.playbookDesc")}</div>
               </div>
               <ChevronRight
                 className="h-[18px] w-[18px] text-muted-foreground"
@@ -294,28 +295,29 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 }
 
 function ResultsTrendCard({ student }: { student: Student }) {
+  const { t } = useI18n();
   const trend = metric1TrendString(student);
   const label = resultsMetric1Label();
   return (
     <div className="rounded-[14px] border border-border bg-card p-6">
       <div className="flex items-center gap-2">
         <TrendingUp className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
-        <div className="section-label">YOUR RESULTS</div>
+        <div className="section-label">{t("dash.yourResults")}</div>
       </div>
       <p className="mt-2 text-[15px] text-muted-foreground">
-        {student.goal ? `Tracking toward: ${student.goal}` : "Track your progress each week."}
+        {student.goal ? `${t("dash.trackingToward")} ${student.goal}` : t("dash.trackEachWeek")}
       </p>
       {trend ? (
         <div className="mt-4">
-          <div className="text-[13px] text-muted-foreground">{label} per week</div>
+          <div className="text-[13px] text-muted-foreground">
+            {label} {t("dash.perWeek")}
+          </div>
           <div className="mt-1 font-display text-[22px] font-extrabold tabular-nums text-foreground">
             {trend}
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-[14px] text-muted-foreground">
-          Your weekly check-in will show your numbers here after Week 1.
-        </p>
+        <p className="mt-4 text-[14px] text-muted-foreground">{t("dash.noResultsYet")}</p>
       )}
     </div>
   );

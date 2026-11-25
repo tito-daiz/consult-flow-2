@@ -3,14 +3,16 @@ import { Lock, ChevronRight, Flag, ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Student } from "@/lib/types";
 
 export function ProgramPage({ studentId }: { studentId: string }) {
   const { getStudent } = useStore();
+  const { t } = useI18n();
   const student = getStudent(studentId);
   if (!student) {
-    return <div className="text-muted-foreground">Student not found.</div>;
+    return <div className="text-muted-foreground">{t("common.notFound")}</div>;
   }
 
   const weeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1);
@@ -20,11 +22,12 @@ export function ProgramPage({ studentId }: { studentId: string }) {
     <div className="mx-auto w-full max-w-[760px] px-5 py-8 sm:px-6">
       <div className="mb-8">
         <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground sm:text-[32px]">
-          Your 12-week program
+          {t("program.title")}
         </h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">
-          {doneCount} {doneCount === 1 ? "week" : "weeks"} planted · you're standing on Week{" "}
-          {student.currentWeek} · {TOTAL_WEEKS - doneCount} to go
+          {doneCount} {doneCount === 1 ? t("program.weekPlanted") : t("program.weeksPlanted")} ·{" "}
+          {t("program.standingOn")} {student.currentWeek} · {TOTAL_WEEKS - doneCount}{" "}
+          {t("program.toGo")}
         </p>
       </div>
 
@@ -55,6 +58,7 @@ export function ProgramPage({ studentId }: { studentId: string }) {
               complete={complete}
               submitted={submitted}
               student={student}
+              t={t}
             />
           );
         })}
@@ -72,6 +76,7 @@ function TimelineStep({
   complete,
   submitted,
   student,
+  t,
 }: {
   week: number;
   title: string;
@@ -81,18 +86,19 @@ function TimelineStep({
   complete: boolean;
   submitted: boolean;
   student: Student;
+  t: (key: string, fallback?: string) => string;
 }) {
   const node = locked ? "hollow" : complete ? "filled" : "current";
 
   const statusLabel = locked
-    ? "Locked"
+    ? t("program.status.locked")
     : complete
-      ? "Complete"
+      ? t("program.status.complete")
       : submitted
-        ? "Submitted"
+        ? t("program.status.submitted")
         : isCurrent
-          ? "You are here"
-          : "Up next";
+          ? t("program.status.here")
+          : t("program.status.upNext");
 
   const sub = student.homework[week];
 
@@ -157,7 +163,7 @@ function TimelineStep({
                   isCurrent ? "text-[14px]" : "text-[13px]",
                 )}
               >
-                Week {week}
+                {t("common.week")} {week}
               </span>
               <span
                 className={cn(
@@ -194,7 +200,7 @@ function TimelineStep({
             {/* Current week: the one big call-to-action */}
             {isCurrent && !locked && (
               <span className="btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-[14px]">
-                Continue Week {week}
+                {t("program.continueWeek")} {week}
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </span>
             )}
@@ -204,12 +210,12 @@ function TimelineStep({
               <div className="mt-2 flex items-center gap-3 text-[12px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden />
-                  Homework
+                  {t("program.homework")}
                 </span>
                 {sub.coachFeedback && (
                   <span className="inline-flex items-center gap-1">
                     <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden />
-                    Feedback
+                    {t("program.feedback")}
                   </span>
                 )}
               </div>

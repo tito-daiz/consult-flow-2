@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import type { Instalment } from "@/lib/types";
 import { isInstalmentOverdue, instalmentOverdueDays } from "@/lib/payments";
 import { publicConfig } from "@/lib/config";
@@ -25,12 +26,13 @@ import { cn } from "@/lib/utils";
 export function PortalPayments() {
   const { myStudent, getStudent } = useStore();
   const { user } = useAuth();
+  const { t } = useI18n();
   const student = (user?.studentId ? getStudent(user.studentId) : undefined) ?? myStudent;
 
   if (!student) {
     return (
       <div className="mx-auto max-w-[640px] py-8 text-center text-[15px] text-muted-foreground">
-        Loading your payment details…
+        {t("common.loading")}
       </div>
     );
   }
@@ -41,39 +43,34 @@ export function PortalPayments() {
     <div className="mx-auto max-w-[760px] space-y-6">
       <div>
         <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
-          Payments
+          {t("pay.title")}
         </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          Your instalment schedule and payment options. Payment status is synced from your payment
-          plan — if something looks off, message your Customer Success Manager.
-        </p>
+        <p className="mt-1 text-[15px] text-muted-foreground">{t("pay.subtitle")}</p>
       </div>
 
       {instalments.length === 0 ? (
         <div className="rounded-[14px] border border-border bg-card p-6 text-center">
           <CreditCard className="mx-auto h-8 w-8 text-muted-foreground" strokeWidth={1.75} />
           <h2 className="mt-3 font-display text-[18px] font-bold text-foreground">
-            No schedule yet
+            {t("pay.noSchedule")}
           </h2>
-          <p className="mt-1 text-[14px] text-muted-foreground">
-            Your instalment schedule appears here once your payment plan is set up.
-          </p>
+          <p className="mt-1 text-[14px] text-muted-foreground">{t("pay.noScheduleDesc")}</p>
         </div>
       ) : (
         <>
           {/* Instalment table */}
           <div className="rounded-[14px] border border-border bg-card p-6">
             <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
-              Instalment schedule
+              {t("pay.instalmentSchedule")}
             </h2>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                    <th className="py-2 pr-3 font-medium">Instalment</th>
-                    <th className="py-2 pr-3 font-medium">Amount</th>
-                    <th className="py-2 pr-3 font-medium">Due date</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
+                    <th className="py-2 pr-3 font-medium">{t("pay.col.instalment")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("pay.col.amount")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("pay.col.dueDate")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("pay.col.status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -89,7 +86,7 @@ export function PortalPayments() {
                         })}
                       </td>
                       <td className="py-2.5 pr-3">
-                        <StudentInstalmentBadge inst={inst} />
+                        <StudentInstalmentBadge inst={inst} t={t} />
                       </td>
                     </tr>
                   ))}
@@ -102,34 +99,28 @@ export function PortalPayments() {
           {instalments.some((i) => i.status !== "paid") && (
             <div className="rounded-[14px] border border-border bg-card p-6">
               <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
-                How to pay
+                {t("pay.howToPay")}
               </h2>
-              <p className="mt-1 text-[14px] text-muted-foreground">
-                Use any of the options below. Your payment is confirmed automatically once it
-                clears.
-              </p>
+              <p className="mt-1 text-[14px] text-muted-foreground">{t("pay.howToPayDesc")}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <PaymentOptionCard
                   icon={<CreditCard className="h-5 w-5" strokeWidth={1.75} />}
-                  title="Card"
-                  subtitle="Pay online instantly"
+                  title={t("pay.option.card")}
+                  subtitle={t("pay.option.cardDesc")}
                   accent
                 />
                 <PaymentOptionCard
                   icon={<Building2 className="h-5 w-5" strokeWidth={1.75} />}
-                  title="Bank transfer (IBAN)"
-                  subtitle="Scan the QR or use the IBAN in your payment email"
+                  title={t("pay.option.iban")}
+                  subtitle={t("pay.option.ibanDesc")}
                 />
                 <PaymentOptionCard
                   icon={<Smartphone className="h-5 w-5" strokeWidth={1.75} />}
-                  title="Tamara"
-                  subtitle="Split into instalments with Tamara"
+                  title={t("pay.option.tamara")}
+                  subtitle={t("pay.option.tamaraDesc")}
                 />
               </div>
-              <p className="mt-4 text-[12px] text-muted-foreground">
-                Payment links are sent to your email and WhatsApp. If you haven't received them,
-                message your Customer Success Manager.
-              </p>
+              <p className="mt-4 text-[12px] text-muted-foreground">{t("pay.paymentLinksNote")}</p>
             </div>
           )}
         </>
@@ -138,7 +129,13 @@ export function PortalPayments() {
   );
 }
 
-function StudentInstalmentBadge({ inst }: { inst: Instalment }) {
+function StudentInstalmentBadge({
+  inst,
+  t,
+}: {
+  inst: Instalment;
+  t: (key: string, fallback?: string) => string;
+}) {
   if (inst.status === "paid") {
     return (
       <span
@@ -146,7 +143,7 @@ function StudentInstalmentBadge({ inst }: { inst: Instalment }) {
         style={{ borderColor: "var(--signal)", color: "var(--signal)" }}
       >
         <CheckCircle2 className="h-3 w-3" strokeWidth={2} />
-        Paid
+        {t("pay.paid")}
       </span>
     );
   }
@@ -157,7 +154,7 @@ function StudentInstalmentBadge({ inst }: { inst: Instalment }) {
         style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
       >
         <AlertTriangle className="h-3 w-3" strokeWidth={2} />
-        Failed
+        {t("pay.failed")}
       </span>
     );
   }
@@ -170,14 +167,14 @@ function StudentInstalmentBadge({ inst }: { inst: Instalment }) {
         style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
       >
         <Clock className="h-3 w-3" strokeWidth={2} />
-        Overdue · {days}d
+        {t("pay.overdueLabel")} · {days}d
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-border px-2 py-0.5 text-[12px] font-medium text-muted-foreground">
       <Clock className="h-3 w-3" strokeWidth={2} />
-      Pending
+      {t("pay.pending")}
     </span>
   );
 }
