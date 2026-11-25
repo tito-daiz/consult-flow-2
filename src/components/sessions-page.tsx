@@ -145,11 +145,7 @@ export function SessionsPage({ studentId }: { studentId: string }) {
           </p>
           <div className="mt-4 space-y-2">
             {CSM_SLOTS.map((slot) => (
-              <a
-                key={slot}
-                href="#"
-                className="btn-secondary tabular-nums"
-              >
+              <a key={slot} href="#" className="btn-secondary tabular-nums">
                 {slot}
               </a>
             ))}

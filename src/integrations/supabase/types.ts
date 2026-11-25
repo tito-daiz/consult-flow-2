@@ -293,6 +293,7 @@ export type Database = {
           coach_flag: Json | null
           coach_id: string | null
           created_at: string | null
+          csm_calls: Json | null
           csm_id: string | null
           current_week: number
           email: string
@@ -335,6 +336,7 @@ export type Database = {
           coach_flag?: Json | null
           coach_id?: string | null
           created_at?: string | null
+          csm_calls?: Json | null
           csm_id?: string | null
           current_week?: number
           email: string
@@ -377,6 +379,7 @@ export type Database = {
           coach_flag?: Json | null
           coach_id?: string | null
           created_at?: string | null
+          csm_calls?: Json | null
           csm_id?: string | null
           current_week?: number
           email?: string

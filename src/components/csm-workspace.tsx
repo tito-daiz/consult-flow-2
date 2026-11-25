@@ -296,13 +296,7 @@ function Empty({ text }: { text: string }) {
 
 /* ---------- Six calls tab ---------- */
 
-function SixCallsTab({
-  students,
-  onOpen,
-}: {
-  students: Student[];
-  onOpen: (id: string) => void;
-}) {
+function SixCallsTab({ students, onOpen }: { students: Student[]; onOpen: (id: string) => void }) {
   const { bookCsmCall, completeCsmCall } = useStore();
   // Show students who have at least one actionable or late call.
   const withDueCalls = students.filter((s) => {

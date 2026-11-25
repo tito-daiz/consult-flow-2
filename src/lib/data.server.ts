@@ -53,6 +53,7 @@ interface StudentRow {
   at_risk_since: string | null;
   recovered_count: number | null;
   health_signals: Record<string, unknown> | null;
+  csm_calls: Record<string, unknown> | null;
   whatsapp_link: string | null;
   pipeline_stage: string | null;
   program_status: string;

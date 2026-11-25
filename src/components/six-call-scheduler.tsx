@@ -122,7 +122,11 @@ function CallRow({
             )}
             {status === "done" && recorded?.completedAt && (
               <p className="mt-0.5 text-[13px] text-muted-foreground">
-                Completed {new Date(recorded.completedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                Completed{" "}
+                {new Date(recorded.completedAt).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
                 {recorded.onTime === false && " · late"}
               </p>
             )}
@@ -151,9 +155,7 @@ function CallRow({
       {expanded && status !== "done" && (
         <div className="mt-3 border-t border-border pt-3">
           <p className="mb-3 text-[13px] text-muted-foreground">{purpose}</p>
-          {status !== "booked" && (
-            <BookingInline student={student} week={week} onBook={onBook} />
-          )}
+          {status !== "booked" && <BookingInline student={student} week={week} onBook={onBook} />}
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={() => onComplete(week, status !== "late")}
@@ -250,7 +252,9 @@ function BookingInline({
         <div className="space-y-2">
           {error && <p className="text-[13px] text-muted-foreground">{error}</p>}
           {slots.length === 0 && !error && (
-            <p className="text-[13px] text-muted-foreground">No open slots in the next two weeks.</p>
+            <p className="text-[13px] text-muted-foreground">
+              No open slots in the next two weeks.
+            </p>
           )}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {slots.map((iso) => {
@@ -274,7 +278,10 @@ function BookingInline({
   );
 }
 
-const STATUS_META: Record<CsmCallStatus, { icon: typeof Clock; label: string; iconClass: string; badgeClass: string }> = {
+const STATUS_META: Record<
+  CsmCallStatus,
+  { icon: typeof Clock; label: string; iconClass: string; badgeClass: string }
+> = {
   due: {
     icon: PhoneCall,
     label: "Due",
