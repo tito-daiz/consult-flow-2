@@ -25,7 +25,7 @@ export function BookingSlots({
   week: number;
   onBook: (slot: string, videoLink?: string) => void;
   /** Calendar to book against. Defaults to the round-robin coaching calendar. */
-  calendarId?: string;
+  calendarId?: string | undefined;
 }) {
   const [slots, setSlots] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);

@@ -260,9 +260,10 @@ function AuthPage() {
               {showSeed && (
                 <div className="mt-3 space-y-3">
                   <p className="text-[12px] text-muted-foreground">
-                    One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya, Priya,
-                    Ops Lead) in the real database so you can sign in and test. Password for all demo
-                    accounts is <span className="font-semibold text-foreground">DemoAcc2026</span>.
+                    One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya,
+                    Priya, Ops Lead) in the real database so you can sign in and test. Password for
+                    all demo accounts is{" "}
+                    <span className="font-semibold text-foreground">DemoAcc2026</span>.
                   </p>
                   {seeded === false ? (
                     <button

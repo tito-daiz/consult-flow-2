@@ -20,7 +20,14 @@ export function AccountSettingsPage() {
   void student;
 
   // myStudent comes from the authenticated session in the store.
-  return <AccountSettingsInner getStudent={getStudent} state={state} requestPause={requestPause} setTimezone={setTimezone} />;
+  return (
+    <AccountSettingsInner
+      getStudent={getStudent}
+      state={state}
+      requestPause={requestPause}
+      setTimezone={setTimezone}
+    />
+  );
 }
 
 function AccountSettingsInner({
@@ -70,17 +77,10 @@ function AccountSettingsInner({
 
       <div className="space-y-6">
         {/* Time zone */}
-        <TimeZoneCard
-          timezone={student.timezone}
-          onSave={(tz) => setTimezone(studentId, tz)}
-        />
+        <TimeZoneCard timezone={student.timezone} onSave={(tz) => setTimezone(studentId, tz)} />
 
         {/* Pause program — moved here from the Support page */}
-        <PauseRequestCard
-          student={student}
-          csmFirst={csmFirst}
-          onRequest={requestPause}
-        />
+        <PauseRequestCard student={student} csmFirst={csmFirst} onRequest={requestPause} />
       </div>
     </div>
   );
@@ -128,9 +128,7 @@ function TimeZoneCard({
           Save
         </button>
       </div>
-      {saved && (
-        <p className="mt-2 text-[13px] text-foreground">Time zone saved.</p>
-      )}
+      {saved && <p className="mt-2 text-[13px] text-foreground">Time zone saved.</p>}
     </div>
   );
 }

@@ -257,6 +257,7 @@ const KIND_META: Record<QueueKind, { icon: typeof Clock; priorityLabel: string }
   "followup-draft": { icon: MessageSquare, priorityLabel: "Follow-up to send" },
   "followup-reply-due": { icon: MessageSquare, priorityLabel: "Reply check" },
   "onboarding-late": { icon: AlertTriangle, priorityLabel: "Onboarding overdue" },
+  "coach-review-overdue": { icon: Clock, priorityLabel: "Coach review overdue" },
 };
 
 function QueueRow({ item, onOpen }: { item: QueueItem; onOpen: () => void }) {

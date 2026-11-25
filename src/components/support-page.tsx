@@ -94,10 +94,7 @@ export function SupportPage({ studentId }: { studentId: string }) {
           <p className="mt-3 text-[15px] text-muted-foreground">
             Book a support call any time, whatever week you're on.
           </p>
-          <Link
-            to="/portal/sessions"
-            className="btn-secondary mt-4 tabular-nums"
-          >
+          <Link to="/portal/sessions" className="btn-secondary mt-4 tabular-nums">
             Book a support call with {csmFirst}
             <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
           </Link>
@@ -181,4 +178,3 @@ export function SupportPage({ studentId }: { studentId: string }) {
     </div>
   );
 }
-

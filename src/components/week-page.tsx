@@ -196,8 +196,8 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
             ) : timeRequested ? (
               <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" strokeWidth={1.5} />
-                Time requested — your Customer Success Manager will get back to you within 1 business
-                day.
+                Time requested — your Customer Success Manager will get back to you within 1
+                business day.
               </div>
             ) : (
               <div className="mt-4">
