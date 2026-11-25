@@ -29,7 +29,7 @@ export function RefundAlertSection({
   staff: Staff[];
   role: "student" | "coach" | "csm" | "leadership";
 }) {
-  const { createApproval } = useStore();
+  const { createApproval, openRefundCase } = useStore();
   const [showForm, setShowForm] = useState(false);
   const [reason, setReason] = useState("");
   const [justCreated, setJustCreated] = useState(false);
@@ -64,6 +64,12 @@ export function RefundAlertSection({
     e.preventDefault();
     createApproval(student.id, "refund", buildSummary(reason), {
       Source: "Refund alert button",
+    }).then(() => {
+      // Open a refund case file linked to the just-created approval.
+      // The approval is the last refund approval on the student.
+      const refundApprovalsNow = (student.approvals ?? []).filter((a) => a.type === "refund");
+      const latest = refundApprovalsNow[refundApprovalsNow.length - 1];
+      if (latest) void openRefundCase(student.id, latest.id, csm?.id ?? "");
     });
     setReason("");
     setShowForm(false);

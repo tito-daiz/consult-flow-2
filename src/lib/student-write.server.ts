@@ -63,6 +63,8 @@ export async function persistStudentDiff(
     offboarding_checklist: newStudent.offboardingChecklist ?? null,
     consent_growth: newStudent.consentGrowth ?? null,
     group_sessions: newStudent.groupSessions ?? null,
+    refund_cases: newStudent.refundCases ?? null,
+    program_key: newStudent.programKey ?? null,
   };
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;

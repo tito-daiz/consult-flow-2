@@ -40,6 +40,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
   const scopedStudents = useMemo(() => {
     const all = (() => {
       if (role === "leadership") return state.students;
+      if (role === "head_coach") return state.students;
       if (role === "coach" && staffId) return studentsByCoach(state.students, staffId);
       if (role === "csm" && staffId) return studentsByCsm(state.students, staffId);
       return state.students;
@@ -48,8 +49,8 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
     return publicConfig.isStaging ? all : all.filter((s) => !s.isTest);
   }, [state.students, role, staffId]);
 
-  if (role === "coach" && staffId) {
-    return <CoachWorkspace staffId={staffId} />;
+  if ((role === "coach" || role === "head_coach") && staffId) {
+    return <CoachWorkspace staffId={staffId} headCoach={role === "head_coach"} />;
   }
 
   if (role === "csm" && staffId) {

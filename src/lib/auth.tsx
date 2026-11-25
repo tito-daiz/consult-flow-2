@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AuthRole = "student" | "coach" | "csm" | "leadership";
+export type AuthRole = "student" | "coach" | "head_coach" | "csm" | "leadership";
 
 export interface AuthUser {
   id: string;
@@ -93,7 +93,9 @@ interface AuthCtx {
 const Ctx = createContext<AuthCtx | null>(null);
 
 function mapRole(r: string): AuthRole {
-  return r === "admin" ? "leadership" : (r as AuthRole);
+  if (r === "admin") return "leadership";
+  if (r === "head_coach") return "head_coach";
+  return r as AuthRole;
 }
 
 async function resolveUser(u: {

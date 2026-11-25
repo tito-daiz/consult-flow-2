@@ -1,4 +1,4 @@
-export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
+export type Role = "student" | "coach" | "head_coach" | "csm" | "leadership" | "admin";
 
 /** Onboarding status (app-owned, synced to CRM portal_status). */
 export type OnboardingStatus =
@@ -56,7 +56,7 @@ export interface Staff {
   id: string;
   name: string;
   email: string;
-  role: "coach" | "csm" | "admin";
+  role: "coach" | "head_coach" | "csm" | "admin";
   color: string;
   /** Max active students for capacity-based coach assignment (default 15). */
   maxStudents?: number | undefined;
@@ -399,6 +399,12 @@ export interface Student {
    *  reward calculated for Finance. Stored as JSONB. */
   consentGrowth?: import("./consent-growth").ConsentGrowth | undefined;
   groupSessions?: import("./group-sessions").GroupSession[] | undefined;
+  /** Refund case files (audit item A19): one record per refund case holding
+   *  chats, recordings and notes. The CSM builds the case; leadership reviews. */
+  refundCases?: import("./refund-cases").RefundCase[] | undefined;
+  /** Multi-program key (audit item A23): identifies which program's content
+   *  and data this student belongs to. Defaults to "khallek_msaytar". */
+  programKey?: string | undefined;
   /** Whether this is a test/demo student (excluded from production views).
    *  Set when onboarding a demo account; real students have this false/undefined. */
   isTest?: boolean | undefined;

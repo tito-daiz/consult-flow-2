@@ -41,6 +41,7 @@ import { AdditionalSupportSection } from "@/components/additional-support";
 import { OffboardingChecklistSection } from "@/components/offboarding-checklist";
 import { ConsentGrowthSection } from "@/components/consent-growth";
 import { GroupSessionsSection } from "@/components/group-sessions-section";
+import { RefundCaseFilesSection } from "@/components/refund-case-files";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -167,6 +168,15 @@ export function StudentProfilePage({
       {isCsm && <RecoveryPlanSection student={student} staff={staff} />}
 
       {isCsm && <RefundAlertSection student={student} staff={staff} role={role} />}
+
+      {isCsm && (
+        <RefundCaseFilesSection
+          student={student}
+          staff={staff}
+          role={role}
+          currentStaffId={currentStaffId}
+        />
+      )}
 
       {isCsm && (
         <ApprovalRequestsSection

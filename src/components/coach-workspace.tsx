@@ -23,14 +23,14 @@ import { HealthStrip, WeeksDistribution, FeedbackGauge } from "@/components/coac
 
 type TabId = "today" | "schedule" | "review" | "roster";
 
-export function CoachWorkspace({ staffId }: { staffId: string }) {
+export function CoachWorkspace({ staffId, headCoach }: { staffId: string; headCoach?: boolean }) {
   const { state } = useStore();
   const navigate = useNavigate();
   const [tab, setTab] = useState<TabId>("today");
 
   const myStudents = useMemo(
-    () => studentsByCoach(state.students, staffId),
-    [state.students, staffId],
+    () => (headCoach ? state.students : studentsByCoach(state.students, staffId)),
+    [state.students, staffId, headCoach],
   );
   const openStudent = (id: string) => void navigate({ to: "/ops/student/$id", params: { id } });
 

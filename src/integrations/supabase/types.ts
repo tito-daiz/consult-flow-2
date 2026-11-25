@@ -335,8 +335,10 @@ export type Database = {
           phone: string | null
           pipeline_stage: string | null
           program: string
+          program_key: string | null
           program_status: string
           recovered_count: number | null
+          refund_cases: Json | null
           start_date: string
           timezone: string | null
           updated_at: string | null
@@ -393,8 +395,10 @@ export type Database = {
           phone?: string | null
           pipeline_stage?: string | null
           program?: string
+          program_key?: string | null
           program_status?: string
           recovered_count?: number | null
+          refund_cases?: Json | null
           start_date: string
           timezone?: string | null
           updated_at?: string | null
@@ -451,8 +455,10 @@ export type Database = {
           phone?: string | null
           pipeline_stage?: string | null
           program?: string
+          program_key?: string | null
           program_status?: string
           recovered_count?: number | null
+          refund_cases?: Json | null
           start_date?: string
           timezone?: string | null
           updated_at?: string | null
@@ -585,7 +591,14 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "coach" | "csm" | "student" | "head_csm" | "va"
+      app_role:
+        | "admin"
+        | "coach"
+        | "csm"
+        | "student"
+        | "head_csm"
+        | "va"
+        | "head_coach"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -713,7 +726,15 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "coach", "csm", "student", "head_csm", "va"],
+      app_role: [
+        "admin",
+        "coach",
+        "csm",
+        "student",
+        "head_csm",
+        "va",
+        "head_coach",
+      ],
     },
   },
 } as const

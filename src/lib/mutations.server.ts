@@ -83,6 +83,11 @@ import {
 } from "./payments";
 import { mutateLogGroupSession } from "./group-session-mutations";
 import { advanceOnboarding } from "./onboarding";
+import {
+  mutateOpenRefundCase,
+  mutateAddRefundCaseEntry,
+  mutateCloseRefundCase,
+} from "./refund-cases";
 
 export function applyMutation(
   student: Student,
@@ -365,6 +370,22 @@ export function applyMutation(
       if (p["note"] != null) upd.note = p["note"] as string;
       return mutateUpdateReferral(student, p["referralId"] as string, upd);
     }
+    case "openRefundCase":
+      return mutateOpenRefundCase(
+        student,
+        p["approvalId"] as string,
+        p["createdBy"] as string,
+      );
+    case "addRefundCaseEntry":
+      return mutateAddRefundCaseEntry(
+        student,
+        p["caseId"] as string,
+        p["section"] as "chats" | "recordings" | "notes",
+        p["text"] as string,
+        p["by"] as string,
+      );
+    case "closeRefundCase":
+      return mutateCloseRefundCase(student, p["caseId"] as string);
     default:
       return student;
   }

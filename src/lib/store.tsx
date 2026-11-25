@@ -267,6 +267,15 @@ interface StoreCtx {
     nextOwner: string,
     finalFollowupDate: string,
   ) => Promise<void>;
+  openRefundCase: (studentId: string, approvalId: string, createdBy: string) => Promise<void>;
+  addRefundCaseEntry: (
+    studentId: string,
+    caseId: string,
+    section: "chats" | "recordings" | "notes",
+    text: string,
+    by: string,
+  ) => Promise<void>;
+  closeRefundCase: (studentId: string, caseId: string) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -532,6 +541,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setOffboardingMeta: StoreCtx["setOffboardingMeta"] = (id, nextOwner, finalFollowupDate) =>
     runMutation(id, "setOffboardingMeta", { nextOwner, finalFollowupDate });
 
+  const openRefundCase: StoreCtx["openRefundCase"] = (id, approvalId, createdBy) =>
+    runMutation(id, "openRefundCase", { approvalId, createdBy });
+  const addRefundCaseEntry: StoreCtx["addRefundCaseEntry"] = (id, caseId, section, text, by) =>
+    runMutation(id, "addRefundCaseEntry", { caseId, section, text, by });
+  const closeRefundCase: StoreCtx["closeRefundCase"] = (id, caseId) =>
+    runMutation(id, "closeRefundCase", { caseId });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -680,6 +696,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         toggleOffboardingStep,
         setOffboardingFinalStatus,
         setOffboardingMeta,
+        openRefundCase,
+        addRefundCaseEntry,
+        closeRefundCase,
         saveContentDraft,
         publishContent,
         discardContentDraft,
