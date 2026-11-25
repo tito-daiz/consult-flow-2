@@ -7,18 +7,18 @@ const YT = "https://www.youtube.com/embed/M7lc1UVf-VE";
 
 /** The official weekly program PDFs (stored in cloud storage). */
 const WEEK_PDFS: string[] = [
-  "https://vibe.filesafe.space/1794555656230256332/assets/874b32e2-9454-47c3-983f-ee866520a6e1.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/d2775646-e7ba-4ab8-b622-bc8c18dceee3.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/dbb000ab-f78c-4113-b396-24faa92f962c.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/07621c64-b3b9-4c04-9919-0a6dead8d59e.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/e42dd167-8f02-4d5b-abe3-b63a104d2ed6.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/1e298c41-b998-4a82-b699-fbe9d1dfd688.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/141c2323-2e77-4a0e-91ff-3befc70d623d.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/c315dead-6348-4241-a78d-1376c1ed0517.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/53cd24f5-8eb6-4e53-8f7a-2fa26291fe3a.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/351c492d-2518-4c36-830d-0ee30011ea18.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/5086129a-767d-4300-9bcd-d9800506b2b8.pdf",
-  "https://vibe.filesafe.space/1794555656230256332/assets/7ff68074-d650-4f74-af4d-bfd803096fa6.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/50d1a8c8-f280-4cd8-ac83-e679424742c4.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/0e446c76-34a2-425b-b181-836ee678814e.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/7732ef27-1f6a-4778-919f-8acd37b0fe8f.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/be09d6f3-3993-4950-aa35-c855b461b7ae.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/51913f5c-224b-4c0c-8fd0-956ebd22bb2d.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/1cfd18ea-d936-4c93-9b08-4edba8c74891.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/b43aef7b-848f-4c53-a41b-db3963127b86.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/a77112a0-9385-4310-a7fc-5009c4161803.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/79e0f7ee-c8d5-4270-90f8-dda8431d5b09.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/46d34b2d-eb4d-4b73-94be-670fdb47f9eb.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/f88119ed-d71b-4e82-a8c4-503f90169ac7.png",
+  "https://vibe.filesafe.space/1794555656230256332/assets/57822d86-758b-448f-acdb-22f6b5b14f82.png",
 ];
 
 /** Get the official PDF URL for a given week (1-indexed). */
