@@ -69,6 +69,9 @@ interface StudentRow {
   coach_flag: unknown;
   manual_unlock: unknown;
   pause_request: unknown;
+  closer_notes: string | null;
+  onboarding_form_answers: Record<string, string> | null;
+  instalments: unknown[] | null;
 }
 
 interface HomeworkRow {
@@ -398,6 +401,10 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     onboardingStatus: (row.onboarding_status as OnboardingStatus) ?? undefined,
     onboardingSteps: (row.onboarding_steps as Student["onboardingSteps"]) ?? undefined,
     timezone: row.timezone ?? undefined,
+    closerNotes: row.closer_notes ?? undefined,
+    onboardingFormAnswers:
+      (row.onboarding_form_answers as Student["onboardingFormAnswers"]) ?? undefined,
+    instalments: (row.instalments as Student["instalments"]) ?? undefined,
     bookedCall: mapBookedCall(row.booked_call),
     homework,
     sessionNotes: ((notes.data ?? []) as SessionNoteRow[]).map(mapSessionNote),

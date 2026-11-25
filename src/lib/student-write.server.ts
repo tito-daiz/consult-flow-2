@@ -48,6 +48,9 @@ export async function persistStudentDiff(
     manual_unlock: newStudent.manualUnlock,
     pause_request: newStudent.pauseRequest,
     onboarding_steps: newStudent.onboardingSteps ?? null,
+    closer_notes: newStudent.closerNotes ?? null,
+    onboarding_form_answers: newStudent.onboardingFormAnswers ?? null,
+    instalments: newStudent.instalments ?? null,
   };
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
@@ -204,6 +207,9 @@ export async function insertStudentRow(
       manual_unlock: student.manualUnlock,
       pause_request: student.pauseRequest,
       onboarding_steps: student.onboardingSteps ?? null,
+      closer_notes: student.closerNotes ?? null,
+      onboarding_form_answers: student.onboardingFormAnswers ?? null,
+      instalments: student.instalments ?? null,
       is_test: true,
     })
     .select("id")

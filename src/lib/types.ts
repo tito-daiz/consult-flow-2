@@ -346,6 +346,29 @@ export interface Student {
   /** Twice-weekly follow-ups (guidebook section 05): after-session and
    *  before-next-session, with 48-hour reply tracking. */
   followups?: Followup[] | undefined;
+  /** Sales handover (guidebook section 03): the closer's notes from the
+   *  enrolment call, so the CSM never asks the student to repeat info. */
+  closerNotes?: string | undefined;
+  /** Sales handover: the onboarding form answers (goal, situation, etc.)
+   *  captured at enrolment. Stored as JSONB on the student. */
+  onboardingFormAnswers?: Record<string, string> | undefined;
+  /** Sales handover: the instalment schedule, mirrored from CRM payment
+   *  webhooks (GHL is the source of truth for money). Display-only. */
+  instalments?: Instalment[] | undefined;
+}
+
+/** One instalment in a student's payment plan (mirrored from CRM). */
+export interface Instalment {
+  /** Label, e.g. "Deposit", "Instalment 1 of 3". */
+  label: string;
+  /** Amount with currency, e.g. "SAR 3,000". */
+  amount: string;
+  /** Due date (ISO). */
+  dueDate: string;
+  /** "paid" | "overdue" | "pending" | "failed". */
+  status: "paid" | "overdue" | "pending" | "failed";
+  /** When payment was confirmed (ISO), if paid. */
+  paidAt?: string | undefined;
 }
 
 /** A twice-weekly CSM follow-up (guidebook section 05). */

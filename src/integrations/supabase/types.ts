@@ -290,6 +290,7 @@ export type Database = {
           at_risk_since: string | null
           avg_session_rating: number | null
           booked_call: Json | null
+          closer_notes: string | null
           coach_flag: Json | null
           coach_id: string | null
           created_at: string | null
@@ -304,6 +305,7 @@ export type Database = {
           health_signals: Json | null
           health_status: string
           id: string
+          instalments: Json | null
           is_test: boolean | null
           last_activity_date: string | null
           last_login_date: string | null
@@ -313,6 +315,7 @@ export type Database = {
           name: string
           no_show_count: number | null
           onboarded: boolean | null
+          onboarding_form_answers: Json | null
           onboarding_status: string | null
           onboarding_steps: Json | null
           pause_request: Json | null
@@ -335,6 +338,7 @@ export type Database = {
           at_risk_since?: string | null
           avg_session_rating?: number | null
           booked_call?: Json | null
+          closer_notes?: string | null
           coach_flag?: Json | null
           coach_id?: string | null
           created_at?: string | null
@@ -349,6 +353,7 @@ export type Database = {
           health_signals?: Json | null
           health_status?: string
           id?: string
+          instalments?: Json | null
           is_test?: boolean | null
           last_activity_date?: string | null
           last_login_date?: string | null
@@ -358,6 +363,7 @@ export type Database = {
           name: string
           no_show_count?: number | null
           onboarded?: boolean | null
+          onboarding_form_answers?: Json | null
           onboarding_status?: string | null
           onboarding_steps?: Json | null
           pause_request?: Json | null
@@ -380,6 +386,7 @@ export type Database = {
           at_risk_since?: string | null
           avg_session_rating?: number | null
           booked_call?: Json | null
+          closer_notes?: string | null
           coach_flag?: Json | null
           coach_id?: string | null
           created_at?: string | null
@@ -394,6 +401,7 @@ export type Database = {
           health_signals?: Json | null
           health_status?: string
           id?: string
+          instalments?: Json | null
           is_test?: boolean | null
           last_activity_date?: string | null
           last_login_date?: string | null
@@ -403,6 +411,7 @@ export type Database = {
           name?: string
           no_show_count?: number | null
           onboarded?: boolean | null
+          onboarding_form_answers?: Json | null
           onboarding_status?: string | null
           onboarding_steps?: Json | null
           pause_request?: Json | null

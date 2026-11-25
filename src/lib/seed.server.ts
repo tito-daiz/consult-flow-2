@@ -122,6 +122,52 @@ export async function seedDemoAccounts(
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
     const nowIso = new Date().toISOString();
+
+    // Demo sales handover data for the first student (Alex).
+    const isAlex = s.email === "alex@student.com";
+    const closerNotes = isAlex
+      ? "Strong candidate — 6 years in marketing, wants to move to a senior role. Motivated, good English. Slightly nervous about interviews. Agreed on 3 instalments."
+      : null;
+    const onboardingFormAnswers = isAlex
+      ? {
+          currentRole: "Marketing Specialist",
+          yearsExperience: "6",
+          targetRole: "Senior Marketing Manager",
+          timeline: "3 months",
+          biggestChallenge: "Interview confidence",
+          linkedinUrl: "linkedin.com/in/alexrivera",
+        }
+      : null;
+    const instalments = isAlex
+      ? [
+          {
+            label: "Deposit",
+            amount: "SAR 3,000",
+            dueDate: new Date(Date.now() - 14 * 86400000).toISOString(),
+            status: "paid",
+            paidAt: new Date(Date.now() - 14 * 86400000).toISOString(),
+          },
+          {
+            label: "Instalment 1 of 3",
+            amount: "SAR 2,500",
+            dueDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+            status: "pending",
+          },
+          {
+            label: "Instalment 2 of 3",
+            amount: "SAR 2,500",
+            dueDate: new Date(Date.now() + 35 * 86400000).toISOString(),
+            status: "pending",
+          },
+          {
+            label: "Instalment 3 of 3",
+            amount: "SAR 2,500",
+            dueDate: new Date(Date.now() + 63 * 86400000).toISOString(),
+            status: "pending",
+          },
+        ]
+      : null;
+
     const { error } = await admin.from("students").insert({
       user_id: uid,
       name: s.name,
@@ -133,6 +179,10 @@ export async function seedDemoAccounts(
       onboarded: false,
       start_date: nowIso,
       week_started_date: nowIso,
+      goal: isAlex ? "Land a senior marketing role by the end of the program." : null,
+      closer_notes: closerNotes,
+      onboarding_form_answers: onboardingFormAnswers,
+      instalments,
     });
     if (error) throw new Error(`student insert ${s.email}: ${error.message}`);
     studentsCreated++;

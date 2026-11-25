@@ -26,6 +26,7 @@ import {
 } from "@/components/profile-actions";
 import { ProgramJourneySelector } from "@/components/program-journey-selector";
 import { OnboardingTracker } from "@/components/onboarding-tracker";
+import { SalesHandoverCard } from "@/components/sales-handover-card";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
@@ -70,6 +71,8 @@ export function StudentProfilePage({
       {isCsm && student.onboardingStatus && student.onboardingStatus !== "week1_call_booked" && (
         <OnboardingTracker student={student} />
       )}
+
+      {isCsm && <SalesHandoverCard student={student} />}
 
       {(isCsm || isCoach) && <ProgramJourneySelector student={student} role={role} />}
 
