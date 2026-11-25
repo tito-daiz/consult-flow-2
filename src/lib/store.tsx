@@ -61,7 +61,8 @@ interface StoreCtx {
     slot: string,
     videoLink?: string,
   ) => Promise<void>;
-  bookCsmCall: (studentId: string, slot: string) => Promise<void>;
+  bookCsmCall: (studentId: string, week: number, slot: string) => Promise<void>;
+  completeCsmCall: (studentId: string, week: number, onTime: boolean) => Promise<void>;
   submitHomework: (
     studentId: string,
     week: number,
@@ -218,7 +219,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const bookCoachingCall: StoreCtx["bookCoachingCall"] = (id, week, slot, videoLink) =>
     runMutation(id, "bookCoachingCall", { week, slot, videoLink });
 
-  const bookCsmCall: StoreCtx["bookCsmCall"] = () => Promise.resolve();
+  const bookCsmCall: StoreCtx["bookCsmCall"] = (id, week, slot) =>
+    runMutation(id, "bookCsmCall", { week, slot });
+
+  const completeCsmCall: StoreCtx["completeCsmCall"] = (id, week, onTime) =>
+    runMutation(id, "completeCsmCall", { week, onTime });
 
   const submitHomework: StoreCtx["submitHomework"] = (id, week, data) =>
     runMutation(id, "submitHomework", { week, data });
@@ -378,6 +383,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         getStudent,
         bookCoachingCall,
         bookCsmCall,
+        completeCsmCall,
         submitHomework,
         submitCheckin,
         addCoachFeedback,

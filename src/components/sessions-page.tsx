@@ -18,7 +18,7 @@ const initials = (name: string) =>
     .join("");
 
 export function SessionsPage({ studentId }: { studentId: string }) {
-  const { getStudent, state, bookCsmCall } = useStore();
+  const { getStudent, state } = useStore();
   const student = getStudent(studentId);
   if (!student) return <div className="text-muted-foreground">Student not found.</div>;
 
@@ -145,13 +145,13 @@ export function SessionsPage({ studentId }: { studentId: string }) {
           </p>
           <div className="mt-4 space-y-2">
             {CSM_SLOTS.map((slot) => (
-              <button
+              <a
                 key={slot}
-                onClick={() => bookCsmCall(studentId, slot)}
+                href="#"
                 className="btn-secondary tabular-nums"
               >
                 {slot}
-              </button>
+              </a>
             ))}
           </div>
         </div>

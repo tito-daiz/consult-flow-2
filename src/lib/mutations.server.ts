@@ -26,6 +26,8 @@ import {
   mutateResolveCoachFlag,
   mutateSetProgramStatus,
   mutateSetTimezone,
+  mutateBookCsmCall,
+  mutateCompleteCsmCall,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -129,6 +131,10 @@ export function applyMutation(
       };
     case "setTimezone":
       return mutateSetTimezone(student, p["timezone"] as string);
+    case "bookCsmCall":
+      return mutateBookCsmCall(student, p["week"] as number, p["slot"] as string);
+    case "completeCsmCall":
+      return mutateCompleteCsmCall(student, p["week"] as number, p["onTime"] as boolean);
     default:
       return student;
   }

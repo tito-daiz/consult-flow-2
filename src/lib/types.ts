@@ -328,6 +328,26 @@ export interface Student {
   ghlContactId?: string | null | undefined;
   /** Onboarding status (app-owned, synced to CRM portal_status). */
   onboardingStatus?: OnboardingStatus | undefined;
+  /** The six mandatory CSM calls (guidebook section 04), keyed by week.
+   *  Each call tracks whether it was booked, happened on time, and the slot. */
+  csmCalls?: Record<number, CsmCall> | undefined;
+}
+
+/** One of the six mandatory CSM calls (Weeks 0, 2, 4, 7, 10, 12). */
+export interface CsmCall {
+  /** Which milestone week this call belongs to (0, 2, 4, 7, 10, 12). */
+  week: number;
+  /** "due" = not yet booked; "booked" = slot chosen; "done" = happened;
+   *  "late" = past its window without happening. */
+  status: "due" | "booked" | "done" | "late";
+  /** Human-readable slot label, e.g. "Tomorrow · 10:00 AM". */
+  slot?: string | undefined;
+  /** When the call was booked (ISO). */
+  bookedAt?: string | undefined;
+  /** When the call happened (ISO), set by the CSM. */
+  completedAt?: string | undefined;
+  /** Whether the call happened within its on-time window. */
+  onTime?: boolean | undefined;
 }
 
 export interface WeekContent {

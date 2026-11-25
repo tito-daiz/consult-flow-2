@@ -342,5 +342,37 @@ export function mutateSetTimezone(s: Student, timezone: string): Student {
   return { ...s, timezone: timezone.trim() || undefined };
 }
 
+/** Book a CSM call against the CSM's calendar (guidebook six-call schedule). */
+export function mutateBookCsmCall(s: Student, week: number, slot: string): Student {
+  const calls = s.csmCalls ?? {};
+  return {
+    ...s,
+    csmCalls: {
+      ...calls,
+      [week]: { week, status: "booked", slot, bookedAt: new Date().toISOString() },
+    },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Mark a CSM call as done, recording whether it happened on time. */
+export function mutateCompleteCsmCall(s: Student, week: number, onTime: boolean): Student {
+  const calls = s.csmCalls ?? {};
+  return {
+    ...s,
+    csmCalls: {
+      ...calls,
+      [week]: {
+        ...(calls[week] ?? { week, status: "done" }),
+        week,
+        status: "done",
+        completedAt: new Date().toISOString(),
+        onTime,
+      },
+    },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
 // Re-export Level 2 + Level 3 helpers so the store can import them all from here
 export { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applyAddWin };

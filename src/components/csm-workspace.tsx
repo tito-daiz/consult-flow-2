@@ -10,6 +10,7 @@ import {
   ArrowRight,
   MessageSquare,
   ListChecks,
+  Phone,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCsm, buildTodayQueue, computeHealth } from "@/lib/metrics";
@@ -17,13 +18,16 @@ import { TOTAL_WEEKS } from "@/lib/program-data";
 import { daysSince } from "@/lib/demo-store";
 import { HealthBadge } from "@/components/status";
 import { MessageTemplates } from "@/components/message-templates";
+import { SixCallScheduler } from "@/components/six-call-scheduler";
+import { csmCallSchedule } from "@/lib/csm-calls";
 import { cn } from "@/lib/utils";
 import type { QueueItem, QueueKind } from "@/lib/metrics";
+import type { Student } from "@/lib/types";
 
 export function CsmWorkspace({ staffId }: { staffId: string }) {
   const { state } = useStore();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"today" | "templates">("today");
+  const [tab, setTab] = useState<"today" | "calls" | "templates">("today");
 
   const myStudents = useMemo(
     () => studentsByCsm(state.students, staffId),
@@ -48,6 +52,12 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
           label="Today"
         />
         <TabButton
+          active={tab === "calls"}
+          onClick={() => setTab("calls")}
+          icon={<Phone className="h-4 w-4" strokeWidth={1.75} />}
+          label="Six calls"
+        />
+        <TabButton
           active={tab === "templates"}
           onClick={() => setTab("templates")}
           icon={<MessageSquare className="h-4 w-4" strokeWidth={1.75} />}
@@ -57,6 +67,8 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
 
       {tab === "templates" ? (
         <MessageTemplates />
+      ) : tab === "calls" ? (
+        <SixCallsTab students={myStudents} onOpen={openStudent} />
       ) : (
         <>
           <div>
@@ -280,4 +292,57 @@ function Panel({
 
 function Empty({ text }: { text: string }) {
   return <div className="py-6 text-center text-sm text-muted-foreground">{text}</div>;
+}
+
+/* ---------- Six calls tab ---------- */
+
+function SixCallsTab({
+  students,
+  onOpen,
+}: {
+  students: Student[];
+  onOpen: (id: string) => void;
+}) {
+  const { bookCsmCall, completeCsmCall } = useStore();
+  // Show students who have at least one actionable or late call.
+  const withDueCalls = students.filter((s) => {
+    const schedule = csmCallSchedule(s);
+    return schedule.some((c) => c.status === "due" || c.status === "late" || c.status === "booked");
+  });
+
+  if (withDueCalls.length === 0) {
+    return (
+      <div className="rounded-[14px] border border-border bg-card p-6">
+        <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
+          Six CSM calls
+        </h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          All mandatory calls are done for your roster. Nice work.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+          Six CSM calls
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
+          The six mandatory calls from the guidebook. Open a student to book or complete a call.
+        </p>
+      </div>
+      <div className="space-y-4">
+        {withDueCalls.map((s) => (
+          <SixCallScheduler
+            key={s.id}
+            student={s}
+            onBook={(week, slot) => void bookCsmCall(s.id, week, slot)}
+            onComplete={(week, onTime) => void completeCsmCall(s.id, week, onTime)}
+          />
+        ))}
+      </div>
+    </div>
+  );
 }

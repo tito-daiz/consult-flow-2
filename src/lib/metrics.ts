@@ -328,20 +328,17 @@ export interface QueueItem {
   sortKey: number;
 }
 
-/**
- * The six mandatory CSM calls (guidebook section 04), replacing the old
- * milestone check-ins at Weeks 1, 6, 10, 11.
- */
-export const CSM_CALL_WEEKS = [0, 2, 4, 7, 10, 12];
-
-export const CSM_CALL_LABELS: Record<number, string> = {
-  0: "Onboarding call",
-  2: "Week 2 check-in",
-  4: "Week 4 check-in",
-  7: "Midpoint review",
-  10: "Week 10 check-in",
-  12: "Graduation call",
-};
+// The six mandatory CSM calls live in ./csm-calls.ts (guidebook section 04).
+// Re-exported here so existing imports keep working.
+export {
+  CSM_CALL_WEEKS,
+  CSM_CALL_LABELS,
+  csmCallStatus,
+  csmCallSchedule,
+  csmCallDue,
+  hasLateCsmCall,
+} from "./csm-calls";
+import { csmCallDue } from "./csm-calls";
 
 /**
  * Build the Today queue for a CSM-scoped list of students.
@@ -463,15 +460,17 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
       }
     }
 
-    // 4. Six-call scheduler — CSM call due at the milestone week
-    if (CSM_CALL_WEEKS.includes(s.currentWeek) && !s.homework[s.currentWeek]) {
-      const label = CSM_CALL_LABELS[s.currentWeek] ?? `Week ${s.currentWeek} call`;
+    // 4. Six-call scheduler — the next actionable CSM call (guidebook §04).
+    //    Surfaces as a Today item with the call label; the CSM books it from
+    //    the student profile or the call workspace.
+    const due = csmCallDue(s);
+    if (due) {
       items.push({
-        id: `${s.id}:milestone:${s.currentWeek}`,
+        id: `${s.id}:milestone:${due.week}`,
         studentId: s.id,
         studentName: s.name,
         kind: "milestone-due",
-        reason: `${label} (Week ${s.currentWeek})`,
+        reason: `${due.label} (Week ${due.week})${due.status === "late" ? " — overdue" : ""}`,
         priority: 5,
         sortKey: new Date(s.weekStartedDate).getTime(),
       });

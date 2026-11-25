@@ -25,6 +25,7 @@ import {
   SharedInterventionsSection,
 } from "@/components/profile-actions";
 import { ProgramJourneySelector } from "@/components/program-journey-selector";
+import { SixCallScheduler } from "@/components/six-call-scheduler";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -41,6 +42,7 @@ export function StudentProfilePage({
   onBack: () => void;
 }) {
   const { state } = useStore();
+  const { bookCsmCall, completeCsmCall } = useStore();
   const isCoach = role === "coach";
   const isCsm = role === "csm" || role === "leadership";
   const coach = staff.find((x) => x.id === student.coachId);
@@ -65,6 +67,14 @@ export function StudentProfilePage({
       <OnboardingStatusBlock student={student} />
 
       {(isCsm || isCoach) && <ProgramJourneySelector student={student} role={role} />}
+
+      {isCsm && (
+        <SixCallScheduler
+          student={student}
+          onBook={(week, slot) => void bookCsmCall(student.id, week, slot)}
+          onComplete={(week, onTime) => void completeCsmCall(student.id, week, onTime)}
+        />
+      )}
 
       <GoalBlock student={student} />
 

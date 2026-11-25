@@ -380,6 +380,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     atRiskSince: row.at_risk_since,
     recoveredCount: row.recovered_count ?? 0,
     healthSignals: (row.health_signals as Student["healthSignals"]) ?? undefined,
+    csmCalls: (row.csm_calls as Student["csmCalls"]) ?? undefined,
     whatsappLink: row.whatsapp_link ?? "",
     pipelineStage: row.pipeline_stage ?? "",
     programStatus: row.program_status as ProgramStatus,
