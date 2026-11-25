@@ -372,6 +372,10 @@ export interface Student {
    *  LinkedIn completion, confirmed by the coach with a date. The CSM can
    *  see these but not change them. */
   milestones?: Record<MilestoneKey, Milestone> | undefined;
+  /** VA task board (guidebook item 17): hand-offs for the VA to create the
+   *  private WhatsApp group, remove or restore community access, or close
+   *  the group. Stored as JSONB on the student. */
+  vaTasks?: VaTask[] | undefined;
 }
 
 /** One instalment in a student's payment plan (mirrored from CRM). */
@@ -479,6 +483,33 @@ export interface Milestone {
   /** Staff id of the coach who confirmed it. */
   confirmedBy: string;
   /** Optional note from the coach. */
+  note?: string | undefined;
+}
+
+/** The kind of VA hand-off task (guidebook item 17). */
+export type VaTaskType =
+  "create_group" | "remove_community_access" | "restore_community_access" | "close_group";
+
+export const VA_TASK_LABELS: Record<VaTaskType, string> = {
+  create_group: "Create private WhatsApp group",
+  remove_community_access: "Remove community access",
+  restore_community_access: "Restore community access",
+  close_group: "Close private WhatsApp group",
+};
+
+/** A VA hand-off task (guidebook item 17). Stored as JSONB on the student. */
+export interface VaTask {
+  id: string;
+  type: VaTaskType;
+  /** "open" = awaiting the VA; "done" = completed. */
+  status: "open" | "done";
+  /** Staff id of who requested the task. */
+  requestedBy: string;
+  /** When the task was created (ISO). */
+  requestedAt: string;
+  /** When the VA marked it done (ISO). */
+  completedAt?: string | undefined;
+  /** Optional note for the VA. */
   note?: string | undefined;
 }
 

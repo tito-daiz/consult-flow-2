@@ -33,6 +33,7 @@ import { SixCallScheduler } from "@/components/six-call-scheduler";
 import { RefundAlertSection } from "@/components/refund-alert";
 import { OutcomesLogSection } from "@/components/outcomes-log";
 import { MilestonesSection } from "@/components/coach-milestones";
+import { VaTaskBoard } from "@/components/va-task-board";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -179,6 +180,10 @@ export function StudentProfilePage({
           role={role}
           currentStaffId={currentStaffId}
         />
+      )}
+
+      {isCsm && (
+        <VaTaskBoard student={student} staff={staff} role={role} currentStaffId={currentStaffId} />
       )}
 
       {isCsm && <InterventionSection student={student} />}

@@ -56,6 +56,7 @@ export async function persistStudentDiff(
     approvals: newStudent.approvals ?? null,
     outcomes: newStudent.outcomes ?? null,
     milestones: newStudent.milestones ?? null,
+    va_tasks: newStudent.vaTasks ?? null,
   };
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
@@ -220,6 +221,7 @@ export async function insertStudentRow(
       approvals: student.approvals ?? null,
       outcomes: student.outcomes ?? null,
       milestones: student.milestones ?? null,
+      va_tasks: student.vaTasks ?? null,
       is_test: true,
     })
     .select("id")

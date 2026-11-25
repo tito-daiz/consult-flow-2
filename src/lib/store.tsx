@@ -27,6 +27,7 @@ import type {
   ProgramStatus,
   OnboardingStepKey,
   MilestoneKey,
+  VaTaskType,
 } from "./types";
 import type { OnboardingPayload, OnboardingResult, OnboardingStatus } from "./onboarding";
 import type { CoachWeekContent } from "./types";
@@ -215,6 +216,13 @@ interface StoreCtx {
     confirmedBy: string,
     note?: string,
   ) => Promise<void>;
+  createVaTask: (
+    studentId: string,
+    type: VaTaskType,
+    requestedBy: string,
+    note?: string,
+  ) => Promise<void>;
+  completeVaTask: (studentId: string, taskId: string) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -422,6 +430,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const confirmMilestone: StoreCtx["confirmMilestone"] = (id, key, confirmedBy, note) =>
     runMutation(id, "confirmMilestone", { key, confirmedBy, note });
 
+  const createVaTask: StoreCtx["createVaTask"] = (id, type, requestedBy, note) =>
+    runMutation(id, "createVaTask", { type, requestedBy, note });
+
+  const completeVaTask: StoreCtx["completeVaTask"] = (id, taskId) =>
+    runMutation(id, "completeVaTask", { taskId });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -554,6 +568,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         addOutcome,
         verifyOutcome,
         confirmMilestone,
+        createVaTask,
+        completeVaTask,
         saveContentDraft,
         publishContent,
         discardContentDraft,

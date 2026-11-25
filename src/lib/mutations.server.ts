@@ -12,6 +12,7 @@ import type {
   ApprovalType,
   OutcomeType,
   MilestoneKey,
+  VaTaskType,
 } from "./types";
 import {
   mutateBookCoachingCall,
@@ -50,6 +51,7 @@ import {
   applyAddWin,
   type SubmitHomeworkData,
 } from "./student-mutations";
+import { mutateCreateVaTask, mutateCompleteVaTask } from "./va-tasks";
 import { advanceOnboarding } from "./onboarding";
 
 export function applyMutation(
@@ -230,6 +232,15 @@ export function applyMutation(
         p["confirmedBy"] as string,
         p["note"] as string | undefined,
       );
+    case "createVaTask":
+      return mutateCreateVaTask(
+        student,
+        p["type"] as VaTaskType,
+        p["requestedBy"] as string,
+        p["note"] as string | undefined,
+      );
+    case "completeVaTask":
+      return mutateCompleteVaTask(student, p["taskId"] as string);
     default:
       return student;
   }

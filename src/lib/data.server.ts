@@ -75,6 +75,7 @@ interface StudentRow {
   approvals: unknown[] | null;
   outcomes: unknown[] | null;
   milestones: Record<string, unknown> | null;
+  va_tasks: unknown[] | null;
 }
 
 interface HomeworkRow {
@@ -411,6 +412,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     approvals: (row.approvals as Student["approvals"]) ?? undefined,
     outcomes: (row.outcomes as Student["outcomes"]) ?? undefined,
     milestones: (row.milestones as Student["milestones"]) ?? undefined,
+    vaTasks: (row.va_tasks as Student["vaTasks"]) ?? undefined,
     bookedCall: mapBookedCall(row.booked_call),
     homework,
     sessionNotes: ((notes.data ?? []) as SessionNoteRow[]).map(mapSessionNote),
