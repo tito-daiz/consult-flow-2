@@ -377,3 +377,24 @@
     letter-spacing: -0.02em;
   }
 }
+
+/* ---------- Right-to-left (Arabic) support ---------- */
+[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .font-display {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .seg-reveal {
+  transform-origin: right center;
+}

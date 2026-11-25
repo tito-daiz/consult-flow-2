@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportVibeError } from "../lib/vibe-error-reporting";
 import { AuthProvider } from "../lib/auth";
 import { StoreProvider } from "../lib/store";
+import { I18nProvider } from "../lib/i18n";
 import { AppShell } from "../components/app-shell";
 
 function NotFoundComponent() {
@@ -137,9 +138,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StoreProvider>
-          <AppShell>
-            <Outlet />
-          </AppShell>
+          <I18nProvider>
+            <AppShell>
+              <Outlet />
+            </AppShell>
+          </I18nProvider>
         </StoreProvider>
       </AuthProvider>
     </QueryClientProvider>
