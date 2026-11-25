@@ -178,6 +178,19 @@ interface StoreCtx {
   reassignStaff: (studentId: string, role: "coach" | "csm", staffId: string) => Promise<void>;
   setOnboardingStatus: (studentId: string, status: OnboardingStatus) => Promise<void>;
   onboardStaff: (input: { name: string; email: string; role: "coach" | "csm" }) => Promise<void>;
+  createApproval: (
+    studentId: string,
+    type: "pause" | "coach_change" | "extra_coaching" | "discount" | "refund",
+    summary: string,
+    detail?: Record<string, string>,
+  ) => Promise<void>;
+  decideApproval: (
+    studentId: string,
+    approvalId: string,
+    decision: "approved" | "declined",
+    decidedBy: string,
+    note?: string,
+  ) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -370,6 +383,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setOnboardingStatus: StoreCtx["setOnboardingStatus"] = (id, status) =>
     runMutation(id, "setOnboardingStatus", { status });
 
+  const createApproval: StoreCtx["createApproval"] = (id, type, summary, detail) =>
+    runMutation(id, "createApproval", { type, summary, detail });
+
+  const decideApproval: StoreCtx["decideApproval"] = (id, approvalId, decision, decidedBy, note) =>
+    runMutation(id, "decideApproval", { approvalId, decision, decidedBy, note });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -497,6 +516,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         reassignStaff,
         setOnboardingStatus,
         onboardStaff,
+        createApproval,
+        decideApproval,
         saveContentDraft,
         publishContent,
         discardContentDraft,

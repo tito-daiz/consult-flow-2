@@ -74,6 +74,7 @@ function StudentRoute() {
       student={student}
       staff={state.staff}
       role={user.role}
+      currentStaffId={user.staffId ?? ""}
       onBack={() => void navigate({ to: "/ops" })}
     />
   );

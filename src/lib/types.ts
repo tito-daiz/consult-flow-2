@@ -361,6 +361,10 @@ export interface Student {
   /** Sales handover: the instalment schedule, mirrored from CRM payment
    *  webhooks (GHL is the source of truth for money). Display-only. */
   instalments?: Instalment[] | undefined;
+  /** Management approval requests (guidebook section 09): pause, coach
+   *  change, extra coaching, discount, refund. Each routes to the Head of
+   *  CSMs (or Operations Manager as backup) for a decision. */
+  approvals?: ApprovalRequest[] | undefined;
 }
 
 /** One instalment in a student's payment plan (mirrored from CRM). */
@@ -375,6 +379,41 @@ export interface Instalment {
   status: "paid" | "overdue" | "pending" | "failed";
   /** When payment was confirmed (ISO), if paid. */
   paidAt?: string | undefined;
+}
+
+/** The kind of management approval a CSM can request (guidebook section 09). */
+export type ApprovalType = "pause" | "coach_change" | "extra_coaching" | "discount" | "refund";
+
+export const APPROVAL_TYPE_LABELS: Record<ApprovalType, string> = {
+  pause: "Pause",
+  coach_change: "Coach change",
+  extra_coaching: "Extra coaching",
+  discount: "Discount",
+  refund: "Refund",
+};
+
+/** A management approval request (guidebook section 09). Routes to the Head
+ *  of CSMs (or Operations Manager as backup) for a decision. */
+export interface ApprovalRequest {
+  id: string;
+  type: ApprovalType;
+  /** "pending" = awaiting decision; "approved" / "declined" = decided. */
+  status: "pending" | "approved" | "declined";
+  /** The CSM who requested the approval (staff id). */
+  requestedBy: string;
+  /** When the request was created (ISO). */
+  requestedAt: string;
+  /** The case summary — why the request is being made. */
+  summary: string;
+  /** Optional structured detail, e.g. the proposed new coach id for a
+   *  coach change, the discount amount, the refund amount. */
+  detail?: Record<string, string> | undefined;
+  /** Who approved or declined (staff id). */
+  decidedBy?: string | undefined;
+  /** When the decision was made (ISO). */
+  decidedAt?: string | undefined;
+  /** The approver's note. */
+  decisionNote?: string | undefined;
 }
 
 /** A twice-weekly CSM follow-up (guidebook section 05). */

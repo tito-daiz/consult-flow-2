@@ -287,6 +287,7 @@ export type Database = {
       }
       students: {
         Row: {
+          approvals: Json | null
           at_risk_since: string | null
           avg_session_rating: number | null
           booked_call: Json | null
@@ -335,6 +336,7 @@ export type Database = {
           whatsapp_link: string | null
         }
         Insert: {
+          approvals?: Json | null
           at_risk_since?: string | null
           avg_session_rating?: number | null
           booked_call?: Json | null
@@ -383,6 +385,7 @@ export type Database = {
           whatsapp_link?: string | null
         }
         Update: {
+          approvals?: Json | null
           at_risk_since?: string | null
           avg_session_rating?: number | null
           booked_call?: Json | null

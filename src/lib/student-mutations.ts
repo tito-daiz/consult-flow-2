@@ -4,6 +4,7 @@ import type {
   ProgressRating,
   ProgramStatus,
   OnboardingStepKey,
+  ApprovalType,
 } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
@@ -545,3 +546,59 @@ export function mutateCompleteOnboardingStep(s: Student, step: OnboardingStepKey
 
 // Re-export Level 2 + Level 3 helpers so the store can import them all from here
 export { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applyAddWin };
+
+// ---------- Approval requests (guidebook section 09) ----------
+
+/** Create a management approval request (pause, coach change, extra coaching,
+ *  discount, refund). Routes to the Head of CSMs for a decision. */
+export function mutateCreateApproval(
+  s: Student,
+  type: ApprovalType,
+  summary: string,
+  detail?: Record<string, string>,
+): Student {
+  const approvals = s.approvals ?? [];
+  return {
+    ...s,
+    approvals: [
+      ...approvals,
+      {
+        id: `ap-${Date.now()}`,
+        type,
+        status: "pending",
+        requestedBy: s.csmId,
+        requestedAt: new Date().toISOString(),
+        summary: summary.trim(),
+        detail: detail && Object.keys(detail).length > 0 ? detail : undefined,
+      },
+    ],
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Decide an approval request (approve or decline). Records who decided and
+ *  their note. */
+export function mutateDecideApproval(
+  s: Student,
+  approvalId: string,
+  decision: "approved" | "declined",
+  decidedBy: string,
+  note?: string,
+): Student {
+  const approvals = s.approvals ?? [];
+  return {
+    ...s,
+    approvals: approvals.map((a) =>
+      a.id === approvalId
+        ? {
+            ...a,
+            status: decision,
+            decidedBy,
+            decidedAt: new Date().toISOString(),
+            decisionNote: note?.trim() || undefined,
+          }
+        : a,
+    ),
+    lastActivityDate: new Date().toISOString(),
+  };
+}

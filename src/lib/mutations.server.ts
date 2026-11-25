@@ -9,6 +9,7 @@ import type {
   OnboardingStatus,
   OnboardingStepKey,
   ProgramStatus,
+  ApprovalType,
 } from "./types";
 import {
   mutateBookCoachingCall,
@@ -36,6 +37,8 @@ import {
   mutateRecordReply,
   mutateUpdateIntervention,
   mutateCompleteOnboardingStep,
+  mutateCreateApproval,
+  mutateDecideApproval,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -184,6 +187,21 @@ export function applyMutation(
       );
     case "completeOnboardingStep":
       return mutateCompleteOnboardingStep(student, p["step"] as OnboardingStepKey);
+    case "createApproval":
+      return mutateCreateApproval(
+        student,
+        p["type"] as ApprovalType,
+        p["summary"] as string,
+        p["detail"] as Record<string, string> | undefined,
+      );
+    case "decideApproval":
+      return mutateDecideApproval(
+        student,
+        p["approvalId"] as string,
+        p["decision"] as "approved" | "declined",
+        p["decidedBy"] as string,
+        p["note"] as string | undefined,
+      );
     default:
       return student;
   }

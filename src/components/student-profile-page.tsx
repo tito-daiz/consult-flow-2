@@ -28,6 +28,7 @@ import { ProgramJourneySelector } from "@/components/program-journey-selector";
 import { OnboardingTracker } from "@/components/onboarding-tracker";
 import { SalesHandoverCard } from "@/components/sales-handover-card";
 import { RecoveryPlanSection } from "@/components/recovery-plan";
+import { ApprovalRequestsSection } from "@/components/approval-requests";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
@@ -37,11 +38,13 @@ export function StudentProfilePage({
   student,
   staff,
   role,
+  currentStaffId,
   onBack,
 }: {
   student: Student;
   staff: Staff[];
   role: AuthRole;
+  currentStaffId: string;
   onBack: () => void;
 }) {
   const { state } = useStore();
@@ -150,6 +153,15 @@ export function StudentProfilePage({
       </div>
 
       {isCsm && <RecoveryPlanSection student={student} staff={staff} />}
+
+      {isCsm && (
+        <ApprovalRequestsSection
+          student={student}
+          staff={staff}
+          role={role}
+          currentStaffId={currentStaffId}
+        />
+      )}
 
       {isCsm && <InterventionSection student={student} />}
 
