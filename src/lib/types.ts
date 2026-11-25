@@ -376,6 +376,31 @@ export interface Student {
    *  private WhatsApp group, remove or restore community access, or close
    *  the group. Stored as JSONB on the student. */
   vaTasks?: VaTask[] | undefined;
+  /** Payment escalation (guidebook section 09): when an instalment is 7+
+   *  days overdue and still unpaid in CRM, the CSM escalates to the Head of
+   *  CSMs for approval to pause for payment. */
+  paymentEscalation?: PaymentEscalation | undefined;
+}
+
+/** A Day-7 payment escalation (guidebook section 09, item 11). The CSM
+ *  verifies the instalment is still unpaid in CRM, builds a case summary,
+ *  and routes it to the Head of CSMs. After approval: the pause message is
+ *  drafted, a VA task removes community access, and the status is set to
+ *  "paused_payment". When CRM confirms payment: a VA task restores access,
+ *  a reactivation message is drafted, and the status reverts. */
+export interface PaymentEscalation {
+  /** Which instalment label triggered the escalation. */
+  instalmentLabel: string;
+  /** "pending" = awaiting management decision; "approved" / "declined". */
+  status: "pending" | "approved" | "declined";
+  /** The case summary the CSM built. */
+  summary: string;
+  /** When the escalation was created (ISO). */
+  escalatedAt: string;
+  /** Staff id of the approver. */
+  decidedBy?: string | undefined;
+  decidedAt?: string | undefined;
+  decisionNote?: string | undefined;
 }
 
 /** One instalment in a student's payment plan (mirrored from CRM). */
@@ -390,6 +415,10 @@ export interface Instalment {
   status: "paid" | "overdue" | "pending" | "failed";
   /** When payment was confirmed (ISO), if paid. */
   paidAt?: string | undefined;
+  /** How many payment reminders the CSM has sent for this instalment. */
+  remindersSent?: number | undefined;
+  /** When the last reminder was sent (ISO). */
+  lastReminderAt?: string | undefined;
 }
 
 /** The kind of management approval a CSM can request (guidebook section 09). */

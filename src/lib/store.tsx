@@ -223,6 +223,15 @@ interface StoreCtx {
     note?: string,
   ) => Promise<void>;
   completeVaTask: (studentId: string, taskId: string) => Promise<void>;
+  sendPaymentReminder: (studentId: string, instalmentLabel: string) => Promise<void>;
+  escalatePayment: (studentId: string, instalmentLabel: string, summary: string) => Promise<void>;
+  decidePaymentEscalation: (
+    studentId: string,
+    decision: "approved" | "declined",
+    decidedBy: string,
+    note?: string,
+  ) => Promise<void>;
+  reactivatePayment: (studentId: string, instalmentLabel: string, paidAt: string) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -436,6 +445,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeVaTask: StoreCtx["completeVaTask"] = (id, taskId) =>
     runMutation(id, "completeVaTask", { taskId });
 
+  const sendPaymentReminder: StoreCtx["sendPaymentReminder"] = (id, instalmentLabel) =>
+    runMutation(id, "sendPaymentReminder", { instalmentLabel });
+
+  const escalatePayment: StoreCtx["escalatePayment"] = (id, instalmentLabel, summary) =>
+    runMutation(id, "escalatePayment", { instalmentLabel, summary });
+
+  const decidePaymentEscalation: StoreCtx["decidePaymentEscalation"] = (
+    id,
+    decision,
+    decidedBy,
+    note,
+  ) => runMutation(id, "decidePaymentEscalation", { decision, decidedBy, note });
+
+  const reactivatePayment: StoreCtx["reactivatePayment"] = (id, instalmentLabel, paidAt) =>
+    runMutation(id, "reactivatePayment", { instalmentLabel, paidAt });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -570,6 +595,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         confirmMilestone,
         createVaTask,
         completeVaTask,
+        sendPaymentReminder,
+        escalatePayment,
+        decidePaymentEscalation,
+        reactivatePayment,
         saveContentDraft,
         publishContent,
         discardContentDraft,

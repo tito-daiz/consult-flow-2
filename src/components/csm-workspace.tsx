@@ -12,6 +12,7 @@ import {
   ListChecks,
   Phone,
   NotebookPen,
+  CreditCard,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCsm, buildTodayQueue, computeHealth } from "@/lib/metrics";
@@ -22,6 +23,7 @@ import { MessageTemplates } from "@/components/message-templates";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
 import { CallWorkspace } from "@/components/call-workspace";
 import { csmCallSchedule } from "@/lib/csm-calls";
+import { buildDailyPaymentsView } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 import type { QueueItem, QueueKind } from "@/lib/metrics";
 import type { Student } from "@/lib/types";
@@ -29,7 +31,9 @@ import type { Student } from "@/lib/types";
 export function CsmWorkspace({ staffId }: { staffId: string }) {
   const { state } = useStore();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"today" | "calls" | "workspace" | "templates">("today");
+  const [tab, setTab] = useState<"today" | "calls" | "workspace" | "templates" | "payments">(
+    "today",
+  );
   const [workspaceStudentId, setWorkspaceStudentId] = useState<string | null>(null);
 
   const myStudents = useMemo(
@@ -72,6 +76,12 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
           icon={<MessageSquare className="h-4 w-4" strokeWidth={1.75} />}
           label="Message templates"
         />
+        <TabButton
+          active={tab === "payments"}
+          onClick={() => setTab("payments")}
+          icon={<CreditCard className="h-4 w-4" strokeWidth={1.75} />}
+          label="Payments"
+        />
       </div>
 
       {tab === "workspace" ? (
@@ -84,6 +94,8 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
         />
       ) : tab === "templates" ? (
         <MessageTemplates />
+      ) : tab === "payments" ? (
+        <PaymentsTab students={myStudents} onOpen={openStudent} />
       ) : tab === "calls" ? (
         <SixCallsTab students={myStudents} onOpen={openStudent} />
       ) : (
@@ -431,5 +443,111 @@ function SixCallsTab({ students, onOpen }: { students: Student[]; onOpen: (id: s
         ))}
       </div>
     </div>
+  );
+}
+
+/* ---------- Payments tab ---------- */
+
+function PaymentsTab({ students, onOpen }: { students: Student[]; onOpen: (id: string) => void }) {
+  const view = buildDailyPaymentsView(students);
+  const total = view.overdue.length + view.due7.length + view.due30.length + view.failed.length;
+
+  if (total === 0) {
+    return (
+      <div className="rounded-[14px] border border-border bg-card p-6">
+        <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
+          Payments
+        </h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          No payment items for your roster right now. Instalment schedules appear once CRM payment
+          webhooks are connected.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+          Payments
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
+          Daily payment view across your roster. Mirrored from CRM — payment status is the source of
+          truth there.
+        </p>
+      </div>
+
+      {view.failed.length > 0 && (
+        <PaymentGroup title="Failed" items={view.failed} onOpen={onOpen} tone="red" />
+      )}
+      {view.overdue.length > 0 && (
+        <PaymentGroup title="Overdue" items={view.overdue} onOpen={onOpen} tone="red" />
+      )}
+      {view.due7.length > 0 && (
+        <PaymentGroup title="Due in 7 days" items={view.due7} onOpen={onOpen} tone="amber" />
+      )}
+      {view.due30.length > 0 && (
+        <PaymentGroup title="Due in 30 days" items={view.due30} onOpen={onOpen} tone="muted" />
+      )}
+    </div>
+  );
+}
+
+function PaymentGroup({
+  title,
+  items,
+  onOpen,
+  tone,
+}: {
+  title: string;
+  items: {
+    studentId: string;
+    studentName: string;
+    instalment: import("@/lib/types").Instalment;
+    overdueDays: number;
+  }[];
+  onOpen: (id: string) => void;
+  tone: "red" | "amber" | "muted";
+}) {
+  const dot =
+    tone === "red"
+      ? { backgroundColor: "#B3261E" }
+      : tone === "amber"
+        ? { border: "2px solid var(--muted-foreground)" }
+        : { backgroundColor: "var(--muted-foreground)" };
+  return (
+    <Panel
+      title={title}
+      subtitle={`${items.length} ${items.length === 1 ? "instalment" : "instalments"}`}
+    >
+      <div className="divide-y divide-border">
+        {items.map((item, i) => (
+          <button
+            key={i}
+            onClick={() => onOpen(item.studentId)}
+            className="flex w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-secondary/40"
+          >
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full" style={dot} aria-hidden />
+              <span className="text-[15px] font-medium text-foreground">{item.studentName}</span>
+            </div>
+            <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
+              <span>{item.instalment.label}</span>
+              <span className="tabular-nums">{item.instalment.amount}</span>
+              {item.overdueDays > 0 && (
+                <span
+                  className="tabular-nums"
+                  style={{ color: tone === "red" ? "#B3261E" : undefined }}
+                >
+                  {item.overdueDays}d overdue
+                </span>
+              )}
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+            </div>
+          </button>
+        ))}
+      </div>
+    </Panel>
   );
 }

@@ -52,6 +52,12 @@ import {
   type SubmitHomeworkData,
 } from "./student-mutations";
 import { mutateCreateVaTask, mutateCompleteVaTask } from "./va-tasks";
+import {
+  mutateSendPaymentReminder,
+  mutateEscalatePayment,
+  mutateDecidePaymentEscalation,
+  mutateReactivatePayment,
+} from "./payments";
 import { advanceOnboarding } from "./onboarding";
 
 export function applyMutation(
@@ -241,6 +247,23 @@ export function applyMutation(
       );
     case "completeVaTask":
       return mutateCompleteVaTask(student, p["taskId"] as string);
+    case "sendPaymentReminder":
+      return mutateSendPaymentReminder(student, p["instalmentLabel"] as string);
+    case "escalatePayment":
+      return mutateEscalatePayment(student, p["instalmentLabel"] as string, p["summary"] as string);
+    case "decidePaymentEscalation":
+      return mutateDecidePaymentEscalation(
+        student,
+        p["decision"] as "approved" | "declined",
+        p["decidedBy"] as string,
+        p["note"] as string | undefined,
+      );
+    case "reactivatePayment":
+      return mutateReactivatePayment(
+        student,
+        p["instalmentLabel"] as string,
+        p["paidAt"] as string,
+      );
     default:
       return student;
   }

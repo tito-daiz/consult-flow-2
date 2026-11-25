@@ -323,6 +323,7 @@ export type Database = {
           outcomes: Json | null
           pause_request: Json | null
           paused_until: string | null
+          payment_escalation: Json | null
           phone: string | null
           pipeline_stage: string | null
           program: string
@@ -332,6 +333,7 @@ export type Database = {
           timezone: string | null
           updated_at: string | null
           user_id: string | null
+          va_tasks: Json | null
           week_started_date: string
           week_status: string
           weeks_completed: number | null
@@ -374,6 +376,7 @@ export type Database = {
           outcomes?: Json | null
           pause_request?: Json | null
           paused_until?: string | null
+          payment_escalation?: Json | null
           phone?: string | null
           pipeline_stage?: string | null
           program?: string
@@ -383,6 +386,7 @@ export type Database = {
           timezone?: string | null
           updated_at?: string | null
           user_id?: string | null
+          va_tasks?: Json | null
           week_started_date?: string
           week_status?: string
           weeks_completed?: number | null
@@ -425,6 +429,7 @@ export type Database = {
           outcomes?: Json | null
           pause_request?: Json | null
           paused_until?: string | null
+          payment_escalation?: Json | null
           phone?: string | null
           pipeline_stage?: string | null
           program?: string
@@ -434,6 +439,7 @@ export type Database = {
           timezone?: string | null
           updated_at?: string | null
           user_id?: string | null
+          va_tasks?: Json | null
           week_started_date?: string
           week_status?: string
           weeks_completed?: number | null
@@ -561,7 +567,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "coach" | "csm" | "student"
+      app_role: "admin" | "coach" | "csm" | "student" | "head_csm" | "va"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -689,7 +695,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "coach", "csm", "student"],
+      app_role: ["admin", "coach", "csm", "student", "head_csm", "va"],
     },
   },
 } as const
