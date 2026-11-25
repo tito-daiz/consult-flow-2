@@ -63,6 +63,20 @@ interface StoreCtx {
   ) => Promise<void>;
   bookCsmCall: (studentId: string, week: number, slot: string) => Promise<void>;
   completeCsmCall: (studentId: string, week: number, onTime: boolean) => Promise<void>;
+  addFollowup: (
+    studentId: string,
+    kind: "after_session" | "before_next",
+    week: number,
+    sessionWeek: number,
+    draft: string,
+  ) => Promise<void>;
+  sendFollowup: (studentId: string, followupId: string) => Promise<void>;
+  recordReply: (
+    studentId: string,
+    followupId: string,
+    replied: boolean,
+    note?: string,
+  ) => Promise<void>;
   submitHomework: (
     studentId: string,
     week: number,
@@ -225,6 +239,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeCsmCall: StoreCtx["completeCsmCall"] = (id, week, onTime) =>
     runMutation(id, "completeCsmCall", { week, onTime });
 
+  const addFollowup: StoreCtx["addFollowup"] = (id, kind, week, sessionWeek, draft) =>
+    runMutation(id, "addFollowup", {
+      id: `fu-${Date.now()}-${kind}`,
+      kind,
+      week,
+      sessionWeek,
+      draft,
+    });
+
+  const sendFollowup: StoreCtx["sendFollowup"] = (id, followupId) =>
+    runMutation(id, "sendFollowup", { followupId });
+
+  const recordReply: StoreCtx["recordReply"] = (id, followupId, replied, note) =>
+    runMutation(id, "recordReply", { followupId, replied, note });
+
   const submitHomework: StoreCtx["submitHomework"] = (id, week, data) =>
     runMutation(id, "submitHomework", { week, data });
 
@@ -384,6 +413,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         bookCoachingCall,
         bookCsmCall,
         completeCsmCall,
+        addFollowup,
+        sendFollowup,
+        recordReply,
         submitHomework,
         submitCheckin,
         addCoachFeedback,

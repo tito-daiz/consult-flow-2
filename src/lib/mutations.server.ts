@@ -28,6 +28,9 @@ import {
   mutateSetTimezone,
   mutateBookCsmCall,
   mutateCompleteCsmCall,
+  mutateAddFollowup,
+  mutateSendFollowup,
+  mutateRecordReply,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -135,6 +138,23 @@ export function applyMutation(
       return mutateBookCsmCall(student, p["week"] as number, p["slot"] as string);
     case "completeCsmCall":
       return mutateCompleteCsmCall(student, p["week"] as number, p["onTime"] as boolean);
+    case "addFollowup":
+      return mutateAddFollowup(student, {
+        id: p["id"] as string,
+        kind: p["kind"] as "after_session" | "before_next",
+        week: p["week"] as number,
+        sessionWeek: p["sessionWeek"] as number,
+        draft: p["draft"] as string,
+      });
+    case "sendFollowup":
+      return mutateSendFollowup(student, p["followupId"] as string);
+    case "recordReply":
+      return mutateRecordReply(
+        student,
+        p["followupId"] as string,
+        p["replied"] as boolean,
+        p["note"] as string | undefined,
+      );
     default:
       return student;
   }

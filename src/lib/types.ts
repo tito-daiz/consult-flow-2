@@ -331,6 +331,35 @@ export interface Student {
   /** The six mandatory CSM calls (guidebook section 04), keyed by week.
    *  Each call tracks whether it was booked, happened on time, and the slot. */
   csmCalls?: Record<number, CsmCall> | undefined;
+  /** Twice-weekly follow-ups (guidebook section 05): after-session and
+   *  before-next-session, with 48-hour reply tracking. */
+  followups?: Followup[] | undefined;
+}
+
+/** A twice-weekly CSM follow-up (guidebook section 05). */
+export interface Followup {
+  id: string;
+  /** "after_session" = created when coach logs notes; "before_next" = 24–48h
+   *  before the next booked coaching session. */
+  kind: "after_session" | "before_next";
+  studentId: string;
+  /** The program week this follow-up belongs to. */
+  week: number;
+  /** The coaching session week this follow-up relates to. */
+  sessionWeek: number;
+  /** "draft" = needs to be sent; "sent" = sent, awaiting reply;
+   *  "replied" = student replied within 48h; "no_reply" = no reply (a gap). */
+  status: "draft" | "sent" | "replied" | "no_reply";
+  /** The Saudi Arabic draft text (filled from a template). */
+  draft: string;
+  /** When the follow-up was created (ISO). */
+  createdAt: string;
+  /** When the CSM marked it sent (ISO). */
+  sentAt?: string | undefined;
+  /** When the reply status was recorded (ISO). */
+  repliedAt?: string | undefined;
+  /** Optional CSM note when recording the reply status. */
+  note?: string | undefined;
 }
 
 /** One of the six mandatory CSM calls (Weeks 0, 2, 4, 7, 10, 12). */

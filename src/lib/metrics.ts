@@ -316,7 +316,9 @@ export type QueueKind =
   | "overdue-followup"
   | "milestone-due"
   | "pause-ending"
-  | "yellow";
+  | "yellow"
+  | "followup-draft"
+  | "followup-reply-due";
 
 export interface QueueItem {
   id: string;
@@ -476,7 +478,38 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
       });
     }
 
-    // 5. Yellow students
+    // 4b. Twice-weekly follow-ups (guidebook section 05).
+    //    Draft follow-ups need to be sent; sent follow-ups past 48h need a
+    //    "Did they reply?" prompt.
+    for (const fu of s.followups ?? []) {
+      if (fu.status === "draft") {
+        items.push({
+          id: `${s.id}:followup-draft:${fu.id}`,
+          studentId: s.id,
+          studentName: s.name,
+          kind: "followup-draft",
+          reason:
+            fu.kind === "after_session"
+              ? `Follow up after session (Week ${fu.sessionWeek})`
+              : `Follow up before next session (Week ${fu.sessionWeek})`,
+          priority: 4,
+          sortKey: new Date(fu.createdAt).getTime(),
+        });
+      } else if (fu.status === "sent" && fu.sentAt) {
+        const elapsedH = (now - new Date(fu.sentAt).getTime()) / 3600000;
+        if (elapsedH >= 48) {
+          items.push({
+            id: `${s.id}:followup-reply:${fu.id}`,
+            studentId: s.id,
+            studentName: s.name,
+            kind: "followup-reply-due",
+            reason: `Did ${s.name.split(" ")[0]} reply? (sent ${Math.round(elapsedH / 24)}d ago)`,
+            priority: 3,
+            sortKey: new Date(fu.sentAt).getTime(),
+          });
+        }
+      }
+    }
     if (s.healthStatus === "Yellow") {
       items.push({
         id: `${s.id}:yellow`,

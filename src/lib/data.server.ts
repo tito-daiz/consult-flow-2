@@ -54,6 +54,7 @@ interface StudentRow {
   recovered_count: number | null;
   health_signals: Record<string, unknown> | null;
   csm_calls: Record<string, unknown> | null;
+  followups: unknown[] | null;
   whatsapp_link: string | null;
   pipeline_stage: string | null;
   program_status: string;
@@ -382,6 +383,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     recoveredCount: row.recovered_count ?? 0,
     healthSignals: (row.health_signals as Student["healthSignals"]) ?? undefined,
     csmCalls: (row.csm_calls as Student["csmCalls"]) ?? undefined,
+    followups: (row.followups as Student["followups"]) ?? undefined,
     whatsappLink: row.whatsapp_link ?? "",
     pipelineStage: row.pipeline_stage ?? "",
     programStatus: row.program_status as ProgramStatus,

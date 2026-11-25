@@ -297,6 +297,7 @@ export type Database = {
           csm_id: string | null
           current_week: number
           email: string
+          followups: Json | null
           ghl_contact_id: string | null
           goal: string | null
           health_reason: string | null
@@ -340,6 +341,7 @@ export type Database = {
           csm_id?: string | null
           current_week?: number
           email: string
+          followups?: Json | null
           ghl_contact_id?: string | null
           goal?: string | null
           health_reason?: string | null
@@ -383,6 +385,7 @@ export type Database = {
           csm_id?: string | null
           current_week?: number
           email?: string
+          followups?: Json | null
           ghl_contact_id?: string | null
           goal?: string | null
           health_reason?: string | null

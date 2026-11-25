@@ -374,5 +374,74 @@ export function mutateCompleteCsmCall(s: Student, week: number, onTime: boolean)
   };
 }
 
+// ---------- Twice-weekly follow-ups (guidebook section 05) ----------
+
+/** Add a follow-up to the student's follow-ups list. */
+export function mutateAddFollowup(
+  s: Student,
+  followup: { id: string; kind: "after_session" | "before_next"; week: number; sessionWeek: number; draft: string },
+): Student {
+  const followups = s.followups ?? [];
+  // Don't duplicate: same kind + sessionWeek
+  if (followups.some((f) => f.kind === followup.kind && f.sessionWeek === followup.sessionWeek)) {
+    return s;
+  }
+  return {
+    ...s,
+    followups: [
+      ...followups,
+      {
+        id: followup.id,
+        kind: followup.kind,
+        studentId: s.id,
+        week: followup.week,
+        sessionWeek: followup.sessionWeek,
+        status: "draft",
+        draft: followup.draft,
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Mark a follow-up as sent (the CSM sent the WhatsApp message). */
+export function mutateSendFollowup(s: Student, followupId: string): Student {
+  const followups = s.followups ?? [];
+  return {
+    ...s,
+    followups: followups.map((f) =>
+      f.id === followupId
+        ? { ...f, status: "sent", sentAt: new Date().toISOString() }
+        : f,
+    ),
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Record whether the student replied within 48 hours. */
+export function mutateRecordReply(
+  s: Student,
+  followupId: string,
+  replied: boolean,
+  note?: string,
+): Student {
+  const followups = s.followups ?? [];
+  return {
+    ...s,
+    followups: followups.map((f) =>
+      f.id === followupId
+        ? {
+            ...f,
+            status: replied ? "replied" : "no_reply",
+            repliedAt: new Date().toISOString(),
+            note: note?.trim() || undefined,
+          }
+        : f,
+    ),
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
 // Re-export Level 2 + Level 3 helpers so the store can import them all from here
 export { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applyAddWin };

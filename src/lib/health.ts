@@ -28,6 +28,7 @@ import type {
 import { isProgramPaused } from "./types";
 import { daysSince } from "./demo-store";
 import { STALLED_AMBER_DAYS, STALLED_RED_DAYS, timeRequestOverdue } from "./metrics";
+import { communicationLevel, replyGapCount, hasStaleNoReply } from "./followups";
 
 export const SIGNAL_ORDER: SignalKey[] = [
   "communication",
@@ -60,11 +61,31 @@ export function evaluateSignals(s: Student): HealthSignals {
   const now = NOW();
   const stored = s.healthSignals ?? ({} as Partial<HealthSignals>);
 
-  // --- 1. Communication (48-hour reply gaps) ---
-  // Follow-ups table doesn't exist yet in the prototype, so this is
-  // not_tracked until the follow-up queue is built. When follow-ups land,
-  // this reads s.followups for gap counts.
-  const communication: HealthSignal = stored.communication ?? nt();
+  // --- 1. Communication (48-hour reply gaps on follow-ups) ---
+  // Reads the twice-weekly follow-up queue (guidebook section 05). One gap
+  // = Yellow; 7+ days stale or 2+ gaps = Red. Not tracked until the first
+  // follow-up exists.
+  const commLevel = communicationLevel(s);
+  let communication: HealthSignal;
+  if (commLevel === "red") {
+    const gaps = replyGapCount(s);
+    const stale = hasStaleNoReply(s);
+    communication = {
+      level: "red",
+      reason: stale
+        ? `No reply ${daysSince(
+            (s.followups ?? []).find((f) => f.status === "no_reply" && f.sentAt)?.sentAt ?? new Date().toISOString(),
+          )}+ days`
+        : `${gaps} reply gaps`,
+      at: now,
+    };
+  } else if (commLevel === "yellow") {
+    communication = { level: "yellow", reason: `${replyGapCount(s)} reply gap(s)`, at: now };
+  } else if (commLevel === "green") {
+    communication = green("Replies on time");
+  } else {
+    communication = stored.communication ?? nt();
+  }
 
   // --- 2. Booking ---
   let booking: HealthSignal;
