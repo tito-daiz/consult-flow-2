@@ -16,7 +16,7 @@ export function HealthStrip({ students }: { students: Student[] }) {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
       <StripItem dot="filled" color="var(--signal)" label="Green" value={hc.green} />
-      <StripItem dot="hollow" label="Amber" value={hc.yellow} />
+      <StripItem dot="hollow" label="Yellow" value={hc.yellow} />
       <StripItem dot="filled" color="#B3261E" label="Red" value={hc.red} bold />
       {paused > 0 && <StripItem dot="hollow" label="Paused" value={paused} muted />}
     </div>

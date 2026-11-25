@@ -8,6 +8,38 @@ export type WeekStatus =
   "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
 
 export type HealthStatus = "Green" | "Yellow" | "Red" | "Paused";
+
+/**
+ * The seven health signals from the CSM Program Guidebook (section 07).
+ * Each signal is one of: "green" (on track), "yellow" (early warning),
+ * "red" (serious), or "not_tracked" (no data yet — never counts as green).
+ *
+ * The overall rule: any Red = Red; otherwise any Yellow = Yellow;
+ * only all-green = Green. "Not tracked yet" never counts as green.
+ */
+export type SignalLevel = "green" | "yellow" | "red" | "not_tracked";
+
+export type SignalKey =
+  "communication" | "booking" | "attendance" | "homework" | "sentiment" | "payment" | "delivery";
+
+export interface HealthSignal {
+  level: SignalLevel;
+  reason: string;
+  /** When the signal was last evaluated (ISO). */
+  at: string;
+}
+
+export type HealthSignals = Record<SignalKey, HealthSignal>;
+
+export const SIGNAL_LABELS: Record<SignalKey, string> = {
+  communication: "Communication",
+  booking: "Booking",
+  attendance: "Attendance",
+  homework: "Homework",
+  sentiment: "Sentiment",
+  payment: "Payment",
+  delivery: "Delivery quality",
+};
 export type CallOutcome = "Showed" | "No-Show" | "Rescheduled";
 export type ProgressRating = "On Track" | "Needs Support" | "Off Track";
 
@@ -171,6 +203,8 @@ export interface Student {
   healthReason: string;
   atRiskSince: string | null;
   recoveredCount: number;
+  /** The seven guidebook health signals (auditable per-signal). */
+  healthSignals?: HealthSignals | undefined;
   whatsappLink: string;
   bookedCall: { week: number; slot: string; videoLink: string; at?: string | undefined } | null;
   pipelineStage: string;

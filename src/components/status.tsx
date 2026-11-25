@@ -68,7 +68,7 @@ export function HealthBadge({
           style={{ border: "2px solid var(--muted-foreground)" }}
           aria-hidden
         />
-        {size === "md" ? "Amber" : "A"}
+        {size === "md" ? "Yellow" : "Y"}
         {reason && <span className="font-normal text-muted-foreground">— {reason}</span>}
       </span>
     );

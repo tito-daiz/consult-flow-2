@@ -258,6 +258,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       healthReason: "",
       atRiskSince: null,
       recoveredCount: 0,
+      healthSignals: undefined,
       whatsappLink: input.whatsappLink || "https://chat.whatsapp.com/demo-group-link",
       pipelineStage: "Week 1",
       bookedCall: null,

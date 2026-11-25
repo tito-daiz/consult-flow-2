@@ -206,6 +206,7 @@ export function buildOnboardedStudent(
     healthReason: "",
     atRiskSince: null,
     recoveredCount: 0,
+    healthSignals: undefined,
     whatsappLink: `https://wa.me/${publicConfig.whatsappBusinessNumber}`,
     pipelineStage: "Week 1",
     bookedCall: null,

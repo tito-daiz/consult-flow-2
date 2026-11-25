@@ -299,6 +299,7 @@ export type Database = {
           ghl_contact_id: string | null
           goal: string | null
           health_reason: string | null
+          health_signals: Json | null
           health_status: string
           id: string
           is_test: boolean | null
@@ -340,6 +341,7 @@ export type Database = {
           ghl_contact_id?: string | null
           goal?: string | null
           health_reason?: string | null
+          health_signals?: Json | null
           health_status?: string
           id?: string
           is_test?: boolean | null
@@ -381,6 +383,7 @@ export type Database = {
           ghl_contact_id?: string | null
           goal?: string | null
           health_reason?: string | null
+          health_signals?: Json | null
           health_status?: string
           id?: string
           is_test?: boolean | null

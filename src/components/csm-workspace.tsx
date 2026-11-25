@@ -48,13 +48,13 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
 
       <div className="grid grid-cols-3 gap-3">
         <HealthStat label="Red" value={String(redCount)} dot="red" />
-        <HealthStat label="Amber" value={String(amberCount)} dot="amber" />
+        <HealthStat label="Yellow" value={String(amberCount)} dot="amber" />
         <HealthStat label="Green" value={String(greenCount)} dot="green" />
       </div>
 
       <Panel
         title="Today's queue"
-        subtitle="Prioritised — Red first, then calls, follow-ups, milestones, amber"
+        subtitle="Prioritised — Red first, then calls, follow-ups, calls, yellow"
       >
         {queue.length === 0 ? (
           <Empty text="Nothing needs your attention right now." />
@@ -127,7 +127,7 @@ const KIND_META: Record<QueueKind, { icon: typeof Clock; priorityLabel: string }
   "overdue-followup": { icon: CalendarClock, priorityLabel: "Overdue follow-up" },
   "milestone-due": { icon: CheckCircle2, priorityLabel: "Milestone due" },
   "pause-ending": { icon: CalendarClock, priorityLabel: "Pause ending" },
-  amber: { icon: Clock, priorityLabel: "Amber" },
+  yellow: { icon: Clock, priorityLabel: "Yellow" },
 };
 
 function QueueRow({ item, onOpen }: { item: QueueItem; onOpen: () => void }) {

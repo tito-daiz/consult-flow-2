@@ -58,6 +58,7 @@ const base = (
   healthReason: "",
   atRiskSince: null,
   recoveredCount: 0,
+  healthSignals: undefined,
   whatsappLink: "https://chat.whatsapp.com/demo-group-link",
   pipelineStage: "Week 1",
   homework: {},

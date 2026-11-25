@@ -2,6 +2,10 @@ import type { Student, Staff, HealthStatus, Announcement, HomeworkSubmission } f
 import { TOTAL_WEEKS } from "./program-data";
 import { daysSince } from "./demo-store";
 
+// Re-export the new guidebook health engine so existing imports of
+// `computeHealth` from "@/lib/metrics" keep working.
+export { computeHealth } from "./health";
+
 export function studentsByCoach(students: Student[], coachId: string) {
   return students.filter((s) => s.coachId === coachId);
 }
@@ -41,7 +45,7 @@ export function homeworkFormUnlocked(s: Student, week: number): boolean {
 /* alert read from these constants so they never drift apart.          */
 /* ------------------------------------------------------------------ */
 
-/** CSM dashboard internal early warning: stalled ≥ 7 days → Amber. */
+/** CSM dashboard internal early warning: stalled ≥ 7 days → Yellow. */
 export const STALLED_AMBER_DAYS = 7;
 /** CSM dashboard internal red line: stalled ≥ 14 days → Red. */
 export const STALLED_RED_DAYS = 14;
@@ -302,7 +306,7 @@ export type QueueKind =
   | "overdue-followup"
   | "milestone-due"
   | "pause-ending"
-  | "amber";
+  | "yellow";
 
 export interface QueueItem {
   id: string;
@@ -314,7 +318,20 @@ export interface QueueItem {
   sortKey: number;
 }
 
-const MILESTONE_WEEKS = [1, 6, 10, 11];
+/**
+ * The six mandatory CSM calls (guidebook section 04), replacing the old
+ * milestone check-ins at Weeks 1, 6, 10, 11.
+ */
+export const CSM_CALL_WEEKS = [0, 2, 4, 7, 10, 12];
+
+export const CSM_CALL_LABELS: Record<number, string> = {
+  0: "Onboarding call",
+  2: "Week 2 check-in",
+  4: "Week 4 check-in",
+  7: "Midpoint review",
+  10: "Week 10 check-in",
+  12: "Graduation call",
+};
 
 /**
  * Build the Today queue for a CSM-scoped list of students.
@@ -433,32 +450,27 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
       }
     }
 
-    // 4. Milestone check-ins due
-    if (MILESTONE_WEEKS.includes(s.currentWeek) && !s.homework[s.currentWeek]) {
-      const milestoneLabel =
-        s.currentWeek === 1
-          ? "Welcome call"
-          : s.currentWeek === 6
-            ? "Midpoint review"
-            : "Graduation & renewal talk";
+    // 4. Six-call scheduler — CSM call due at the milestone week
+    if (CSM_CALL_WEEKS.includes(s.currentWeek) && !s.homework[s.currentWeek]) {
+      const label = CSM_CALL_LABELS[s.currentWeek] ?? `Week ${s.currentWeek} call`;
       items.push({
         id: `${s.id}:milestone:${s.currentWeek}`,
         studentId: s.id,
         studentName: s.name,
         kind: "milestone-due",
-        reason: `${milestoneLabel} (Week ${s.currentWeek})`,
+        reason: `${label} (Week ${s.currentWeek})`,
         priority: 5,
         sortKey: new Date(s.weekStartedDate).getTime(),
       });
     }
 
-    // 5. Amber students
+    // 5. Yellow students
     if (s.healthStatus === "Yellow") {
       items.push({
-        id: `${s.id}:amber`,
+        id: `${s.id}:yellow`,
         studentId: s.id,
         studentName: s.name,
-        kind: "amber",
+        kind: "yellow",
         reason: s.healthReason || "Needs attention",
         priority: 6,
         sortKey: new Date(s.lastActivityDate).getTime(),
@@ -472,75 +484,8 @@ export function buildTodayQueue(students: Student[]): QueueItem[] {
   });
 }
 
-/**
- * Simulated health monitor — Phase 1.
- * Paused students return "Paused" and are excluded from G/Y/R escalation.
- * Students with an OPEN, unresolved time request are NOT flagged as
- * stalled (the delay isn't theirs) — until the request goes overdue.
- */
-export function computeHealth(s: Student): {
-  status: HealthStatus;
-  reason: string;
-} {
-  if (s.programStatus === "paused") {
-    return { status: "Paused", reason: "Program paused" };
-  }
-
-  // If there's an open, unresolved time request that isn't yet overdue,
-  // don't flag the student as stalled — the delay is the CSM's, not theirs.
-  const hasOpenTimeRequest = s.timeRequest && !s.timeRequest.resolvedAt;
-  const timeRequestStillFresh = hasOpenTimeRequest && !timeRequestOverdue(s);
-
-  const stalled = daysSince(s.weekStartedDate);
-  let status: HealthStatus = "Green";
-  let reason = "";
-
-  // Coach flag (Off Track) — highest priority signal
-  const offTrack = s.sessionNotes.some((n) => n.progress === "Off Track");
-  if (offTrack) {
-    status = "Red";
-    reason = "Coach marked Off Track";
-  }
-  // Low rating
-  if (s.lastSessionRating > 0 && s.lastSessionRating <= 2) {
-    status = "Red";
-    reason = reason
-      ? `${reason}, rating ${s.lastSessionRating}/5`
-      : `Low rating (${s.lastSessionRating}/5)`;
-  }
-  // No-shows
-  if (s.noShowCount >= 2) {
-    status = "Red";
-    reason = reason ? `${reason}, ${s.noShowCount} no-shows` : `${s.noShowCount} no-shows`;
-  }
-  // Stalled 14+ days (even with a time request — 14 days is too long)
-  if (stalled >= STALLED_RED_DAYS && status !== "Red") {
-    status = "Red";
-    reason = `Stalled ${stalled}+ days`;
-  }
-  // Stalled 7+ days → Amber, but skip if a fresh time request is open
-  if (
-    stalled >= STALLED_AMBER_DAYS &&
-    stalled < STALLED_RED_DAYS &&
-    status === "Green" &&
-    !timeRequestStillFresh
-  ) {
-    status = "Yellow";
-    reason = `Stalled ${stalled}+ days`;
-  }
-  // 1 no-show when otherwise Green
-  if (s.noShowCount >= 1 && status === "Green") {
-    status = "Yellow";
-    reason = `${s.noShowCount} no-show`;
-  }
-  // Rating of exactly 3 when otherwise Green
-  if (s.lastSessionRating === 3 && status === "Green") {
-    status = "Yellow";
-    reason = "Session rating dropped to 3";
-  }
-
-  return { status, reason };
-}
+// computeHealth now lives in ./health.ts (guidebook seven-signal engine).
+// It is re-exported above. The old single-function body was removed.
 
 export function recentlyRecovered(students: Student[]) {
   return students.filter((s) => s.recoveredCount > 0);
