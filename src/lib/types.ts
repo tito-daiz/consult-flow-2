@@ -368,6 +368,10 @@ export interface Student {
   /** Career outcomes log (guidebook section 06): applications, interviews,
    *  offers and promotions with verification status. Stored as JSONB. */
   outcomes?: Outcome[] | undefined;
+  /** Coach-confirmed program milestones (guidebook section 06): CV and
+   *  LinkedIn completion, confirmed by the coach with a date. The CSM can
+   *  see these but not change them. */
+  milestones?: Record<MilestoneKey, Milestone> | undefined;
 }
 
 /** One instalment in a student's payment plan (mirrored from CRM). */
@@ -456,6 +460,26 @@ export interface Outcome {
   /** Who logged this: "student" or a staff id. */
   loggedBy: string;
   loggedAt: string;
+}
+
+/** A coach-confirmed program milestone (guidebook section 06, item 16).
+ *  The coach confirms CV and LinkedIn completion with a date from their
+ *  session notes. The CSM can see these but not change them. */
+export type MilestoneKey = "cv_complete" | "linkedin_complete";
+
+export const MILESTONE_LABELS: Record<MilestoneKey, string> = {
+  cv_complete: "CV complete",
+  linkedin_complete: "LinkedIn profile complete",
+};
+
+export interface Milestone {
+  key: MilestoneKey;
+  /** ISO timestamp when the milestone was confirmed. */
+  confirmedAt: string;
+  /** Staff id of the coach who confirmed it. */
+  confirmedBy: string;
+  /** Optional note from the coach. */
+  note?: string | undefined;
 }
 
 /** A twice-weekly CSM follow-up (guidebook section 05). */

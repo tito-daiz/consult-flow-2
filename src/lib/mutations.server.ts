@@ -11,6 +11,7 @@ import type {
   ProgramStatus,
   ApprovalType,
   OutcomeType,
+  MilestoneKey,
 } from "./types";
 import {
   mutateBookCoachingCall,
@@ -42,6 +43,7 @@ import {
   mutateDecideApproval,
   mutateAddOutcome,
   mutateVerifyOutcome,
+  mutateConfirmMilestone,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -221,6 +223,13 @@ export function applyMutation(
       });
     case "verifyOutcome":
       return mutateVerifyOutcome(student, p["outcomeId"] as string, p["verifiedBy"] as string);
+    case "confirmMilestone":
+      return mutateConfirmMilestone(
+        student,
+        p["key"] as MilestoneKey,
+        p["confirmedBy"] as string,
+        p["note"] as string | undefined,
+      );
     default:
       return student;
   }

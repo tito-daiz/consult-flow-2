@@ -6,6 +6,8 @@ import type {
   OnboardingStepKey,
   ApprovalType,
   OutcomeType,
+  MilestoneKey,
+  Milestone,
 } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
@@ -666,6 +668,33 @@ export function mutateVerifyOutcome(s: Student, outcomeId: string, verifiedBy: s
           }
         : o,
     ),
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+// ---------- Coach-confirmed milestones (guidebook section 06, item 16) ----------
+
+/** Confirm a program milestone (CV or LinkedIn completion). Coach-only —
+ *  the CSM can see but not change these. */
+export function mutateConfirmMilestone(
+  s: Student,
+  key: MilestoneKey,
+  confirmedBy: string,
+  note?: string,
+): Student {
+  const milestones: Record<MilestoneKey, Milestone> =
+    s.milestones ?? ({} as Record<MilestoneKey, Milestone>);
+  return {
+    ...s,
+    milestones: {
+      ...milestones,
+      [key]: {
+        key,
+        confirmedAt: new Date().toISOString(),
+        confirmedBy,
+        note: note?.trim() || undefined,
+      },
+    },
     lastActivityDate: new Date().toISOString(),
   };
 }

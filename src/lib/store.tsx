@@ -26,6 +26,7 @@ import type {
   ProgressRating,
   ProgramStatus,
   OnboardingStepKey,
+  MilestoneKey,
 } from "./types";
 import type { OnboardingPayload, OnboardingResult, OnboardingStatus } from "./onboarding";
 import type { CoachWeekContent } from "./types";
@@ -208,6 +209,12 @@ interface StoreCtx {
     },
   ) => Promise<void>;
   verifyOutcome: (studentId: string, outcomeId: string, verifiedBy: string) => Promise<void>;
+  confirmMilestone: (
+    studentId: string,
+    key: MilestoneKey,
+    confirmedBy: string,
+    note?: string,
+  ) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -412,6 +419,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const verifyOutcome: StoreCtx["verifyOutcome"] = (id, outcomeId, verifiedBy) =>
     runMutation(id, "verifyOutcome", { outcomeId, verifiedBy });
 
+  const confirmMilestone: StoreCtx["confirmMilestone"] = (id, key, confirmedBy, note) =>
+    runMutation(id, "confirmMilestone", { key, confirmedBy, note });
+
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
   const clearAnn = useServerFn(clearAnnouncementsFn);
@@ -543,6 +553,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         decideApproval,
         addOutcome,
         verifyOutcome,
+        confirmMilestone,
         saveContentDraft,
         publishContent,
         discardContentDraft,
