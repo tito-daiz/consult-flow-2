@@ -13,6 +13,8 @@ import {
   Phone,
   NotebookPen,
   CreditCard,
+  Filter,
+  Layers,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCsm, buildTodayQueue, computeHealth } from "@/lib/metrics";
@@ -24,6 +26,8 @@ import { SixCallScheduler } from "@/components/six-call-scheduler";
 import { CallWorkspace } from "@/components/call-workspace";
 import { csmCallSchedule } from "@/lib/csm-calls";
 import { buildDailyPaymentsView } from "@/lib/payments";
+import { SavedViewsBar } from "@/components/saved-views";
+import { CaseloadByPhase } from "@/components/caseload-by-phase";
 import { cn } from "@/lib/utils";
 import type { QueueItem, QueueKind } from "@/lib/metrics";
 import type { Student } from "@/lib/types";
@@ -31,9 +35,9 @@ import type { Student } from "@/lib/types";
 export function CsmWorkspace({ staffId }: { staffId: string }) {
   const { state } = useStore();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"today" | "calls" | "workspace" | "templates" | "payments">(
-    "today",
-  );
+  const [tab, setTab] = useState<
+    "today" | "calls" | "workspace" | "templates" | "payments" | "views" | "phases"
+  >("today");
   const [workspaceStudentId, setWorkspaceStudentId] = useState<string | null>(null);
 
   const myStudents = useMemo(
@@ -82,6 +86,18 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
           icon={<CreditCard className="h-4 w-4" strokeWidth={1.75} />}
           label="Payments"
         />
+        <TabButton
+          active={tab === "views"}
+          onClick={() => setTab("views")}
+          icon={<Filter className="h-4 w-4" strokeWidth={1.75} />}
+          label="Saved views"
+        />
+        <TabButton
+          active={tab === "phases"}
+          onClick={() => setTab("phases")}
+          icon={<Layers className="h-4 w-4" strokeWidth={1.75} />}
+          label="Caseload"
+        />
       </div>
 
       {tab === "workspace" ? (
@@ -98,6 +114,20 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
         <PaymentsTab students={myStudents} onOpen={openStudent} />
       ) : tab === "calls" ? (
         <SixCallsTab students={myStudents} onOpen={openStudent} />
+      ) : tab === "views" ? (
+        <div className="space-y-4">
+          <div>
+            <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+              Saved views
+            </h1>
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              One-click filters across your roster. Tap a view to see who matches.
+            </p>
+          </div>
+          <SavedViewsBar students={myStudents} />
+        </div>
+      ) : tab === "phases" ? (
+        <CaseloadByPhase students={myStudents} />
       ) : (
         <>
           <div>
