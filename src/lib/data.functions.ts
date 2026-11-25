@@ -9,11 +9,9 @@ import {
   fetchStudentByUserId,
   fetchStaffByUserId,
   fetchStaff,
-  fetchStudentsForCoach,
-  fetchStudentsForCsm,
-  fetchAllStudents,
   fetchActiveAnnouncements,
 } from "./data.server";
+import { fetchRosterForCoach, fetchRosterForCsm, fetchAllRosterStudents } from "./rosters.server";
 
 // ---------- Read: the signed-in user's own student record ----------
 
@@ -48,7 +46,7 @@ export const getCoachRoster = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const me = await fetchStaffByUserId(context.supabase, context.userId);
     if (!me) return [] as Student[];
-    return fetchStudentsForCoach(context.supabase, me.id) as Promise<Student[]>;
+    return fetchRosterForCoach(context.supabase, me.id) as Promise<Student[]>;
   });
 
 // ---------- Read: roster for a CSM ----------
@@ -58,7 +56,7 @@ export const getCsmRoster = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const me = await fetchStaffByUserId(context.supabase, context.userId);
     if (!me) return [] as Student[];
-    return fetchStudentsForCsm(context.supabase, me.id) as Promise<Student[]>;
+    return fetchRosterForCsm(context.supabase, me.id) as Promise<Student[]>;
   });
 
 // ---------- Read: all students (admin/leadership) ----------
@@ -66,7 +64,7 @@ export const getCsmRoster = createServerFn({ method: "GET" })
 export const getAllStudents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    return fetchAllStudents(context.supabase) as Promise<Student[]>;
+    return fetchAllRosterStudents(context.supabase) as Promise<Student[]>;
   });
 
 // ---------- Read: active announcements ----------
