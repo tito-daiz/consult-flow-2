@@ -1,4 +1,10 @@
-import type { Student, CallOutcome, ProgressRating, ProgramStatus } from "./types";
+import type {
+  Student,
+  CallOutcome,
+  ProgressRating,
+  ProgramStatus,
+  OnboardingStepKey,
+} from "./types";
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
 import { slotToIso } from "./demo-store";
@@ -483,6 +489,20 @@ export function mutateRecordReply(
           }
         : f,
     ),
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+// ---------- Onboarding tracker (guidebook section 03) ----------
+
+/** Mark an onboarding-tracker step as done (records the timestamp). */
+export function mutateCompleteOnboardingStep(s: Student, step: OnboardingStepKey): Student {
+  const steps = s.onboardingSteps ?? {};
+  // Don't overwrite if already done (idempotent).
+  if (steps[step]) return s;
+  return {
+    ...s,
+    onboardingSteps: { ...steps, [step]: new Date().toISOString() },
     lastActivityDate: new Date().toISOString(),
   };
 }

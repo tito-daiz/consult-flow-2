@@ -4,6 +4,15 @@ export type Role = "student" | "coach" | "csm" | "leadership" | "admin";
 export type OnboardingStatus =
   "account_created" | "welcome_sent" | "first_login" | "week1_call_booked";
 
+/** The six onboarding-tracker steps (guidebook section 03). */
+export type OnboardingStepKey =
+  | "group_created"
+  | "csm_welcome"
+  | "form_completed"
+  | "onboarding_call"
+  | "recap_sent"
+  | "first_session_booked";
+
 export type WeekStatus =
   "Ready to Book" | "Call Booked" | "Homework Open" | "Homework Submitted" | "Complete";
 
@@ -328,6 +337,9 @@ export interface Student {
   ghlContactId?: string | null | undefined;
   /** Onboarding status (app-owned, synced to CRM portal_status). */
   onboardingStatus?: OnboardingStatus | undefined;
+  /** The six onboarding-tracker steps (guidebook section 03), keyed by step.
+   *  Value = ISO timestamp when the step was completed. */
+  onboardingSteps?: Partial<Record<OnboardingStepKey, string>> | undefined;
   /** The six mandatory CSM calls (guidebook section 04), keyed by week.
    *  Each call tracks whether it was booked, happened on time, and the slot. */
   csmCalls?: Record<number, CsmCall> | undefined;

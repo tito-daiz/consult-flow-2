@@ -25,6 +25,7 @@ import {
   SharedInterventionsSection,
 } from "@/components/profile-actions";
 import { ProgramJourneySelector } from "@/components/program-journey-selector";
+import { OnboardingTracker } from "@/components/onboarding-tracker";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
@@ -65,6 +66,10 @@ export function StudentProfilePage({
       <ProfileHeader student={student} />
 
       <OnboardingStatusBlock student={student} />
+
+      {isCsm && student.onboardingStatus && student.onboardingStatus !== "week1_call_booked" && (
+        <OnboardingTracker student={student} />
+      )}
 
       {(isCsm || isCoach) && <ProgramJourneySelector student={student} role={role} />}
 

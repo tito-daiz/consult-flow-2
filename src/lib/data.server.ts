@@ -62,6 +62,7 @@ interface StudentRow {
   onboarded: boolean | null;
   ghl_contact_id: string | null;
   onboarding_status: string | null;
+  onboarding_steps: Record<string, string> | null;
   timezone: string | null;
   is_test: boolean | null;
   booked_call: unknown;
@@ -395,6 +396,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     onboarded: row.onboarded ?? undefined,
     ghlContactId: row.ghl_contact_id,
     onboardingStatus: (row.onboarding_status as OnboardingStatus) ?? undefined,
+    onboardingSteps: (row.onboarding_steps as Student["onboardingSteps"]) ?? undefined,
     timezone: row.timezone ?? undefined,
     bookedCall: mapBookedCall(row.booked_call),
     homework,

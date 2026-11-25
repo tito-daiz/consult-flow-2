@@ -7,6 +7,7 @@ import type {
   CallOutcome,
   ProgressRating,
   OnboardingStatus,
+  OnboardingStepKey,
   ProgramStatus,
 } from "./types";
 import {
@@ -33,6 +34,7 @@ import {
   mutateAddFollowup,
   mutateSendFollowup,
   mutateRecordReply,
+  mutateCompleteOnboardingStep,
   applyRequestPause,
   applyDecidePauseRequest,
   applyCompleteOnboarding,
@@ -165,6 +167,8 @@ export function applyMutation(
         p["replied"] as boolean,
         p["note"] as string | undefined,
       );
+    case "completeOnboardingStep":
+      return mutateCompleteOnboardingStep(student, p["step"] as OnboardingStepKey);
     default:
       return student;
   }

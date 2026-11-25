@@ -314,6 +314,7 @@ export type Database = {
           no_show_count: number | null
           onboarded: boolean | null
           onboarding_status: string | null
+          onboarding_steps: Json | null
           pause_request: Json | null
           paused_until: string | null
           phone: string | null
@@ -358,6 +359,7 @@ export type Database = {
           no_show_count?: number | null
           onboarded?: boolean | null
           onboarding_status?: string | null
+          onboarding_steps?: Json | null
           pause_request?: Json | null
           paused_until?: string | null
           phone?: string | null
@@ -402,6 +404,7 @@ export type Database = {
           no_show_count?: number | null
           onboarded?: boolean | null
           onboarding_status?: string | null
+          onboarding_steps?: Json | null
           pause_request?: Json | null
           paused_until?: string | null
           phone?: string | null

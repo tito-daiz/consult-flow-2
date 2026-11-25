@@ -47,6 +47,7 @@ export async function persistStudentDiff(
     coach_flag: newStudent.coachFlag,
     manual_unlock: newStudent.manualUnlock,
     pause_request: newStudent.pauseRequest,
+    onboarding_steps: newStudent.onboardingSteps ?? null,
   };
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
@@ -202,6 +203,7 @@ export async function insertStudentRow(
       coach_flag: student.coachFlag,
       manual_unlock: student.manualUnlock,
       pause_request: student.pauseRequest,
+      onboarding_steps: student.onboardingSteps ?? null,
       is_test: true,
     })
     .select("id")

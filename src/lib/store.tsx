@@ -19,7 +19,14 @@ import {
   simulateEnrollmentFn,
   onboardStaffFn,
 } from "./data-write.functions";
-import type { Student, Staff, CallOutcome, ProgressRating, ProgramStatus } from "./types";
+import type {
+  Student,
+  Staff,
+  CallOutcome,
+  ProgressRating,
+  ProgramStatus,
+  OnboardingStepKey,
+} from "./types";
 import type { OnboardingPayload, OnboardingResult, OnboardingStatus } from "./onboarding";
 import type { CoachWeekContent } from "./types";
 
@@ -143,6 +150,7 @@ interface StoreCtx {
   ) => Promise<void>;
   completeOnboarding: (studentId: string) => Promise<void>;
   setTimezone: (studentId: string, timezone: string) => Promise<void>;
+  completeOnboardingStep: (studentId: string, step: OnboardingStepKey) => Promise<void>;
   addWin: (studentId: string, week: number, text: string) => Promise<void>;
   onboardStudent: (input: {
     name: string;
@@ -329,6 +337,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setTimezone: StoreCtx["setTimezone"] = (id, timezone) =>
     runMutation(id, "setTimezone", { timezone });
 
+  const completeOnboardingStep: StoreCtx["completeOnboardingStep"] = (id, step) =>
+    runMutation(id, "completeOnboardingStep", { step });
+
   const addWin: StoreCtx["addWin"] = (id, week, text) => runMutation(id, "addWin", { week, text });
 
   const reassignStaff: StoreCtx["reassignStaff"] = (id, role, staffId) =>
@@ -455,6 +466,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         decidePauseRequest,
         completeOnboarding,
         setTimezone,
+        completeOnboardingStep,
         addWin,
         onboardStudent,
         onboardFromGhl,
