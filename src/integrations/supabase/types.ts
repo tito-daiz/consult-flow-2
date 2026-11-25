@@ -295,6 +295,7 @@ export type Database = {
           closer_notes: string | null
           coach_flag: Json | null
           coach_id: string | null
+          consent_growth: Json | null
           created_at: string | null
           csm_calls: Json | null
           csm_id: string | null
@@ -351,6 +352,7 @@ export type Database = {
           closer_notes?: string | null
           coach_flag?: Json | null
           coach_id?: string | null
+          consent_growth?: Json | null
           created_at?: string | null
           csm_calls?: Json | null
           csm_id?: string | null
@@ -407,6 +409,7 @@ export type Database = {
           closer_notes?: string | null
           coach_flag?: Json | null
           coach_id?: string | null
+          consent_growth?: Json | null
           created_at?: string | null
           csm_calls?: Json | null
           csm_id?: string | null

@@ -67,6 +67,14 @@ import {
   type OffboardingFinalStatus,
 } from "./offboarding";
 import {
+  mutateSetConsent,
+  mutateAddGrowthSignal,
+  mutateAddReferral,
+  mutateUpdateReferral,
+  type ConsentType,
+  type GrowthSignalType,
+} from "./consent-growth";
+import {
   mutateSendPaymentReminder,
   mutateEscalatePayment,
   mutateDecidePaymentEscalation,
@@ -303,6 +311,47 @@ export function applyMutation(
         p["nextOwner"] as string,
         p["finalFollowupDate"] as string,
       );
+    case "setConsent":
+      return mutateSetConsent(
+        student,
+        p["type"] as ConsentType,
+        p["status"] as "pending" | "granted" | "declined",
+        p["requestedBy"] as string,
+        p["note"] as string | undefined,
+      );
+    case "addGrowthSignal":
+      return mutateAddGrowthSignal(
+        student,
+        p["type"] as GrowthSignalType,
+        p["description"] as string,
+        p["createdBy"] as string,
+      );
+    case "addReferral": {
+      const refArg: {
+        referredName: string;
+        referredContact: string;
+        enrolmentValue?: number;
+        note?: string;
+      } = {
+        referredName: p["referredName"] as string,
+        referredContact: p["referredContact"] as string,
+      };
+      if (p["enrolmentValue"] != null) refArg.enrolmentValue = p["enrolmentValue"] as number;
+      if (p["note"] != null) refArg.note = p["note"] as string;
+      return mutateAddReferral(student, refArg, p["createdBy"] as string);
+    }
+    case "updateReferral": {
+      const upd: {
+        status?: "pending" | "enrolled" | "paid" | "not_enrolled";
+        enrolmentValue?: number;
+        note?: string;
+      } = {};
+      if (p["status"] != null)
+        upd.status = p["status"] as "pending" | "enrolled" | "paid" | "not_enrolled";
+      if (p["enrolmentValue"] != null) upd.enrolmentValue = p["enrolmentValue"] as number;
+      if (p["note"] != null) upd.note = p["note"] as string;
+      return mutateUpdateReferral(student, p["referralId"] as string, upd);
+    }
     default:
       return student;
   }

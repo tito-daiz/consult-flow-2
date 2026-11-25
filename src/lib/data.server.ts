@@ -78,6 +78,7 @@ interface StudentRow {
   va_tasks: unknown[] | null;
   payment_escalation: unknown | null;
   offboarding_checklist: unknown | null;
+  consent_growth: unknown | null;
 }
 
 interface HomeworkRow {
@@ -428,6 +429,9 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
       ((row as unknown as Record<string, unknown>)[
         "offboarding_checklist"
       ] as Student["offboardingChecklist"]) ?? undefined,
+    consentGrowth:
+      ((row as unknown as Record<string, unknown>)["consent_growth"] as Student["consentGrowth"]) ??
+      undefined,
     bookedCall: mapBookedCall(row.booked_call),
     homework,
     sessionNotes: ((notes.data ?? []) as SessionNoteRow[]).map(mapSessionNote),

@@ -391,6 +391,10 @@ export interface Student {
    *  inside the profile, ending with a final status, next owner and final
    *  follow-up date. */
   offboardingChecklist?: import("./offboarding").OffboardingChecklist | undefined;
+  /** Consent and growth (guidebook item 22): consent records, growth
+   *  signals (auto-blocked for Yellow/Red), and referrals with the 1.5%
+   *  reward calculated for Finance. Stored as JSONB. */
+  consentGrowth?: import("./consent-growth").ConsentGrowth | undefined;
 }
 
 /** Graduation report (guidebook item 19): a before/after summary drafted
