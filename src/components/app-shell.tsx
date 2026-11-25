@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Compass, BarChart3, MessageCircle } from "lucide-react";
+import { Compass, BarChart3, MessageCircle, Languages } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { PROGRAM_NAME } from "@/lib/program-data";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <StudentNavLink to="/portal/support" label="Support" />
             </nav>
             <div className="flex items-center gap-3">
+              <LanguageToggle variant="desktop" />
               <span className="hidden text-[15px] font-medium text-foreground sm:inline">
                 {user.name}
               </span>
@@ -72,11 +74,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </footer>
         {/* Mobile bottom nav */}
-        <nav className="fixed bottom-0 left-0 right-0 z-30 flex border-t border-border bg-card sm:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center border-t border-border bg-card sm:hidden">
           <StudentNavLink to="/portal" label="Home" />
           <StudentNavLink to="/portal/program" label="Program" />
           <StudentNavLink to="/portal/sessions" label="Sessions" />
           <StudentNavLink to="/portal/support" label="Support" />
+          <LanguageToggle variant="mobile" />
         </nav>
       </div>
     );
@@ -172,5 +175,31 @@ function StudentNavLink({ to, label }: { to: string; label: string }) {
     >
       {label}
     </Link>
+  );
+}
+
+function LanguageToggle({ variant }: { variant: "desktop" | "mobile" }) {
+  const { toggle, lang } = useI18n();
+  if (variant === "mobile") {
+    return (
+      <button
+        onClick={toggle}
+        className="flex flex-1 flex-col items-center justify-center gap-0.5 py-3 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={lang === "en" ? "العربية" : "English"}
+      >
+        <Languages className="h-5 w-5" strokeWidth={1.75} />
+        {lang === "en" ? "ع" : "EN"}
+      </button>
+    );
+  }
+  return (
+    <button
+      onClick={toggle}
+      className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      aria-label={lang === "en" ? "العربية" : "English"}
+    >
+      <Languages className="h-4 w-4" strokeWidth={1.75} />
+      {lang === "en" ? "العربية" : "English"}
+    </button>
   );
 }
