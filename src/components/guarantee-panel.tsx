@@ -61,9 +61,7 @@ export function GuaranteePanel({ student }: { student: Student }) {
           }
           value={`${attendance.combinedAttended} / ${attendance.combinedTotal} showed`}
           sub={`${attendance.attendancePct}% · threshold ${GUARANTEE_ATTENDANCE_PCT}%${
-            ATTENDANCE_SCOPE === "individual_and_group"
-              ? ""
-              : " · group not yet counted"
+            ATTENDANCE_SCOPE === "individual_and_group" ? "" : " · group not yet counted"
           }`}
           meets={attendance.attendancePct >= GUARANTEE_ATTENDANCE_PCT}
         />

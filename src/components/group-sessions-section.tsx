@@ -38,16 +38,15 @@ export function GroupSessionsSection({
   // (group sessions are cohort-wide, but for the pilot we log per-student
   // attendance; the attendee toggle is just this student).
   const toggleAttendee = (id: string) => {
-    setAttendees((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+    setAttendees((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const handleSave = () => {
+    const trimmed = title.trim();
     void logGroupSession(student.id, {
       week,
       date: new Date(date).toISOString(),
-      title: title.trim() || undefined,
+      ...(trimmed ? { title: trimmed } : {}),
       attendees,
       loggedBy: currentStaffId,
     });
@@ -92,7 +91,11 @@ export function GroupSessionsSection({
                     )}
                   >
                     {attended ? (
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} style={{ color: "var(--signal)" }} />
+                      <Check
+                        className="h-3.5 w-3.5"
+                        strokeWidth={2.5}
+                        style={{ color: "var(--signal)" }}
+                      />
                     ) : (
                       <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
                     )}
@@ -103,7 +106,10 @@ export function GroupSessionsSection({
                       {gs.title ? ` · ${gs.title}` : ""}
                     </div>
                     <div className="text-[11px] text-muted-foreground">
-                      {new Date(gs.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                      {new Date(gs.date).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                      })}
                       {logger ? ` · logged by ${logger.name.split(" ")[0]}` : ""}
                     </div>
                   </div>
@@ -111,7 +117,9 @@ export function GroupSessionsSection({
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[11px] font-medium",
-                    attended ? "bg-[var(--signal)]/15 text-foreground" : "bg-secondary text-muted-foreground",
+                    attended
+                      ? "bg-[var(--signal)]/15 text-foreground"
+                      : "bg-secondary text-muted-foreground",
                   )}
                 >
                   {attended ? "Attended" : "Absent"}
@@ -123,16 +131,16 @@ export function GroupSessionsSection({
       )}
 
       {sessions.length === 0 && !open && (
-        <p className="mt-4 text-[13px] text-muted-foreground">
-          No group sessions logged yet.
-        </p>
+        <p className="mt-4 text-[13px] text-muted-foreground">No group sessions logged yet.</p>
       )}
 
       {open && (
         <div className="mt-4 space-y-3 rounded-[10px] border border-border p-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-[12px] font-medium text-muted-foreground">Week</label>
+              <label className="mb-1 block text-[12px] font-medium text-muted-foreground">
+                Week
+              </label>
               <input
                 type="number"
                 min={1}
@@ -143,7 +151,9 @@ export function GroupSessionsSection({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[12px] font-medium text-muted-foreground">Date</label>
+              <label className="mb-1 block text-[12px] font-medium text-muted-foreground">
+                Date
+              </label>
               <input
                 type="date"
                 value={date}
@@ -225,7 +235,11 @@ export function GroupSessionsSection({
 
       <p className="mt-3 text-[11px] text-muted-foreground">
         Logged by {csm?.name.split(" ")[0] ?? "CSM"} or the VA on Ahmed's behalf. The 80% scope is
-        configurable: currently <span className="font-medium">{ATTENDANCE_SCOPE === "individual_and_group" ? "individual + group" : "individual only"}</span>.
+        configurable: currently{" "}
+        <span className="font-medium">
+          {ATTENDANCE_SCOPE === "individual_and_group" ? "individual + group" : "individual only"}
+        </span>
+        .
       </p>
     </div>
   );

@@ -49,9 +49,8 @@ export type AttendanceScope = "individual" | "individual_and_group";
  */
 export const ATTENDANCE_SCOPE: AttendanceScope =
   (typeof import.meta !== "undefined" &&
-    (import.meta.env as Record<string, string | undefined>)[
-      "VITE_ATTENDANCE_SCOPE"
-    ]) === "individual_and_group"
+    (import.meta.env as Record<string, string | undefined>)["VITE_ATTENDANCE_SCOPE"]) ===
+  "individual_and_group"
     ? "individual_and_group"
     : "individual";
 
@@ -68,9 +67,7 @@ export function groupSessionsTotal(s: Student): number {
 
 /** Whether a student attended a given group session. */
 export function attendedGroupSession(s: Student, sessionId: string): boolean {
-  return (s.groupSessions ?? []).some(
-    (gs) => gs.id === sessionId && gs.attendees.includes(s.id),
-  );
+  return (s.groupSessions ?? []).some((gs) => gs.id === sessionId && gs.attendees.includes(s.id));
 }
 
 /**
