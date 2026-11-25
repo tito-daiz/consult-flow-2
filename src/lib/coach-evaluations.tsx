@@ -63,11 +63,7 @@ export function buildCoachEvaluations(students: Student[], staff: Staff[]): Coac
   });
 }
 
-export function CoachEvaluationsTable({
-  evaluations,
-}: {
-  evaluations: CoachEvaluation[];
-}) {
+export function CoachEvaluationsTable({ evaluations }: { evaluations: CoachEvaluation[] }) {
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3 rounded-[10px] border border-border bg-secondary/30 p-4">
@@ -94,7 +90,10 @@ export function CoachEvaluationsTable({
             </div>
             {ev.avgRating > 0 && (
               <div className="flex items-center gap-1.5">
-                <Star className="h-5 w-5 fill-warning-foreground text-warning-foreground" strokeWidth={1.75} />
+                <Star
+                  className="h-5 w-5 fill-warning-foreground text-warning-foreground"
+                  strokeWidth={1.75}
+                />
                 <span className="font-display text-[22px] font-extrabold tabular-nums text-foreground">
                   {ev.avgRating}
                 </span>

@@ -10,6 +10,7 @@ import {
   FlaskConical,
   ClipboardList,
   TrendingUp,
+  ClipboardCheck,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { OnboardingModal } from "@/components/onboarding-modal";
@@ -21,6 +22,8 @@ import { LeadershipOverview } from "@/components/leadership-overview";
 import { StudentHealth, CoachPerformance, CsmProductivity } from "@/components/leadership-tabs";
 import { HeadCsmDashboard } from "@/components/head-csm-dashboard";
 import { WeeklySummary } from "@/components/weekly-summary";
+import { CsmScorecardPanel } from "@/components/csm-scorecard-panel";
+import { CoachEvaluationsPanel } from "@/components/coach-evaluations-panel";
 import { studentsByCoach, studentsByCsm } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import { publicConfig } from "@/lib/config";
@@ -59,7 +62,13 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
           { id: "overview", label: "Leadership Overview", icon: <Users className="h-4 w-4" /> },
           { id: "health", label: "Student Health", icon: <HeartPulse className="h-4 w-4" /> },
           { id: "coaches", label: "Coach Performance", icon: <Award className="h-4 w-4" /> },
+          {
+            id: "evaluations",
+            label: "Coach Evaluations",
+            icon: <ClipboardCheck className="h-4 w-4" />,
+          },
           { id: "csms", label: "CSM Productivity", icon: <Headphones className="h-4 w-4" /> },
+          { id: "scorecards", label: "CSM Scorecards", icon: <Award className="h-4 w-4" /> },
           { id: "head-csm", label: "Head of CSMs", icon: <ClipboardList className="h-4 w-4" /> },
           { id: "weekly", label: "Weekly Summary", icon: <TrendingUp className="h-4 w-4" /> },
         ]
@@ -143,7 +152,11 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
         />
       )}
       {tab === "coaches" && <CoachPerformance students={scopedStudents} staff={state.staff} />}
+      {tab === "evaluations" && (
+        <CoachEvaluationsPanel students={scopedStudents} staff={state.staff} />
+      )}
       {tab === "csms" && <CsmProductivity students={scopedStudents} staff={state.staff} />}
+      {tab === "scorecards" && <CsmScorecardPanel students={scopedStudents} staff={state.staff} />}
       {tab === "head-csm" && <HeadCsmDashboard students={scopedStudents} staff={state.staff} />}
       {tab === "weekly" && <WeeklySummary students={scopedStudents} staff={state.staff} />}
 

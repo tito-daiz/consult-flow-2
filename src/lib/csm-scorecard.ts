@@ -63,18 +63,12 @@ export function computeCsmScorecard(csm: Staff, all: Student[]): CsmScorecard {
   const allFollowups = mine.flatMap((s) => s.followups ?? []);
   const replied = allFollowups.filter((f) => f.status === "replied").length;
   const sentFollowups = allFollowups.filter((f) => f.status !== "draft").length;
-  const responsiveness = sentFollowups
-    ? Math.round((replied / sentFollowups) * 100)
-    : 100;
+  const responsiveness = sentFollowups ? Math.round((replied / sentFollowups) * 100) : 100;
 
   // 2. Proactivity — % of Yellow/Red students with a recovery plan
   const atRisk = active.filter((s) => s.healthStatus === "Yellow" || s.healthStatus === "Red");
-  const withPlan = atRisk.filter((s) =>
-    s.interventions.some((i) => i.cause && i.ownerId),
-  );
-  const proactivity = atRisk.length
-    ? Math.round((withPlan.length / atRisk.length) * 100)
-    : 100;
+  const withPlan = atRisk.filter((s) => s.interventions.some((i) => i.cause && i.ownerId));
+  const proactivity = atRisk.length ? Math.round((withPlan.length / atRisk.length) * 100) : 100;
 
   // 3. Follow-up — % of due follow-ups marked sent
   const draftFollowups = allFollowups.filter((f) => f.status === "draft").length;
@@ -84,9 +78,7 @@ export function computeCsmScorecard(csm: Staff, all: Student[]): CsmScorecard {
 
   // 4. Retention — active vs. cancelled/refunded
   const churned = mine.filter((s) => s.programStatus === "cancelled_refunded").length;
-  const retention = mine.length
-    ? Math.round(((mine.length - churned) / mine.length) * 100)
-    : 100;
+  const retention = mine.length ? Math.round(((mine.length - churned) / mine.length) * 100) : 100;
 
   // 5. Risk prevention — Red students with at least one intervention
   const redStudents = active.filter((s) => s.healthStatus === "Red");
@@ -115,31 +107,79 @@ export function computeCsmScorecard(csm: Staff, all: Student[]): CsmScorecard {
 
   // 8. Session coordination — mandatory CSM calls on time
   const lateCalls = calls.filter((c) => c.status === "late").length;
-  const sessionCoordination = calls.length
-    ? Math.round((1 - lateCalls / calls.length) * 100)
-    : 100;
+  const sessionCoordination = calls.length ? Math.round((1 - lateCalls / calls.length) * 100) : 100;
 
   // 9. Certification — graduation rate
   const graduated = mine.filter((s) => s.programStatus === "graduated").length;
-  const certification = mine.length
-    ? Math.round((graduated / mine.length) * 100)
-    : 0;
+  const certification = mine.length ? Math.round((graduated / mine.length) * 100) : 0;
 
   const dimensions: ScorecardDimension[] = [
-    { key: "responsiveness", label: "Responsiveness", score: responsiveness, weight: DIMENSION_WEIGHTS.responsiveness, detail: `${replied}/${sentFollowups} follow-ups replied` },
-    { key: "proactivity", label: "Proactivity", score: proactivity, weight: DIMENSION_WEIGHTS.proactivity, detail: `${withPlan.length}/${atRisk.length} at-risk with recovery plan` },
-    { key: "followup", label: "Follow-up", score: followup, weight: DIMENSION_WEIGHTS.followup, detail: `${draftFollowups} follow-ups still in draft` },
-    { key: "retention", label: "Retention", score: retention, weight: DIMENSION_WEIGHTS.retention, detail: `${churned} cancelled/refunded` },
-    { key: "riskPrevention", label: "Risk prevention", score: riskPrevention, weight: DIMENSION_WEIGHTS.riskPrevention, detail: `${redWithIntervention}/${redStudents.length} Red with intervention` },
-    { key: "documentation", label: "Documentation accuracy", score: documentation, weight: DIMENSION_WEIGHTS.documentation, detail: `${callsWithNotes.length}/${doneCalls.length} calls with notes` },
-    { key: "onboarding", label: "Onboarding", score: onboarding, weight: DIMENSION_WEIGHTS.onboarding, detail: `${onboardingDone}/${onboardingSteps.length} steps done` },
-    { key: "sessionCoordination", label: "Session coordination", score: sessionCoordination, weight: DIMENSION_WEIGHTS.sessionCoordination, detail: `${lateCalls} late calls` },
-    { key: "certification", label: "Student certification", score: certification, weight: DIMENSION_WEIGHTS.certification, detail: `${graduated} graduated` },
+    {
+      key: "responsiveness",
+      label: "Responsiveness",
+      score: responsiveness,
+      weight: DIMENSION_WEIGHTS.responsiveness,
+      detail: `${replied}/${sentFollowups} follow-ups replied`,
+    },
+    {
+      key: "proactivity",
+      label: "Proactivity",
+      score: proactivity,
+      weight: DIMENSION_WEIGHTS.proactivity,
+      detail: `${withPlan.length}/${atRisk.length} at-risk with recovery plan`,
+    },
+    {
+      key: "followup",
+      label: "Follow-up",
+      score: followup,
+      weight: DIMENSION_WEIGHTS.followup,
+      detail: `${draftFollowups} follow-ups still in draft`,
+    },
+    {
+      key: "retention",
+      label: "Retention",
+      score: retention,
+      weight: DIMENSION_WEIGHTS.retention,
+      detail: `${churned} cancelled/refunded`,
+    },
+    {
+      key: "riskPrevention",
+      label: "Risk prevention",
+      score: riskPrevention,
+      weight: DIMENSION_WEIGHTS.riskPrevention,
+      detail: `${redWithIntervention}/${redStudents.length} Red with intervention`,
+    },
+    {
+      key: "documentation",
+      label: "Documentation accuracy",
+      score: documentation,
+      weight: DIMENSION_WEIGHTS.documentation,
+      detail: `${callsWithNotes.length}/${doneCalls.length} calls with notes`,
+    },
+    {
+      key: "onboarding",
+      label: "Onboarding",
+      score: onboarding,
+      weight: DIMENSION_WEIGHTS.onboarding,
+      detail: `${onboardingDone}/${onboardingSteps.length} steps done`,
+    },
+    {
+      key: "sessionCoordination",
+      label: "Session coordination",
+      score: sessionCoordination,
+      weight: DIMENSION_WEIGHTS.sessionCoordination,
+      detail: `${lateCalls} late calls`,
+    },
+    {
+      key: "certification",
+      label: "Student certification",
+      score: certification,
+      weight: DIMENSION_WEIGHTS.certification,
+      detail: `${graduated} graduated`,
+    },
   ];
 
-  const total = Math.round(
-    dimensions.reduce((sum, d) => sum + (d.score * d.weight) / 100, 0),
-  );
+  const total = Math.round(dimensions.reduce((sum, d) => sum + (d.score * d.weight) / 100, 0));
 
   return { csm, total, dimensions };
 }
@@ -164,7 +204,9 @@ export function computeCsmIncentives(csm: Staff, all: Student[]): CsmIncentives 
   for (const s of mine) {
     const cg = s.consentGrowth;
     if (!cg) continue;
-    testimonials += cg.consents.filter((c) => c.type === "testimonial" && c.status === "granted").length;
+    testimonials += cg.consents.filter(
+      (c) => c.type === "testimonial" && c.status === "granted",
+    ).length;
     upsells += cg.growthSignals.filter((g) => g.type === "upsell" && !g.blocked).length;
     continuations += cg.growthSignals.filter((g) => g.type === "continuation" && !g.blocked).length;
   }

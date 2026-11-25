@@ -7,7 +7,14 @@
  * student pays through the CRM payment links, not the app.
  */
 
-import { CreditCard, Building2, Smartphone, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
+import {
+  CreditCard,
+  Building2,
+  Smartphone,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+} from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import type { Instalment } from "@/lib/types";
@@ -45,7 +52,9 @@ export function PortalPayments() {
       {instalments.length === 0 ? (
         <div className="rounded-[14px] border border-border bg-card p-6 text-center">
           <CreditCard className="mx-auto h-8 w-8 text-muted-foreground" strokeWidth={1.75} />
-          <h2 className="mt-3 font-display text-[18px] font-bold text-foreground">No schedule yet</h2>
+          <h2 className="mt-3 font-display text-[18px] font-bold text-foreground">
+            No schedule yet
+          </h2>
           <p className="mt-1 text-[14px] text-muted-foreground">
             Your instalment schedule appears here once your payment plan is set up.
           </p>
