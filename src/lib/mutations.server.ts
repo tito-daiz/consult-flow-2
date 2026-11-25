@@ -28,6 +28,8 @@ import {
   mutateSetTimezone,
   mutateBookCsmCall,
   mutateCompleteCsmCall,
+  mutateSaveCallNotes,
+  mutateMarkCallFollowupSent,
   mutateAddFollowup,
   mutateSendFollowup,
   mutateRecordReply,
@@ -138,6 +140,14 @@ export function applyMutation(
       return mutateBookCsmCall(student, p["week"] as number, p["slot"] as string);
     case "completeCsmCall":
       return mutateCompleteCsmCall(student, p["week"] as number, p["onTime"] as boolean);
+    case "saveCallNotes":
+      return mutateSaveCallNotes(student, p["week"] as number, {
+        notes: p["notes"] as string,
+        docFields: p["docFields"] as Record<string, string>,
+        followupDraft: p["followupDraft"] as string,
+      });
+    case "markCallFollowupSent":
+      return mutateMarkCallFollowupSent(student, p["week"] as number);
     case "addFollowup":
       return mutateAddFollowup(student, {
         id: p["id"] as string,

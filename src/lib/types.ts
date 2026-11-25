@@ -377,6 +377,14 @@ export interface CsmCall {
   completedAt?: string | undefined;
   /** Whether the call happened within its on-time window. */
   onTime?: boolean | undefined;
+  /** Free-text notes the CSM recorded during/after the call. */
+  notes?: string | undefined;
+  /** Structured documentation form fields (guidebook section 04). */
+  docFields?: Record<string, string> | undefined;
+  /** The drafted Saudi Arabic follow-up message (from the template library). */
+  followupDraft?: string | undefined;
+  /** When the follow-up was sent (ISO), if the CSM marked it sent. */
+  followupSentAt?: string | undefined;
 }
 
 export interface WeekContent {

@@ -63,6 +63,12 @@ interface StoreCtx {
   ) => Promise<void>;
   bookCsmCall: (studentId: string, week: number, slot: string) => Promise<void>;
   completeCsmCall: (studentId: string, week: number, onTime: boolean) => Promise<void>;
+  saveCallNotes: (
+    studentId: string,
+    week: number,
+    data: { notes: string; docFields: Record<string, string>; followupDraft: string },
+  ) => Promise<void>;
+  markCallFollowupSent: (studentId: string, week: number) => Promise<void>;
   addFollowup: (
     studentId: string,
     kind: "after_session" | "before_next",
@@ -239,6 +245,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeCsmCall: StoreCtx["completeCsmCall"] = (id, week, onTime) =>
     runMutation(id, "completeCsmCall", { week, onTime });
 
+  const saveCallNotes: StoreCtx["saveCallNotes"] = (id, week, data) =>
+    runMutation(id, "saveCallNotes", {
+      week,
+      notes: data.notes,
+      docFields: data.docFields,
+      followupDraft: data.followupDraft,
+    });
+
+  const markCallFollowupSent: StoreCtx["markCallFollowupSent"] = (id, week) =>
+    runMutation(id, "markCallFollowupSent", { week });
+
   const addFollowup: StoreCtx["addFollowup"] = (id, kind, week, sessionWeek, draft) =>
     runMutation(id, "addFollowup", {
       id: `fu-${Date.now()}-${kind}`,
@@ -413,6 +430,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         bookCoachingCall,
         bookCsmCall,
         completeCsmCall,
+        saveCallNotes,
+        markCallFollowupSent,
         addFollowup,
         sendFollowup,
         recordReply,

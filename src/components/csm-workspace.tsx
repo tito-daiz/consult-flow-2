@@ -11,6 +11,7 @@ import {
   MessageSquare,
   ListChecks,
   Phone,
+  NotebookPen,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCsm, buildTodayQueue, computeHealth } from "@/lib/metrics";
@@ -19,6 +20,7 @@ import { daysSince } from "@/lib/demo-store";
 import { HealthBadge } from "@/components/status";
 import { MessageTemplates } from "@/components/message-templates";
 import { SixCallScheduler } from "@/components/six-call-scheduler";
+import { CallWorkspace } from "@/components/call-workspace";
 import { csmCallSchedule } from "@/lib/csm-calls";
 import { cn } from "@/lib/utils";
 import type { QueueItem, QueueKind } from "@/lib/metrics";
@@ -27,7 +29,8 @@ import type { Student } from "@/lib/types";
 export function CsmWorkspace({ staffId }: { staffId: string }) {
   const { state } = useStore();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"today" | "calls" | "templates">("today");
+  const [tab, setTab] = useState<"today" | "calls" | "workspace" | "templates">("today");
+  const [workspaceStudentId, setWorkspaceStudentId] = useState<string | null>(null);
 
   const myStudents = useMemo(
     () => studentsByCsm(state.students, staffId),
@@ -58,6 +61,12 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
           label="Six calls"
         />
         <TabButton
+          active={tab === "workspace"}
+          onClick={() => setTab("workspace")}
+          icon={<NotebookPen className="h-4 w-4" strokeWidth={1.75} />}
+          label="Call workspace"
+        />
+        <TabButton
           active={tab === "templates"}
           onClick={() => setTab("templates")}
           icon={<MessageSquare className="h-4 w-4" strokeWidth={1.75} />}
@@ -65,7 +74,15 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
         />
       </div>
 
-      {tab === "templates" ? (
+      {tab === "workspace" ? (
+        <WorkspaceTab
+          students={myStudents}
+          staff={state.staff}
+          selectedId={workspaceStudentId}
+          onSelect={(id) => setWorkspaceStudentId(id)}
+          onBack={() => setWorkspaceStudentId(null)}
+        />
+      ) : tab === "templates" ? (
         <MessageTemplates />
       ) : tab === "calls" ? (
         <SixCallsTab students={myStudents} onOpen={openStudent} />
@@ -294,6 +311,79 @@ function Panel({
 
 function Empty({ text }: { text: string }) {
   return <div className="py-6 text-center text-sm text-muted-foreground">{text}</div>;
+}
+
+/* ---------- Call workspace tab ---------- */
+
+function WorkspaceTab({
+  students,
+  staff,
+  selectedId,
+  onSelect,
+  onBack,
+}: {
+  students: Student[];
+  staff: import("@/lib/types").Staff[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onBack: () => void;
+}) {
+  const selected = students.find((s) => s.id === selectedId);
+
+  if (selected) {
+    return <CallWorkspace student={selected} staff={staff} onBack={onBack} />;
+  }
+
+  const withDueCalls = students.filter((s) => {
+    const schedule = csmCallSchedule(s);
+    return schedule.some((c) => c.status === "due" || c.status === "late" || c.status === "booked");
+  });
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight text-foreground">
+          Call workspace
+        </h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
+          The full call screen for each of the six mandatory calls. Pick a student to open their
+          workspace.
+        </p>
+      </div>
+      {withDueCalls.length === 0 ? (
+        <div className="rounded-[14px] border border-border bg-card p-6 text-center text-[14px] text-muted-foreground">
+          All calls are done for your roster. Nice work.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {withDueCalls.map((s) => {
+            const schedule = csmCallSchedule(s);
+            const next = schedule.find(
+              (c) => c.status === "due" || c.status === "late" || c.status === "booked",
+            );
+            return (
+              <button
+                key={s.id}
+                onClick={() => onSelect(s.id)}
+                className="flex items-center justify-between gap-3 rounded-[12px] border border-border bg-card p-4 text-left transition-colors hover:border-foreground"
+              >
+                <div>
+                  <p className="text-[15px] font-semibold text-foreground">{s.name}</p>
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                    {next ? `${next.label} · Week ${next.week}` : "All caught up"}
+                  </p>
+                </div>
+                <ArrowRight
+                  className="h-4 w-4 flex-none text-muted-foreground"
+                  strokeWidth={1.75}
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /* ---------- Six calls tab ---------- */

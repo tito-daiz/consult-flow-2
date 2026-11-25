@@ -374,6 +374,46 @@ export function mutateCompleteCsmCall(s: Student, week: number, onTime: boolean)
   };
 }
 
+/** Save the call workspace documentation: notes, doc fields, and follow-up draft. */
+export function mutateSaveCallNotes(
+  s: Student,
+  week: number,
+  data: { notes: string; docFields: Record<string, string>; followupDraft: string },
+): Student {
+  const calls = s.csmCalls ?? {};
+  return {
+    ...s,
+    csmCalls: {
+      ...calls,
+      [week]: {
+        ...(calls[week] ?? { week, status: "booked" as const }),
+        week,
+        notes: data.notes,
+        docFields: data.docFields,
+        followupDraft: data.followupDraft,
+      },
+    },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Mark the call's follow-up message as sent. */
+export function mutateMarkCallFollowupSent(s: Student, week: number): Student {
+  const calls = s.csmCalls ?? {};
+  return {
+    ...s,
+    csmCalls: {
+      ...calls,
+      [week]: {
+        ...(calls[week] ?? { week, status: "done" }),
+        week,
+        followupSentAt: new Date().toISOString(),
+      },
+    },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
 // ---------- Twice-weekly follow-ups (guidebook section 05) ----------
 
 /** Add a follow-up to the student's follow-ups list. */
