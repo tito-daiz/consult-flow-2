@@ -92,8 +92,9 @@ export function OnboardingModal({
           <div className="mt-5 flex items-start gap-2 rounded-[8px] border border-border bg-secondary/50 px-4 py-3 text-left text-[13px] text-muted-foreground">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
             <span>
-              A real student account has been created in the database. Share the starter password
-              (DemoAcc2026) so they can sign in — they can change it anytime via "Forgot password?".
+              A real student account has been created. A "set your password" link has been sent to
+              them by email and WhatsApp — they choose their own password, so you never need to
+              share one.
             </span>
           </div>
           <button onClick={onClose} className="btn-primary mt-6 w-full">
@@ -232,8 +233,8 @@ export function OnboardingModal({
         <p className="mt-4 flex items-start gap-2 text-[13px] text-muted-foreground">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           <span>
-            A real account is created in the database — the student can sign in right away with
-            their email and the starter password (DemoAcc2026).
+            A real account is created in the database. The student receives a "set your password"
+            link by email and WhatsApp — they choose their own password to sign in.
           </span>
         </p>
       </div>

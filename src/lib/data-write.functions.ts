@@ -122,7 +122,7 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
   .validator(OnboardingPayloadSchema)
   .handler(async ({ data: payload }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getOrCreateAuthUser } = await import("./seed.server");
+    const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
 
     const allStudents = await fetchAllStudents(supabaseAdmin);
     const allStaff = await fetchStaff(supabaseAdmin);
@@ -142,12 +142,13 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
       };
     }
 
-    // Create auth user + role + student row
-    const uid = await getOrCreateAuthUser(
+    // Create auth user with a random password nobody knows + a recovery link.
+    const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
+    const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
       supabaseAdmin,
       student.email,
       student.name,
-      "DemoAcc2026",
+      redirectTo,
     );
     await supabaseAdmin
       .from("user_roles")
@@ -175,7 +176,8 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
       await trackEvent("onboarding_no_coach", { email: student.email }, { reason: reason ?? "" });
     }
 
-    // Fire welcome event → CRM workflow sends welcome email with login link
+    // Fire welcome + set-password events → CRM workflow sends welcome email
+    // and WhatsApp with the recovery link (never the password itself).
     await trackEvent(
       "student_welcome",
       { email: student.email, name: student.name, phone: student.phone },
@@ -185,6 +187,13 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
         csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
       },
     );
+    if (resetLink) {
+      await trackEvent(
+        "student_set_password",
+        { email: student.email, name: student.name, phone: student.phone },
+        { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
+      );
+    }
     await supabaseAdmin
       .from("students")
       .update({ onboarding_status: "welcome_sent" })
@@ -204,7 +213,7 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getOrCreateAuthUser } = await import("./seed.server");
+    const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
     const { buildOnboardedStudent } = await import("./onboarding");
     const { insertStudentRow } = await import("./student-write.server");
 
@@ -231,11 +240,12 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
       };
     }
 
-    const uid = await getOrCreateAuthUser(
+    const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
+    const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
       supabaseAdmin,
       student.email,
       student.name,
-      "DemoAcc2026",
+      redirectTo,
     );
     await supabaseAdmin
       .from("user_roles")
@@ -248,7 +258,8 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
       { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
     );
 
-    // Fire welcome event → CRM workflow sends welcome email with login link
+    // Fire welcome + set-password events → CRM workflow sends welcome email
+    // and WhatsApp with the recovery link (never the password itself).
     await trackEvent(
       "student_welcome",
       { email: student.email, name: student.name, phone: student.phone },
@@ -258,6 +269,13 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
         csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
       },
     );
+    if (resetLink) {
+      await trackEvent(
+        "student_set_password",
+        { email: student.email, name: student.name, phone: student.phone },
+        { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
+      );
+    }
     await supabaseAdmin
       .from("students")
       .update({ onboarding_status: "welcome_sent" })
@@ -290,7 +308,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data: input }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getOrCreateAuthUser } = await import("./seed.server");
+    const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
 
     const nowIso = new Date().toISOString();
     const student: Student = {
@@ -334,7 +352,13 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       timezone: undefined,
     };
 
-    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "DemoAcc2026");
+    const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
+    const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
+      supabaseAdmin,
+      input.email,
+      input.name,
+      redirectTo,
+    );
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
@@ -347,7 +371,8 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       { program: input.program, coachId: input.coachId, csmId: input.csmId, week: "1" },
     );
 
-    // Fire welcome event → CRM workflow sends welcome email with login link
+    // Fire welcome + set-password events → CRM workflow sends welcome email
+    // and WhatsApp with the recovery link (never the password itself).
     await trackEvent(
       "student_welcome",
       { email: input.email, name: input.name, phone: input.phone },
@@ -357,6 +382,13 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
         csm_name: allStaff.find((x) => x.id === input.csmId)?.name ?? "",
       },
     );
+    if (resetLink) {
+      await trackEvent(
+        "student_set_password",
+        { email: input.email, name: input.name, phone: input.phone },
+        { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
+      );
+    }
     await supabaseAdmin
       .from("students")
       .update({ onboarding_status: "welcome_sent" })
@@ -370,9 +402,15 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data: input }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getOrCreateAuthUser } = await import("./seed.server");
+    const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
 
-    const uid = await getOrCreateAuthUser(supabaseAdmin, input.email, input.name, "DemoAcc2026");
+    const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
+    const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
+      supabaseAdmin,
+      input.email,
+      input.name,
+      redirectTo,
+    );
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: input.role }, { onConflict: "user_id,role" });
@@ -390,5 +428,16 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
           : `Could not add team member: ${error.message}`,
       );
     }
+
+    // Fire set-password event → CRM workflow sends the recovery link by email
+    // and WhatsApp (never the password itself).
+    if (resetLink) {
+      await trackEvent(
+        "staff_set_password",
+        { email: input.email, name: input.name },
+        { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
+      );
+    }
+
     return fetchStaff(supabaseAdmin) as Promise<Staff[]>;
   });

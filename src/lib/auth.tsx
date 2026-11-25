@@ -85,6 +85,9 @@ interface AuthCtx {
   ) => Promise<{ error?: string; needsConfirm?: boolean }>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error?: string }>;
+  /** Set a new password after a recovery link is clicked. The recovery
+   *  session is established by the URL hash/params Cloud appends on click. */
+  updatePassword: (password: string) => Promise<{ error?: string }>;
 }
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -219,8 +222,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {};
   };
 
+  const updatePassword: AuthCtx["updatePassword"] = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return { error: error.message };
+    return {};
+  };
+
   return (
-    <Ctx.Provider value={{ user, ready, login, signup, logout, resetPassword }}>
+    <Ctx.Provider value={{ user, ready, login, signup, logout, resetPassword, updatePassword }}>
       {children}
     </Ctx.Provider>
   );
