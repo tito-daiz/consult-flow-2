@@ -5,6 +5,27 @@ export const TOTAL_WEEKS = 12;
 
 const YT = "https://www.youtube.com/embed/M7lc1UVf-VE";
 
+/** The official weekly program PDFs (stored in cloud storage). */
+const WEEK_PDFS: string[] = [
+  "https://vibe.filesafe.space/1794555656230256332/assets/874b32e2-9454-47c3-983f-ee866520a6e1.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/d2775646-e7ba-4ab8-b622-bc8c18dceee3.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/dbb000ab-f78c-4113-b396-24faa92f962c.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/07621c64-b3b9-4c04-9919-0a6dead8d59e.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/e42dd167-8f02-4d5b-abe3-b63a104d2ed6.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/1e298c41-b998-4a82-b699-fbe9d1dfd688.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/141c2323-2e77-4a0e-91ff-3befc70d623d.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/c315dead-6348-4241-a78d-1376c1ed0517.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/53cd24f5-8eb6-4e53-8f7a-2fa26291fe3a.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/351c492d-2518-4c36-830d-0ee30011ea18.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/5086129a-767d-4300-9bcd-d9800506b2b8.pdf",
+  "https://vibe.filesafe.space/1794555656230256332/assets/7ff68074-d650-4f74-af4d-bfd803096fa6.pdf",
+];
+
+/** Get the official PDF URL for a given week (1-indexed). */
+export function getWeekPdf(week: number): string {
+  return WEEK_PDFS[week - 1] ?? "#";
+}
+
 /**
  * Khallek Msaytar Program — Student Roadmap (aligned to the official manual).
  * Four phases: Be Clear (1–3) · Be Visible (4–7) · Be Decisive (8–11) · Be in Control (12).
@@ -265,10 +286,19 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
   },
 ];
 
-export const WEEK_CONTENT: WeekContent[] = RAW_WEEKS.map((w, i) => ({
-  week: i + 1,
-  ...w,
-}));
+export const WEEK_CONTENT: WeekContent[] = RAW_WEEKS.map((w, i) => {
+  const pdfUrl = WEEK_PDFS[i] ?? "#";
+  // Replace placeholder "#" material URLs with the official weekly PDF,
+  // and prepend the official PDF as the first material if none references it.
+  const materials = (w.materials ?? []).map((m, idx) =>
+    idx === 0 && m.url === "#" ? { ...m, url: pdfUrl } : m,
+  );
+  return {
+    week: i + 1,
+    ...w,
+    materials,
+  };
+});
 
 export function getWeekContent(week: number): WeekContent {
   return (
