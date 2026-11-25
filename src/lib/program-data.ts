@@ -1,12 +1,12 @@
 import type { WeekContent } from "./types";
 
-export const PROGRAM_NAME = "Al-Musaytir";
+export const PROGRAM_NAME = "Khallek Msaytar";
 export const TOTAL_WEEKS = 12;
 
 const YT = "https://www.youtube.com/embed/M7lc1UVf-VE";
 
 /**
- * Al-Musaytir Program — Student Roadmap (aligned to the official manual).
+ * Khallek Msaytar Program — Student Roadmap (aligned to the official manual).
  * Four phases: Be Clear (1–3) · Be Visible (4–7) · Be Decisive (8–11) · Be in Control (12).
  * Each week: one deliverable, one success criterion, one numeric target.
  */
@@ -282,7 +282,7 @@ export function getWeekContent(week: number): WeekContent {
   );
 }
 
-/** The four phases of the Al-Musaytir journey. */
+/** The four phases of the Khallek Msaytar journey. */
 export const PHASES = [
   {
     key: "clear",
