@@ -48,7 +48,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
 
   const coach = state.staff.find((x) => x.id === student.coachId);
   const sharedCallNote = student.sessionNotes
-    .filter((n) => n.week === week && n.sharedSummary)
+    .filter((n) => n.week === week && (n.sharedSummary || n.recordingUrl))
     .sort((a, b) => b.at.localeCompare(a.at))[0];
 
   const locked = weekLocked(student, week);
@@ -215,8 +215,9 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
             )}
           </div>
 
-          {/* Shared call summary — shown whenever the coach logs a shared summary for this week */}
-          {sharedCallNote?.sharedSummary && (
+          {/* Shared call summary + recording — shown whenever the coach logs a
+              shared summary or a recording link for this week */}
+          {(sharedCallNote?.sharedSummary || sharedCallNote?.recordingUrl) && (
             <SharedCallNote student={student} coachName={coach?.name} week={week} />
           )}
 
@@ -289,9 +290,9 @@ function SharedCallNote({
   week: number;
 }) {
   const note = student.sessionNotes
-    .filter((n) => n.week === week && n.sharedSummary)
+    .filter((n) => n.week === week && (n.sharedSummary || n.recordingUrl))
     .sort((a, b) => b.at.localeCompare(a.at))[0];
-  if (!note?.sharedSummary) return null;
+  if (!note?.sharedSummary && !note?.recordingUrl) return null;
   const coachFirst = coachName?.split(" ")[0] ?? "your coach";
   return (
     <div className="rounded-md border border-border bg-background p-4">
@@ -299,7 +300,21 @@ function SharedCallNote({
       <h3 className="mt-1 font-display text-[16px] font-bold leading-tight text-foreground">
         From your call with {coachFirst}
       </h3>
-      <p className="mt-2 text-[15px] leading-relaxed text-foreground">{note.sharedSummary}</p>
+      {note.recordingUrl && (
+        <a
+          href={note.recordingUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+        >
+          <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
+          Watch the recording
+          <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+        </a>
+      )}
+      {note.sharedSummary && (
+        <p className="mt-3 text-[15px] leading-relaxed text-foreground">{note.sharedSummary}</p>
+      )}
       {note.actionItems && note.actionItems.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {note.actionItems.map((a, i) => (

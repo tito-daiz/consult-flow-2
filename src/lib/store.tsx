@@ -119,6 +119,7 @@ interface StoreCtx {
     progress: ProgressRating,
     notes: string,
     shared?: { summary: string; actionItems: string[] } | undefined,
+    recordingUrl?: string,
   ) => Promise<void>;
   logIntervention: (
     studentId: string,
@@ -378,8 +379,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const submitFeedback: StoreCtx["submitFeedback"] = (id, week, rating) =>
     runMutation(id, "submitFeedback", { week, rating });
 
-  const logSessionNote: StoreCtx["logSessionNote"] = (id, week, outcome, progress, notes, shared) =>
-    runMutation(id, "logSessionNote", { week, outcome, progress, notes, shared });
+  const logSessionNote: StoreCtx["logSessionNote"] = (
+    id,
+    week,
+    outcome,
+    progress,
+    notes,
+    shared,
+    recordingUrl,
+  ) => runMutation(id, "logSessionNote", { week, outcome, progress, notes, shared, recordingUrl });
 
   const logIntervention: StoreCtx["logIntervention"] = (
     id,

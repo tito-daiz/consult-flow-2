@@ -1,0 +1,1 @@
+ALTER TABLE public.session_notes ADD COLUMN IF NOT EXISTS recording_url text;

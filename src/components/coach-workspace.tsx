@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CheckCircle2,
   MessageSquare,
+  Search,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { studentsByCoach, healthCounts, FEEDBACK_TURNAROUND_HOURS } from "@/lib/metrics";
@@ -427,16 +428,25 @@ function RosterTab({
   openStudent: (id: string) => void;
 }) {
   const [sortBy, setSortBy] = useState<"week" | "health">("week");
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!query.trim()) return students;
+    const q = query.trim().toLowerCase();
+    return students.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q),
+    );
+  }, [students, query]);
 
   const sortedRoster = useMemo(() => {
     const order: Record<string, number> = { Red: 0, Yellow: 1, Green: 2, Paused: 3 };
-    return [...students].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       if (a.programStatus === "paused" && b.programStatus !== "paused") return 1;
       if (b.programStatus === "paused" && a.programStatus !== "paused") return -1;
       if (sortBy === "week") return a.currentWeek - b.currentWeek;
       return (order[a.healthStatus] ?? 0) - (order[b.healthStatus] ?? 0);
     });
-  }, [students, sortBy]);
+  }, [filtered, sortBy]);
 
   return (
     <div className="space-y-6">
@@ -447,6 +457,20 @@ function RosterTab({
         <p className="mt-1 text-[15px] text-muted-foreground">
           {students.length} {students.length === 1 ? "student" : "students"} assigned to you
         </p>
+      </div>
+
+      {/* Search by name */}
+      <div className="relative max-w-sm">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          strokeWidth={1.75}
+        />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search students by name…"
+          className="w-full rounded-[8px] border border-border bg-card py-2.5 pl-9 pr-3 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

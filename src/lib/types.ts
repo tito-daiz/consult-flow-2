@@ -242,6 +242,9 @@ export interface SessionNote {
   sharedSummary?: string | undefined;
   /** Phase 2: up to 3 action items the student sees. */
   actionItems?: string[] | undefined;
+  /** Recording link (e.g. Fathom) for the coaching session, shown on the
+   *  student's week page above the coach's shared summary. */
+  recordingUrl?: string | undefined;
 }
 
 /** A coach's handoff flag to the CSM (open until resolved). */

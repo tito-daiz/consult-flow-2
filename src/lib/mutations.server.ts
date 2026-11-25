@@ -115,6 +115,7 @@ export function applyMutation(
         p["progress"] as ProgressRating,
         p["notes"] as string,
         p["shared"] as { summary: string; actionItems: string[] } | undefined,
+        p["recordingUrl"] as string | undefined,
       );
     case "logIntervention":
       return mutateLogIntervention(

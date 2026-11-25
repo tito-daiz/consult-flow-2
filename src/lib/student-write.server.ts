@@ -107,6 +107,7 @@ export async function persistStudentDiff(
       notes: note.notes,
       shared_summary: note.sharedSummary ?? null,
       action_items: note.actionItems ?? null,
+      recording_url: note.recordingUrl ?? null,
       at: note.at,
     });
   }

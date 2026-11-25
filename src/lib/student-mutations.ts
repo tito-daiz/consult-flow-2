@@ -180,12 +180,14 @@ export function mutateLogSessionNote(
   progress: ProgressRating,
   notes: string,
   shared?: { summary: string; actionItems: string[] },
+  recordingUrl?: string,
 ): Student {
   const hasShared = !!(shared && shared.summary.trim().length > 0);
   const cleanedItems = (shared?.actionItems ?? [])
     .map((a) => a.trim())
     .filter((a) => a.length > 0)
     .slice(0, 3);
+  const trimmedRecording = recordingUrl?.trim();
   let noShow = s.noShowCount;
   let health = s.healthStatus;
   let reason = s.healthReason;
@@ -225,6 +227,7 @@ export function mutateLogSessionNote(
         at: new Date().toISOString(),
         sharedSummary: hasShared ? shared!.summary.trim() : undefined,
         actionItems: hasShared && cleanedItems.length > 0 ? cleanedItems : undefined,
+        recordingUrl: trimmedRecording ? trimmedRecording : undefined,
       },
     ],
   };

@@ -201,6 +201,7 @@ export type Database = {
           notes: string | null
           outcome: string
           progress: string
+          recording_url: string | null
           shared_summary: string | null
           student_id: string
           week: number
@@ -213,6 +214,7 @@ export type Database = {
           notes?: string | null
           outcome: string
           progress: string
+          recording_url?: string | null
           shared_summary?: string | null
           student_id: string
           week: number
@@ -225,6 +227,7 @@ export type Database = {
           notes?: string | null
           outcome?: string
           progress?: string
+          recording_url?: string | null
           shared_summary?: string | null
           student_id?: string
           week?: number

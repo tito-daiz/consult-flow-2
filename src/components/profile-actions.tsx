@@ -87,6 +87,7 @@ function SessionNotesCoachForm({ student }: { student: Student }) {
   const [outcome, setOutcome] = useState<CallOutcome>("Showed");
   const [progress, setProgress] = useState<ProgressRating>("On Track");
   const [notes, setNotes] = useState("");
+  const [recordingUrl, setRecordingUrl] = useState("");
   const [summary, setSummary] = useState("");
   const [items, setItems] = useState<string[]>(["", "", ""]);
   const [shareOpen, setShareOpen] = useState(false);
@@ -99,10 +100,19 @@ function SessionNotesCoachForm({ student }: { student: Student }) {
     e.preventDefault();
     const shared =
       shareOpen && summary.trim().length > 0 ? { summary, actionItems: items } : undefined;
-    logSessionNote(student.id, student.currentWeek, outcome, progress, notes.trim(), shared);
+    logSessionNote(
+      student.id,
+      student.currentWeek,
+      outcome,
+      progress,
+      notes.trim(),
+      shared,
+      recordingUrl.trim() || undefined,
+    );
     setOutcome("Showed");
     setProgress("On Track");
     setNotes("");
+    setRecordingUrl("");
     setSummary("");
     setItems(["", "", ""]);
     setShareOpen(false);
@@ -168,6 +178,20 @@ function SessionNotesCoachForm({ student }: { student: Student }) {
               rows={4}
               className={cn(inputCls, "resize-none")}
             />
+          </div>
+          <div>
+            <span className="mb-1.5 block text-[13px] font-medium text-foreground">
+              Session recording link (optional)
+            </span>
+            <input
+              value={recordingUrl}
+              onChange={(e) => setRecordingUrl(e.target.value)}
+              placeholder="Paste the Fathom (or other) recording URL…"
+              className={inputCls}
+            />
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              The student sees this on their week page, above your shared summary.
+            </p>
           </div>
 
           {/* Shared summary + action items (optional, student-visible) */}

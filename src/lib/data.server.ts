@@ -106,6 +106,7 @@ interface SessionNoteRow {
   coach_id: string | null;
   shared_summary: string | null;
   action_items: string[] | null;
+  recording_url: string | null;
   at: string;
 }
 
