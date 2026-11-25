@@ -251,9 +251,9 @@ The CSM (Customer Success Manager) workspace is the CSM's daily surface for mana
 The CSM's prioritized action queue:
 
 - **Header**: "Today" with a count line (e.g. "3 students need your attention today" or "You're all caught up — no one needs attention today")
-- **Health stat cards**: Three cards showing the count of Red, Amber (Yellow), and Green students in the CSM's portfolio:
+- **Health stat cards**: Three cards showing the count of Red, Yellow, and Green students in the CSM's portfolio:
   - Red: filled red dot
-  - Amber: hollow circle (muted)
+  - Yellow: hollow circle (muted)
   - Green: filled signal (lime) dot
 - **Today's queue panel**: A prioritized, sorted list of items needing the CSM's attention. Each item shows an icon, the student name, a priority label, and a reason. Sorted by priority (lowest = highest priority):
   1. **Red alert** (priority 1) — Students with Red health status; reason shows the health reason
@@ -262,9 +262,9 @@ The CSM's prioritized action queue:
   4. **Call today** (priority 3) — Calls scheduled for today; reason shows the call time
   5. **Time request** (priority 3) — Overdue time requests (> 1 business day unresolved); reason shows the student and week
   6. **Overdue follow-up** (priority 4) — Interventions with a past follow-up date; reason shows the intervention reason
-  7. **Milestone due** (priority 5) — Milestone check-ins at Weeks 1, 6, 10, 11 (welcome call, midpoint review, graduation); reason shows the milestone label
+  7. **Milestone due** (priority 5) — **Replaced** by the six-call scheduler (Weeks 0, 2, 4, 7, 10, 12); reason shows the call label
   8. **Pause ending** (priority 4) — Paused students whose pause ends within 2 days; reason shows the pause end date
-  9. **Amber** (priority 6) — Students with Yellow health status; reason shows the health reason
+  9. **Yellow** (priority 6) — Students with Yellow health status; reason shows the health reason
   - Paused students only appear via the pause-ending reminder; otherwise they're excluded from the queue
   - Each item has an "Open →" button that navigates to the student's profile page
 

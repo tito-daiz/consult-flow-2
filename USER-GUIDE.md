@@ -239,7 +239,7 @@ All submissions waiting for your feedback, in one list. Same countdown logic as 
 ### Tab 4 — Roster
 
 Your full student list with:
-- A **health strip** at the top: "● X Green · ○ Y Amber · ● Z Red" (paused students excluded).
+- A **health strip** at the top: "● X Green · ○ Y Yellow · ● Z Red" (paused students excluded).
 - Sort toggle (by name, week, health, last activity).
 - Click any student to open their full page.
 
@@ -318,8 +318,8 @@ Your queue is sorted by priority (most urgent first):
 4. **Time requests** — a student asked for a different call time and it's been more than 1 business day. Arrange a new time.
 5. **Pause requests** — a student asked to pause. Review the reason and resume date, then approve or decline.
 6. **Overdue follow-ups** — an intervention you set a follow-up date for, and that date has passed.
-7. **Milestone check-ins** — welcome call (Week 1), midpoint review (Week 6), graduation talk (Weeks 10–11).
-8. **Amber students** — students in Yellow health who need a gentle check-in.
+7. **CSM calls** — the six mandatory calls at Weeks 0, 2, 4, 7, 10, 12 (welcome, check-ins, midpoint, journey review, graduation).
+8. **Yellow students** — students in Yellow health who need a gentle check-in.
 9. **Coach review overdue** — a coach hasn't given feedback within 48 hours. Follow up with the coach.
 
 Click any item to open the student's profile.

@@ -1,11 +1,17 @@
-# Khallek Msaytar — Prototype → Production Build Checklist
+# Khallek Msaytar — Build & Production Checklist
 
-This document maps every prototype field, rule, and event to its production
-equivalent in the live CRM. The prototype runs on browser demo data; the
-production system uses custom fields, workflows, smart lists, tasks,
-calendars, and pipelines on the live platform. Nothing in the student
-portal changes — the CSM dashboard reads from the same single source of
-truth.
+> **System of record (corrected):** the **Cloud database** is the single
+> source of truth. The CRM (GHL) receives a **synced copy** of student
+> data. **One deliberate exception: money.** The CRM owns invoices and
+> payment plans (created by Sales at close); the app **mirrors** each
+> instalment's status via CRM payment webhooks (paid / overdue / failed)
+> and never creates invoices itself, to avoid duplicate billing.
+
+This document maps every field, rule, and event to its production
+equivalent in the live CRM. The app runs on the Cloud database; the
+production CRM uses custom fields, workflows, smart lists, tasks,
+calendars, and pipelines. Nothing in the student portal changes — the
+CSM dashboard reads from the same Cloud source of truth.
 
 ---
 
@@ -27,7 +33,7 @@ truth.
 | `lateHomeworkCount` | Late Homework Count | Number | |
 | `lastSessionRating` | Last Session Rating | Number (1–5) | From post-session survey |
 | `avgSessionRating` | Average Session Rating | Number | Calculated/rollup |
-| `healthStatus` | Health Status | Dropdown: Green / Amber / Red | Set by Health Monitor workflow |
+| `healthStatus` | Health Status | Dropdown: Green / Yellow / Red | Set by the seven-signal health engine (see §4) |
 | `healthReason` | Health Reason | Text | Always explains the status |
 | `atRiskSince` | At-Risk Since | Date | |
 | `recoveredCount` | Recovered Count | Number | |
@@ -38,7 +44,7 @@ truth.
 | `sessionNotes` | (form submissions) | Form: "Coach Session Notes" | Internal form |
 | `interventions` | (tasks + notes) | Tasks + internal notes | CSM Intervention Log |
 | `feedbackRatings` | (survey submissions) | Survey: "Post-Session Feedback" | |
-| `programStatus` | Program Status | Dropdown: Active / Paused / Complete | Drives portal next-step engine + CSM dashboard suppression |
+| `programStatus` | Program Status | Dropdown: Active / Paused (approved) / Paused (payment) / Graduated / Additional support / Cancelled-refunded | Drives portal next-step engine + CSM dashboard suppression + group/community/portal access rules |
 | `pausedUntil` | Paused Until | Date | Pause end; auto-resume when reached |
 | `timeRequest` | Time Request Status + Time Request Week + Time Request Note | Dropdown: None / Requested / Resolved + Number + Text | Student-requested different coaching time (Part B1) |
 | `manualUnlock` | Homework Manually Unlocked | Dropdown: Yes / No + intervention log | CSM exception unlock (Part B2) |
@@ -96,8 +102,8 @@ If yes, use option 1. If not, use option 2 and remove the no-login alert rule.
 | `red-alert` | Health Status = Red (set by Health Monitor workflow) | Task on the student's CSM, appears in Today smart list |
 | `call-today` | Appointment on coaching/CSM calendar with today's date | Task "Call with {student} at {time}" |
 | `overdue-followup` | Task with due date in the past, status open | Appears in open-tasks smart list |
-| `milestone-due` | Workflow fires when Current Week ∈ {1, 6, 10, 11} and homework not submitted | Task "Milestone check-in: {label}" |
-| `amber` | Health Status = Amber | Task on CSM |
+| `milestone-due` | **Replaced** by the six-call scheduler (Weeks 0, 2, 4, 7, 10, 12) — see §3b | Task "CSM call: {call label}" |
+| `yellow` | Health Status = Yellow | Task on CSM |
 
 **Priority:** task priority field + due date. **Auto-close:** tasks close
 when the underlying condition resolves (homework submitted → "homework
@@ -112,24 +118,39 @@ a new one.
 
 ## 4. Health score → production mapping
 
-**Prototype:** `computeHealth()` recomputes from signals on the fly.
+**Engine:** `computeHealth()` evaluates the guidebook's **seven signals**
+and assigns Green / Yellow / Red. Rule: **any Red = Red; otherwise any
+Yellow = Yellow; only all-green = Green.** A signal that is not tracked
+yet shows **"Not tracked yet"** and does **not** count as Green.
 
-**Production:** a timer-based "Health Monitor" workflow (runs daily) reads
-the signals and sets Health Status + Health Reason:
-
-| Signal | Rule | Result |
+| Signal | Yellow trigger | Red trigger |
 |---|---|---|
-| `daysSince(weekStartedDate) >= 14` | Stalled 14+ days | Red |
-| `daysSince(weekStartedDate) >= 7` | Stalled 7+ days | Amber (if not already Red) |
-| `noShowCount >= 2` | 2+ no-shows | Red |
-| `lastSessionRating <= 2` | Low rating | Red |
-| Coach marks "Off Track" | Session notes form | Red (instant) |
-| `noShowCount >= 1` (otherwise Green) | 1 no-show | Amber |
-| `lastSessionRating === 3` (otherwise Green) | Rating dropped | Amber |
+| Communication | One 48-hour reply gap | 7+ days silent, or repeated gaps (3 gaps = contract-relevant) |
+| Booking | Next session not booked, slight delay | No session booked for an extended period |
+| Attendance | 1 no-show | 2+ no-shows |
+| Homework / milestones | Late homework / milestone | Repeated missed homework |
+| Sentiment | CSM or coach flags a concern (with reason) | Strong negative sentiment |
+| Payment | Instalment late but student engaged | Refusal, disengagement, or serious stop-payment risk |
+| Delivery quality | CSM or coach marks quality concern (with reason) | Serious quality concern |
 
-**Recovery:** when a Yellow/Red student completes a week (homework submitted
-→ Current Week +1), workflow sets Green, clears Health Reason, and if
-previously Red increments Recovered Count + tags "recovered".
+Sentiment and delivery quality are set **manually** by the coach or CSM,
+with a reason. The interface shows **"Yellow"** everywhere (the old
+"Amber" label is retired).
+
+**Recovery:** when a Yellow/Red student recovers, the engine sets Green,
+clears the reason, and increments Recovered Count. A **recovery plan**
+(issue, cause, actions, owner, follow-up date, outcome) is created
+automatically when health turns Yellow or Red, extending the existing
+interventions — not a separate structure.
+
+### 3b. Six-call scheduler (replaces milestone check-ins)
+
+The guidebook's **six mandatory CSM calls** at Weeks 0, 2, 4, 7, 10, 12
+replace the old milestone check-ins (Weeks 1, 6, 10, 11). Each call is a
+Today item that sends the student a booking link for the CSM's calendar
+and shows whether it happened on time. The Week 7 call pulls in the
+student's full journey (every coach note, attendance, homework, outcomes,
+complaints, payment status, health).
 
 ---
 
@@ -159,8 +180,11 @@ current week, homework history (form submissions), coach notes (session
 notes form), CSM notes (intervention tasks + notes), timeline (derived from
 activity), assigned coach/CSM.
 
-**Payment status:** not modelled in the prototype. If needed later, enable
-payments and add a "Payment Status" custom field.
+**Payment status:** modelled and required (guidebook core CSM responsibility).
+The CRM owns invoices and payment plans (created by Sales at close); the
+app mirrors each instalment's status via CRM payment webhooks (paid /
+overdue / failed) and never creates invoices. See §10b for the payment
+panel, daily payments view, and Day-7 overdue escalation.
 
 ---
 
@@ -196,7 +220,7 @@ per student per reason; auto-close on condition resolution.
 ## 9. Status design (internal-only)
 
 - Green: filled Signal `#6F8F1E` dot + "Green"
-- Amber: hollow circle (2px `#66665F` border) + "Amber"
+- Yellow: hollow circle (2px `#66665F` border) + "Yellow" (formerly "Amber")
 - Red: filled `#B3261E` dot + "RED" bold uppercase
 - Paused: hollow circle + "Paused" (excluded from G/Y/R counts)
 - Always followed by the reason string. Status never relies on colour alone.
@@ -225,7 +249,7 @@ per student per reason; auto-close on condition resolution.
 ### Phase 2 — Communication & milestones (Low–Medium)
 - Segment messaging (smart list + bulk action + merge fields)
 - Call prep brief (pre-appointment workflow summary)
-- Milestone check-ins (workflow off week-unlock events) ✅ prototype
+- Milestone check-ins → **replaced** by six-call scheduler (Weeks 0,2,4,7,10,12) ✅ built
 - Coach handoff flags (Coach Concern field + internal notes)
 - Time zone field (for session times)
 - **Session notes split** — private notes vs shared summary + action items ✅ prototype
@@ -246,3 +270,100 @@ per student per reason; auto-close on condition resolution.
 - Program insights (reporting widgets; counts by status, not avg score)
 - Coach review overdue alert (refinement D) ✅ prototype (noted for later phase)
 - Graduation certificate (Level 4)
+
+---
+
+## 10b. CSM guidebook build (Priority 1–3, all built)
+
+These features implement the CSM Program Guidebook (effective 1 Nov 2026).
+All live in the Cloud database as JSONB columns on the students table
+(or extend existing structures) and surface in the CSM / leadership
+workspaces. The student portal is unchanged.
+
+### Priority 1 — before the pilot
+- **Health rewrite (7 signals)** — communication, booking, attendance,
+  homework/milestones, sentiment, payment, delivery quality. Any Red = Red;
+  any Yellow = Yellow; all-green = Green. Untracked signals show "Not tracked
+  yet", never Green. "Amber" → "Yellow" everywhere. ✅
+- **Program journey selector** — Active / Paused (approved) / Paused
+  (payment) / Graduated / Additional support / Cancelled-refunded, each with
+  group/community/portal access rules. Graduation closure blocked unless
+  status = Graduated. ✅
+- **Message template library** — Saudi Arabic scripts (welcome, call
+  follow-ups, twice-weekly follow-ups, payment pause, graduation closure,
+  additional support) with merge fields + copy button. Admin-editable. ✅
+- **Six-call scheduler** — Weeks 0,2,4,7,10,12 as Today items; booking link;
+  on-time tracking. Week 7 pulls the full journey. ✅
+- **Twice-weekly follow-up queue + 48-hour tracker** — "After session" +
+  "Before next session" items with Arabic drafts and one-tap "sent". A
+  48-hour "Did they reply?" prompt feeds health. Payment reminders never
+  count as follow-ups. ✅
+- **Call workspace** — per-call-type screen: prep pack, timed agenda, Saudi
+  Arabic questions, warning-sign checklist, documentation form, drafted
+  follow-up message. ✅
+- **Onboarding tracker** — group created → 5-min welcome → onboarding form →
+  24-h call → 1-h recap → first session booked. Done / due / late. ✅
+- **Sales handover card** — closer notes, onboarding form answers, goal,
+  instalment schedule (displayed from CRM, not duplicated). ✅
+
+### Priority 2 — soon after the pilot starts
+- **Payment panel** — instalment schedule mirrored from CRM (webhooks),
+  status per instalment, reminders, health effect, daily CSM payments view
+  (Due / Overdue / Next 7 / Next 30). CRM is source of truth for money. ✅
+- **Day-7 overdue escalation** — re-checks CRM invoice status, builds case
+  summary, routes to Head of CSMs for approval; after approval: pause
+  message drafted, VA task to remove community access, status → Paused
+  (payment); on payment: VA task to restore access, reactivation drafted. ✅
+- **Approval requests** — pause / coach change / extra coaching / discount /
+  refund; pending/approved/declined with approver, note, date. ✅
+- **Refund request alert** — immediate alert to Head of CSMs with case
+  summary; student keeps receiving support. ✅
+- **Recovery plans** — extends existing interventions with cause, owner,
+  follow-up date, outcome; auto-created on Yellow/Red with triggering
+  signals filled. ✅
+- **Outcomes & evidence log** — applications, recruiter responses,
+  interviews, offers, promotions; company/role/date/stage/outcome; evidence
+  upload with redaction note; Verified/Unverified (never "dishonest");
+  students log from portal, CSM verifies. Replaces the old "leads" numbers. ✅
+- **Coach-confirmed milestones** — coach confirms CV/LinkedIn completion
+  with date from session notes; CSM sees but cannot change. ✅
+- **VA tasks board** — create group / remove or restore community access /
+  close group; links to student, requester, completion time. VA role added. ✅
+
+### Priority 3 — before the first students graduate
+- **Guarantee compliance panel** — facts only (attendance vs 80% threshold
+  individual + group, 48-h gaps, tasks, applications, interviews vs target);
+  shows "needs management review", never "eligible"/"not eligible". ✅
+- **Graduation report builder** — before-and-after summary from verified
+  data; CSM reviews/edits before the Week 12 call. ✅
+- **Additional support case** — eligibility pack for management review; 3-month
+  tracking mode keeping group and access open. ✅
+- **Offboarding checklist** — graduation checklist ending in final status
+  (graduated / graduated with additional support / unresolved and escalated),
+  next owner, final follow-up date. ✅
+- **Consent & growth panel** — consent records (testimonial, LinkedIn
+  feature, Graduates form); upsell/cross-sell/continuation signals
+  (auto-blocked for Yellow/Red); referrals with attribution + 1.5% reward
+  for Finance. ✅
+
+### Productivity & oversight
+- **Saved views** — one-click filters: Week 7 calls this week, Yellow without
+  a recovery plan, Payments overdue, No reply in 48 hours. ✅
+- **Caseload by phase** — students grouped by journey phase (onboarding,
+  CV/LinkedIn, applications, interviews, final stretch, additional support). ✅
+- **Head of CSMs dashboard** — team-wide: calls on time, follow-ups/week,
+  5-min welcome & 24-h onboarding standards, open recovery plans, pending
+  approvals/escalations, per-CSM breakdown. ✅
+- **Weekly summary** — auto summary per CSM + team rollup, copy-to-clipboard. ✅
+
+### New roles
+- `head_csm` (Head of CSMs — approvals) and `va` (Virtual Assistant — task
+  board) added to the permissions model via the `app_role` enum and
+  `user_roles` table. A second `head_csm` account can serve as the Operations
+  Manager (backup approver). Every approval records which user approved it.
+
+### Group sessions
+- Attendance logged by a CSM or VA on Ahmed Al-Qahtani's behalf (one-tap
+  list per session, `logged_by` recorded). The 80% threshold calculation is
+  **configurable** (individual only vs individual + group) pending
+  management confirmation. Ahmed needs no login for the pilot.
