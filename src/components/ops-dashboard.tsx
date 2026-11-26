@@ -18,6 +18,7 @@ import { TeamModal } from "@/components/team-modal";
 import { AutomationTestPanel } from "@/components/automation-test-panel";
 import { CoachWorkspace } from "@/components/coach-workspace";
 import { CsmWorkspace } from "@/components/csm-workspace";
+import { VaWorkspace } from "@/components/va-workspace";
 import { LeadershipOverview } from "@/components/leadership-overview";
 import { StudentHealth, CoachPerformance, CsmProductivity } from "@/components/leadership-tabs";
 import { HeadCsmDashboard } from "@/components/head-csm-dashboard";
@@ -60,6 +61,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
 
   if (role === "csm" && staffId) {
     return <CsmWorkspace staffId={staffId} />;
+  }
+
+  if (role === "va") {
+    return <VaWorkspace staffId={staffId} />;
   }
 
   const isLeadershipView = role === "leadership" || role === "head_csm";
