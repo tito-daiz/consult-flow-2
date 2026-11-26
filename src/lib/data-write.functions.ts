@@ -122,91 +122,8 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
   .validator(OnboardingPayloadSchema)
   .handler(async ({ data: payload }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
-
-    const allStudents = await fetchAllStudents(supabaseAdmin);
-    const allStaff = await fetchStaff(supabaseAdmin);
-    const { student, duplicate, coachId, csmId, reason } = buildOnboardedStudent(
-      allStudents,
-      allStaff,
-      payload,
-    );
-
-    if (duplicate || !student) {
-      return {
-        ok: true,
-        duplicate: true,
-        coachName: allStaff.find((x) => x.id === (coachId ?? ""))?.name,
-        csmName: allStaff.find((x) => x.id === csmId)?.name,
-        reason: undefined,
-      };
-    }
-
-    // Create auth user with a random password nobody knows + a recovery link.
-    const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
-    const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
-      supabaseAdmin,
-      student.email,
-      student.name,
-      redirectTo,
-    );
-    await supabaseAdmin
-      .from("user_roles")
-      .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    const newId = await insertStudentRow(supabaseAdmin, student, uid);
-
-    // CRM events
-    await trackEvent(
-      "student_onboarded",
-      { email: student.email, name: student.name, phone: student.phone },
-      { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
-    );
-    if (coachId) {
-      await trackEvent(
-        "portal_sync_back",
-        { email: student.email, name: student.name },
-        {
-          assigned_coach: coachId,
-          program_start_date: student.startDate,
-          portal_status: "account_created",
-          tag: "portal-created",
-        },
-      );
-    } else {
-      await trackEvent("onboarding_no_coach", { email: student.email }, { reason: reason ?? "" });
-    }
-
-    // Fire welcome + set-password events → CRM workflow sends welcome email
-    // and WhatsApp with the recovery link (never the password itself).
-    await trackEvent(
-      "student_welcome",
-      { email: student.email, name: student.name, phone: student.phone },
-      {
-        portal_login_url: publicConfig.portalLoginUrl || "/auth",
-        coach_name: coachId ? (allStaff.find((x) => x.id === coachId)?.name ?? "") : "",
-        csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
-      },
-    );
-    if (resetLink) {
-      await trackEvent(
-        "student_set_password",
-        { email: student.email, name: student.name, phone: student.phone },
-        { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
-      );
-    }
-    await supabaseAdmin
-      .from("students")
-      .update({ onboarding_status: "welcome_sent" })
-      .eq("id", newId);
-
-    return {
-      ok: true,
-      duplicate: false,
-      coachName: coachId ? allStaff.find((x) => x.id === coachId)?.name : undefined,
-      csmName: allStaff.find((x) => x.id === csmId)?.name,
-      waiting: !coachId,
-      reason,
-    };
+    const { runOnboardFromGhl } = await import("./onboarding.server");
+    return runOnboardFromGhl(supabaseAdmin, payload);
   });
 
 export const simulateEnrollmentFn = createServerFn({ method: "POST" })
@@ -250,7 +167,8 @@ export const simulateEnrollmentFn = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    const newId = await insertStudentRow(supabaseAdmin, student, uid);
+    // Simulated enrolment — always a test account.
+    const newId = await insertStudentRow(supabaseAdmin, student, uid, true);
 
     await trackEvent(
       "student_onboarded",
@@ -370,7 +288,8 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    const newId = await insertStudentRow(supabaseAdmin, student, uid);
+    // Manual onboarding from the ops modal — a real student, not a test account.
+    const newId = await insertStudentRow(supabaseAdmin, student, uid, false);
 
     const allStaff = await fetchStaff(supabaseAdmin);
     await trackEvent(
@@ -431,7 +350,8 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
       name: input.name,
       email: input.email,
       role: input.role,
-      is_test: true,
+      // Real team member added from the ops team modal — not a test account.
+      is_test: false,
     });
     if (error) {
       throw new Error(

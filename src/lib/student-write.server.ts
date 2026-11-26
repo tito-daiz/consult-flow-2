@@ -179,11 +179,17 @@ export async function persistStudentDiff(
 
 /**
  * Insert a brand-new student row (onboarding). Returns the new DB id.
+ *
+ * `isTest` controls the demo/real flag (audit C12): real enrolments pass
+ * `false`; the demo seed and the simulate path pass `true`. Defaults to
+ * `true` to preserve the existing behaviour of any caller that hasn't been
+ * updated yet.
  */
 export async function insertStudentRow(
   supa: SupaClient,
   student: Student,
   userId: string,
+  isTest = true,
 ): Promise<string> {
   const { data, error } = await supa
     .from("students")
@@ -243,7 +249,7 @@ export async function insertStudentRow(
       messages: student.messages ?? null,
       head_flags: student.headFlags ?? null,
       comments: student.comments ?? null,
-      is_test: true,
+      is_test: isTest,
     })
     .select("id")
     .single();
