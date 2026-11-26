@@ -67,11 +67,35 @@ export const DEMO_PERSONAS: {
     blurb: "CSM — monitors at-risk students",
   },
   {
+    id: "head-coach-1",
+    name: "Hammad",
+    email: "hammad@northouse.co",
+    role: "head_coach",
+    staffId: "head-coach-1",
+    blurb: "Head Coach — oversees the coaching team",
+  },
+  {
+    id: "head-csm-1",
+    name: "Farah",
+    email: "farah@northouse.co",
+    role: "head_csm",
+    staffId: "head-csm-1",
+    blurb: "Head of CSMs — oversees the CSM team",
+  },
+  {
+    id: "head-csm-2",
+    name: "Ahmed",
+    email: "ahmed@northouse.co",
+    role: "head_csm",
+    staffId: "head-csm-2",
+    blurb: "Head of CSMs (systems & structure)",
+  },
+  {
     id: "leadership",
-    name: "Ops Lead",
+    name: "Rana",
     email: "ops@northouse.co",
     role: "leadership",
-    blurb: "Leadership — full Command Center",
+    blurb: "Operations — full Command Center",
   },
 ];
 

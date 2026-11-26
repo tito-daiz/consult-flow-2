@@ -96,9 +96,7 @@ export function FlagButton({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[13px] font-medium text-foreground">
-            Short note
-          </label>
+          <label className="mb-1 block text-[13px] font-medium text-foreground">Short note</label>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -144,9 +142,7 @@ export function HeadFlagsList({
         .filter((f) => f.to === headRole && f.status === "open")
         .map((f) => ({ student: s, flag: f })),
     )
-    .sort(
-      (a, b) => new Date(b.flag.flaggedAt).getTime() - new Date(a.flag.flaggedAt).getTime(),
-    );
+    .sort((a, b) => new Date(b.flag.flaggedAt).getTime() - new Date(a.flag.flaggedAt).getTime());
 
   if (openFlags.length === 0) {
     return (
