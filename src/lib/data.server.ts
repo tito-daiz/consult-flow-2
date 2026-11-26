@@ -445,6 +445,8 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     headFlags:
       ((row as unknown as Record<string, unknown>)["head_flags"] as Student["headFlags"]) ??
       undefined,
+    comments:
+      ((row as unknown as Record<string, unknown>)["comments"] as Student["comments"]) ?? undefined,
     refundCases:
       ((row as unknown as Record<string, unknown>)["refund_cases"] as Student["refundCases"]) ??
       undefined,

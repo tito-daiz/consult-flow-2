@@ -45,6 +45,11 @@ import { OffboardingChecklistSection } from "@/components/offboarding-checklist"
 import { ConsentGrowthSection } from "@/components/consent-growth";
 import { GroupSessionsSection } from "@/components/group-sessions-section";
 import { RefundCaseFilesSection } from "@/components/refund-case-files";
+import {
+  HeadReassignPanel,
+  HeadHomeworkReviewPanel,
+  HeadCommentsPanel,
+} from "@/components/head-permissions";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 import { ONBOARDING_LABELS, ONBOARDING_ORDER } from "@/lib/onboarding";
@@ -67,6 +72,7 @@ export function StudentProfilePage({
   const { bookCsmCall, completeCsmCall } = useStore();
   const isCoach = role === "coach" || role === "head_coach";
   const isCsm = role === "csm" || role === "leadership" || role === "head_csm";
+  const isHead = role === "head_csm" || role === "head_coach";
   const coach = staff.find((x) => x.id === student.coachId);
   const csm = staff.find((x) => x.id === student.csmId);
   const weekContent = getWeekContentFor(student.currentWeek, student.programKey);
@@ -264,6 +270,17 @@ export function StudentProfilePage({
       {isCsm && <InterventionSection student={student} />}
 
       {isCoach && <SharedInterventionsSection student={student} />}
+
+      {/* Head permissions (Step 5) — heads can reassign, edit homework
+          reviews, and comment on students in their team's caseload. */}
+      {isHead && role === "head_coach" && (
+        <HeadReassignPanel student={student} staff={staff} headRole="head_coach" />
+      )}
+      {isHead && role === "head_csm" && (
+        <HeadReassignPanel student={student} staff={staff} headRole="head_csm" />
+      )}
+      {isHead && <HeadHomeworkReviewPanel student={student} />}
+      {isHead && <HeadCommentsPanel student={student} />}
     </div>
   );
 }

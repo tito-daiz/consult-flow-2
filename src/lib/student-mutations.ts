@@ -744,3 +744,55 @@ export function mutateResolveHeadFlag(
     ),
   };
 }
+
+/** Step 5 — heads can edit / approve the coach's homework feedback. */
+export function mutateEditHomeworkReview(
+  s: Student,
+  week: number,
+  review: {
+    feedback: string;
+    focusPoint?: string | undefined;
+    videoUrl?: string | undefined;
+  },
+): Student {
+  const hw = s.homework[week];
+  if (!hw) return s;
+  return {
+    ...s,
+    homework: {
+      ...s.homework,
+      [week]: {
+        ...hw,
+        coachFeedback: review.feedback,
+        feedbackAt: new Date().toISOString(),
+        feedbackFocusPoint: review.focusPoint,
+        feedbackVideoUrl: review.videoUrl,
+        reviewStatus: "Feedback ready",
+      },
+    },
+    lastActivityDate: new Date().toISOString(),
+  };
+}
+
+/** Step 5 — ClickUp-style profile comment on a student record. */
+export function mutateAddProfileComment(
+  s: Student,
+  comment: {
+    text: string;
+    by: string;
+    byName: string;
+    byRole: string;
+    target?: string | undefined;
+  },
+): Student {
+  const c: import("./profile-comments").ProfileComment = {
+    id: `pc-${Date.now()}`,
+    text: comment.text,
+    by: comment.by,
+    byName: comment.byName,
+    byRole: comment.byRole,
+    at: new Date().toISOString(),
+    ...(comment.target ? { target: comment.target } : {}),
+  };
+  return { ...s, comments: [...(s.comments ?? []), c] };
+}

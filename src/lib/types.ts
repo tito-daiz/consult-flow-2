@@ -410,6 +410,7 @@ export interface Student {
    *  coach flags to the Head Coach, with a reason + short note. Resolved by
    *  the head. Stored as a JSONB array on the student. */
   headFlags?: import("./head-flags").HeadFlag[] | undefined;
+  comments?: import("./profile-comments").ProfileComment[] | undefined;
   /** Multi-program key (audit item A23): identifies which program's content
    *  and data this student belongs to. Defaults to "khallek_msaytar". */
   programKey?: string | undefined;

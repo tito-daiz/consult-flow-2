@@ -165,6 +165,19 @@ interface StoreCtx {
     resolvedBy: string,
     resolutionNote?: string,
   ) => Promise<void>;
+  editHomeworkReview: (
+    studentId: string,
+    week: number,
+    review: { feedback: string; focusPoint?: string | undefined; videoUrl?: string | undefined },
+  ) => Promise<void>;
+  addProfileComment: (
+    studentId: string,
+    text: string,
+    by: string,
+    byName: string,
+    byRole: string,
+    target?: string,
+  ) => Promise<void>;
   setProgramStatus: (studentId: string, status: ProgramStatus, until?: string) => Promise<void>;
   setAnnouncement: (text: string, activeUntil: string) => Promise<void>;
   clearAnnouncement: () => Promise<void>;
@@ -479,6 +492,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resolveHeadFlag: StoreCtx["resolveHeadFlag"] = (id, flagId, resolvedBy, resolutionNote) =>
     runMutation(id, "resolveHeadFlag", { flagId, resolvedBy, resolutionNote });
+  const editHomeworkReview: StoreCtx["editHomeworkReview"] = (id, week, review) =>
+    runMutation(id, "editHomeworkReview", {
+      week,
+      feedback: review.feedback,
+      focusPoint: review.focusPoint,
+      videoUrl: review.videoUrl,
+    });
+
+  const addProfileComment: StoreCtx["addProfileComment"] = (id, text, by, byName, byRole, target) =>
+    runMutation(id, "addProfileComment", { text, by, byName, byRole, target });
 
   const setProgramStatus: StoreCtx["setProgramStatus"] = (id, status, until) =>
     runMutation(id, "setProgramStatus", { status, until });
@@ -695,6 +718,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         resolveCoachFlag,
         addHeadFlag,
         resolveHeadFlag,
+        editHomeworkReview,
+        addProfileComment,
         setProgramStatus,
         setAnnouncement,
         clearAnnouncement,
