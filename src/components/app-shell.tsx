@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n";
 import { PROGRAM_NAME } from "@/lib/program-data";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useStore } from "@/lib/store";
+import { countUnreadFor } from "@/lib/messages";
 
 const initials = (name: string) =>
   name
@@ -17,6 +19,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { getStudent } = useStore();
+
+  // Unread in-portal messages for the signed-in student.
+  const unreadCount =
+    user?.role === "student" && user.studentId
+      ? countUnreadFor(getStudent(user.studentId)?.messages, user.id)
+      : 0;
 
   if (!user) {
     return <div className="min-h-screen bg-background">{children}</div>;
@@ -45,7 +54,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <StudentNavLink to="/portal" label={t("nav.home")} />
               <StudentNavLink to="/portal/program" label={t("nav.program")} />
               <StudentNavLink to="/portal/sessions" label={t("nav.sessions")} />
-              <StudentNavLink to="/portal/support" label={t("nav.support")} />
+              <StudentNavLink
+                to="/portal/support"
+                label={t("nav.support")}
+                badge={unreadCount > 0 ? unreadCount : undefined}
+              />
             </nav>
             <div className="flex items-center gap-3">
               <LanguageToggle variant="desktop" />
@@ -79,7 +92,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <StudentNavLink to="/portal" label={t("nav.home")} />
           <StudentNavLink to="/portal/program" label={t("nav.program")} />
           <StudentNavLink to="/portal/sessions" label={t("nav.sessions")} />
-          <StudentNavLink to="/portal/support" label={t("nav.support")} />
+          <StudentNavLink
+            to="/portal/support"
+            label={t("nav.support")}
+            badge={unreadCount > 0 ? unreadCount : undefined}
+          />
           <LanguageToggle variant="mobile" />
         </nav>
       </div>
@@ -164,17 +181,30 @@ function NavLink({ to, label, icon }: { to: string; label: string; icon: ReactNo
   );
 }
 
-function StudentNavLink({ to, label }: { to: string; label: string }) {
+function StudentNavLink({
+  to,
+  label,
+  badge,
+}: {
+  to: string;
+  label: string;
+  badge?: number | undefined;
+}) {
   return (
     <Link
       to={to}
       className={cn(
-        "flex flex-1 items-center justify-center px-2 py-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground",
+        "relative flex flex-1 items-center justify-center px-2 py-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground",
         "data-[status=active]:text-foreground data-[status=active]:bg-secondary/60",
       )}
       activeProps={{ "data-status": "active" }}
     >
       {label}
+      {badge !== undefined && badge > 0 && (
+        <span className="absolute right-2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-foreground sm:right-1 sm:top-1">
+          {badge > 9 ? "9+" : badge}
+        </span>
+      )}
     </Link>
   );
 }

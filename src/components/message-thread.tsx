@@ -87,6 +87,7 @@ export function MessageThread({
       </div>
 
       {/* Compose */}
+      <p className="mb-2 text-[12px] text-muted-foreground">{t("support.responseTime")}</p>
       <div className="flex items-end gap-2">
         <textarea
           value={draft}

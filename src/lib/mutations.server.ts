@@ -393,7 +393,7 @@ export function applyMutation(
         senderId: msg.senderId,
         senderRole: msg.senderRole,
         senderName: msg.senderName,
-        at: msg.at,
+        ...(msg.at !== undefined ? { at: msg.at } : {}),
       });
     }
     default:

@@ -47,7 +47,7 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
   const queue = useMemo(() => buildTodayQueue(myStudents), [myStudents]);
 
   const redCount = myStudents.filter((s) => computeHealth(s).status === "Red").length;
-  const amberCount = myStudents.filter((s) => computeHealth(s).status === "Yellow").length;
+  const yellowCount = myStudents.filter((s) => computeHealth(s).status === "Yellow").length;
   const greenCount = myStudents.filter((s) => computeHealth(s).status === "Green").length;
 
   const openStudent = (id: string) => void navigate({ to: "/ops/student/$id", params: { id } });
@@ -143,7 +143,7 @@ export function CsmWorkspace({ staffId }: { staffId: string }) {
 
           <div className="grid grid-cols-3 gap-3">
             <HealthStat label="Red" value={String(redCount)} dot="red" />
-            <HealthStat label="Yellow" value={String(amberCount)} dot="amber" />
+            <HealthStat label="Yellow" value={String(yellowCount)} dot="amber" />
             <HealthStat label="Green" value={String(greenCount)} dot="green" />
           </div>
 

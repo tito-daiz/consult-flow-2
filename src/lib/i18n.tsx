@@ -249,6 +249,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     en: "No messages yet. Send the first message below.",
     ar: "لا رسائل بعد. أرسل أول رسالة بالأسفل.",
   },
+  "support.responseTime": {
+    en: "Your Customer Success Manager typically replies within 1 business day.",
+    ar: "عادةً ما يرد مدير نجاح العميل خلال يوم عمل واحد.",
+  },
   "support.you": { en: "You", ar: "أنت" },
   "support.coachShort": { en: "Coach", ar: "المدرب" },
   "support.csmShort": { en: "CSM", ar: "مدير النجاح" },
