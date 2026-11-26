@@ -342,48 +342,50 @@ function AuthPage() {
                   />
                 </button>
                 {showSeed && (
-                  <div className="mt-3 space-y-3">
-                    <p className="text-[12px] text-muted-foreground">
-                      One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya,
-                      Priya, Ops Lead) in the real database so you can sign in and test. Password
-                      for all demo accounts is{" "}
-                      <span className="font-semibold text-foreground">DemoAcc2026</span>.
-                    </p>
-                    {seeded === false ? (
+                  <>
+                    <div className="mt-3 space-y-3">
+                      <p className="text-[12px] text-muted-foreground">
+                        One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya,
+                        Priya, Ops Lead) in the real database so you can sign in and test. Password
+                        for all demo accounts is{" "}
+                        <span className="font-semibold text-foreground">DemoAcc2026</span>.
+                      </p>
+                      {seeded === false ? (
+                        <button
+                          type="button"
+                          onClick={handleSeed}
+                          disabled={busy}
+                          className="btn-secondary w-full"
+                        >
+                          Create demo accounts
+                        </button>
+                      ) : seeded === true ? (
+                        <p className="text-[12px] text-foreground">
+                          Demo accounts are ready. Sign in with any demo email and password
+                          DemoAcc2026.
+                        </p>
+                      ) : (
+                        <p className="text-[12px] text-muted-foreground">Checking…</p>
+                      )}
+                    </div>
+                    <div className="border-t border-border pt-3">
+                      <p className="text-[12px] text-muted-foreground">
+                        Add the Head Coach and Head of CSMs demo accounts (Hammad, Farah, Ahmed) —
+                        safe to run more than once.
+                      </p>
                       <button
                         type="button"
-                        onClick={handleSeed}
+                        onClick={handleSeedHeads}
                         disabled={busy}
-                        className="btn-secondary w-full"
+                        className="btn-secondary mt-2 w-full"
                       >
-                        Create demo accounts
+                        Add head roles
                       </button>
-                    ) : seeded === true ? (
-                      <p className="text-[12px] text-foreground">
-                        Demo accounts are ready. Sign in with any demo email and password
-                        DemoAcc2026.
-                      </p>
-                    ) : (
-                      <p className="text-[12px] text-muted-foreground">Checking…</p>
-                    )}
-                  </div>
-                  <div className="border-t border-border pt-3">
-                    <p className="text-[12px] text-muted-foreground">
-                      Add the Head Coach and Head of CSMs demo accounts
-                      (Hammad, Farah, Ahmed) — safe to run more than once.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleSeedHeads}
-                      disabled={busy}
-                      className="btn-secondary mt-2 w-full"
-                    >
-                      Add head roles
-                    </button>
-                    {headResult && (
-                      <p className="mt-2 text-[12px] text-foreground">{headResult}</p>
-                    )}
-                  </div>
+                      {headResult && (
+                        <p className="mt-2 text-[12px] text-foreground">{headResult}</p>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             )}
