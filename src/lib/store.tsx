@@ -280,6 +280,13 @@ interface StoreCtx {
     by: string,
   ) => Promise<void>;
   closeRefundCase: (studentId: string, caseId: string) => Promise<void>;
+  sendMessage: (
+    studentId: string,
+    text: string,
+    senderId: string,
+    senderRole: "student" | "staff",
+    senderName: string,
+  ) => Promise<void>;
   saveContentDraft: (week: number, content: CoachWeekContent) => void;
   publishContent: (week: number) => void;
   discardContentDraft: (week: number) => void;
@@ -551,6 +558,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     runMutation(id, "addRefundCaseEntry", { caseId, section, text, by });
   const closeRefundCase: StoreCtx["closeRefundCase"] = (id, caseId) =>
     runMutation(id, "closeRefundCase", { caseId });
+  const sendMessage: StoreCtx["sendMessage"] = (id, text, senderId, senderRole, senderName) =>
+    runMutation(id, "sendMessage", { message: { text, senderId, senderRole, senderName } });
 
   // ---------- Announcements ----------
   const saveAnn = useServerFn(saveAnnouncementFn);
@@ -703,6 +712,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         openRefundCase,
         addRefundCaseEntry,
         closeRefundCase,
+        sendMessage,
         saveContentDraft,
         publishContent,
         discardContentDraft,

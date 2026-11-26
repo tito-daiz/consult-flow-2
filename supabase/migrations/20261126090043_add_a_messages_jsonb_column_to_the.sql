@@ -1,0 +1,2 @@
+alter table public.students add column if not exists messages jsonb default '[]'::jsonb;
+comment on column public.students.messages is 'In-portal message thread: array of {id, text, senderId, senderRole, senderName, at} objects. Shared between the student, their assigned CSM, coach, and operations heads.';

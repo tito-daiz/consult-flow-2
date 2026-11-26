@@ -320,6 +320,7 @@ export type Database = {
           last_session_rating: number | null
           late_homework_count: number | null
           manual_unlock: Json | null
+          messages: Json | null
           milestones: Json | null
           name: string
           no_show_count: number | null
@@ -380,6 +381,7 @@ export type Database = {
           last_session_rating?: number | null
           late_homework_count?: number | null
           manual_unlock?: Json | null
+          messages?: Json | null
           milestones?: Json | null
           name: string
           no_show_count?: number | null
@@ -440,6 +442,7 @@ export type Database = {
           last_session_rating?: number | null
           late_homework_count?: number | null
           manual_unlock?: Json | null
+          messages?: Json | null
           milestones?: Json | null
           name?: string
           no_show_count?: number | null

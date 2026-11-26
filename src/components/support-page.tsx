@@ -6,6 +6,7 @@ import { weekLocked } from "@/lib/metrics";
 import { publicConfig } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { MessageThread } from "@/components/message-thread";
 
 const initials = (name: string) =>
   name
@@ -129,6 +130,9 @@ export function SupportPage({ studentId }: { studentId: string }) {
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
         </a>
+
+        {/* In-portal message thread */}
+        <MessageThread studentId={studentId} variant="student" />
 
         {/* Account settings link — Pause moved to /portal/account */}
         <Link

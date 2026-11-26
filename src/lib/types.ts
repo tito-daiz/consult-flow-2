@@ -400,8 +400,11 @@ export interface Student {
    *  reward calculated for Finance. Stored as JSONB. */
   consentGrowth?: import("./consent-growth").ConsentGrowth | undefined;
   groupSessions?: import("./group-sessions").GroupSession[] | undefined;
+  /** In-portal message thread (shared between student, CSM, coach, and
+   *  operations heads). Stored as a JSONB array on the student. */
+  messages?: import("./message-types").Message[] | undefined;
   /** Refund case files (audit item A19): one record per refund case holding
-   *  chats, recordings and notes. The CSM builds the case; leadership reviews. */
+   *    chats, recordings and notes. The CSM builds the case; leadership reviews. */
   refundCases?: import("./refund-cases").RefundCase[] | undefined;
   /** Multi-program key (audit item A23): identifies which program's content
    *  and data this student belongs to. Defaults to "khallek_msaytar". */

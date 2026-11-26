@@ -237,6 +237,22 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   },
   "support.community": { en: "Join the community group", ar: "انضم إلى مجموعة المجتمع" },
   "support.privateChannel": { en: "Your private support channel", ar: "قناة الدعم الخاصة بك" },
+  "support.inbox": { en: "Messages", ar: "الرسائل" },
+  "support.inboxDesc": {
+    en: "Your conversation with your coach and Customer Success Manager — all in one place.",
+    ar: "محادثتك مع مدربك ومدير نجاح العميل — كلها في مكان واحد.",
+  },
+  "support.newMessage": { en: "Send a message", ar: "إرسال رسالة" },
+  "support.placeholder": { en: "Type your message…", ar: "اكتب رسالتك…" },
+  "support.send": { en: "Send", ar: "إرسال" },
+  "support.noMessages": {
+    en: "No messages yet. Send the first message below.",
+    ar: "لا رسائل بعد. أرسل أول رسالة بالأسفل.",
+  },
+  "support.you": { en: "You", ar: "أنت" },
+  "support.coachShort": { en: "Coach", ar: "المدرب" },
+  "support.csmShort": { en: "CSM", ar: "مدير النجاح" },
+  "support.opShort": { en: "Operations", ar: "العمليات" },
   "support.accountSettings": { en: "Account settings", ar: "إعدادات الحساب" },
   "support.accountDesc": {
     en: "Pause your program or change your time zone",

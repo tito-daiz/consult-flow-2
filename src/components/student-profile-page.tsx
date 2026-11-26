@@ -11,6 +11,7 @@ import {
 import { getWeekContentFor } from "@/lib/program-data";
 import { useStore } from "@/lib/store";
 import type { CoachWeekContent } from "@/lib/types";
+import { MessageThread } from "@/components/message-thread";
 import {
   ProfileHeader,
   SpecialStates,
@@ -135,6 +136,8 @@ export function StudentProfilePage({
       <HomeworkSection student={student} isCoach={isCoach} />
 
       {(isCoach || isCsm) && <WinsSection student={student} />}
+
+      <MessageThread studentId={student.id} variant="staff" />
 
       {(isCoach || isCsm) && <SessionNotesSection student={student} role={role} />}
 

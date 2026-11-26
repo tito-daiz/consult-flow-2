@@ -88,6 +88,8 @@ import {
   mutateAddRefundCaseEntry,
   mutateCloseRefundCase,
 } from "./refund-cases";
+import { mutateSendMessage } from "./messages";
+import type { Message } from "./message-types";
 
 export function applyMutation(
   student: Student,
@@ -382,6 +384,18 @@ export function applyMutation(
       );
     case "closeRefundCase":
       return mutateCloseRefundCase(student, p["caseId"] as string);
+    case "sendMessage": {
+      const msg = p["message"] as Omit<Message, "id" | "at"> & {
+        at?: string | undefined;
+      };
+      return mutateSendMessage(student, {
+        text: msg.text,
+        senderId: msg.senderId,
+        senderRole: msg.senderRole,
+        senderName: msg.senderName,
+        at: msg.at,
+      });
+    }
     default:
       return student;
   }
