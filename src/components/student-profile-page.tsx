@@ -27,6 +27,7 @@ import {
   SharedInterventionsSection,
 } from "@/components/profile-actions";
 import { ProgramJourneySelector } from "@/components/program-journey-selector";
+import { FlagButton } from "@/components/head-flags";
 import { OnboardingTracker } from "@/components/onboarding-tracker";
 import { SalesHandoverCard } from "@/components/sales-handover-card";
 import { RecoveryPlanSection } from "@/components/recovery-plan";
@@ -169,6 +170,8 @@ export function StudentProfilePage({
           )}
         </div>
         <CoachFlagBlock student={student} csm={csm} isCoach={isCoach} isCsm={isCsm} />
+        {role === "csm" && <FlagButton student={student} flaggerRole="csm" />}
+        {role === "coach" && <FlagButton student={student} flaggerRole="coach" />}
       </div>
 
       {isCsm && <RecoveryPlanSection student={student} staff={staff} />}

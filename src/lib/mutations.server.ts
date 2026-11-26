@@ -29,6 +29,8 @@ import {
   mutateManualUnlockHomework,
   mutateSetCoachFlag,
   mutateResolveCoachFlag,
+  mutateAddHeadFlag,
+  mutateResolveHeadFlag,
   mutateSetProgramStatus,
   mutateSetTimezone,
   mutateBookCsmCall,
@@ -166,6 +168,21 @@ export function applyMutation(
       return mutateManualUnlockHomework(student, p["week"] as number, p["reason"] as string);
     case "setCoachFlag":
       return mutateSetCoachFlag(student, p["note"] as string, p["coachId"] as string);
+    case "addHeadFlag":
+      return mutateAddHeadFlag(
+        student,
+        p["to"] as "head_csm" | "head_coach",
+        p["reason"] as string,
+        p["note"] as string,
+        p["flaggedBy"] as string,
+      );
+    case "resolveHeadFlag":
+      return mutateResolveHeadFlag(
+        student,
+        p["flagId"] as string,
+        p["resolvedBy"] as string,
+        p["resolutionNote"] as string | undefined,
+      );
     case "resolveCoachFlag":
       return mutateResolveCoachFlag(student, p["resolutionNote"] as string | undefined);
     case "setProgramStatus":

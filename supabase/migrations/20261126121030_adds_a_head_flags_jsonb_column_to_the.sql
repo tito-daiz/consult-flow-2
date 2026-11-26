@@ -1,0 +1,1 @@
+alter table public.students add column if not exists head_flags jsonb default null;

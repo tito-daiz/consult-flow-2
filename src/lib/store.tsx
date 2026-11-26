@@ -152,6 +152,19 @@ interface StoreCtx {
   manualUnlockHomework: (studentId: string, week: number, reason: string) => Promise<void>;
   setCoachFlag: (studentId: string, note: string, coachId: string) => Promise<void>;
   resolveCoachFlag: (studentId: string, resolutionNote?: string) => Promise<void>;
+  addHeadFlag: (
+    studentId: string,
+    to: "head_csm" | "head_coach",
+    reason: string,
+    note: string,
+    flaggedBy: string,
+  ) => Promise<void>;
+  resolveHeadFlag: (
+    studentId: string,
+    flagId: string,
+    resolvedBy: string,
+    resolutionNote?: string,
+  ) => Promise<void>;
   setProgramStatus: (studentId: string, status: ProgramStatus, until?: string) => Promise<void>;
   setAnnouncement: (text: string, activeUntil: string) => Promise<void>;
   clearAnnouncement: () => Promise<void>;
@@ -461,6 +474,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const resolveCoachFlag: StoreCtx["resolveCoachFlag"] = (id, resolutionNote) =>
     runMutation(id, "resolveCoachFlag", { resolutionNote });
 
+  const addHeadFlag: StoreCtx["addHeadFlag"] = (id, to, reason, note, flaggedBy) =>
+    runMutation(id, "addHeadFlag", { to, reason, note, flaggedBy });
+
+  const resolveHeadFlag: StoreCtx["resolveHeadFlag"] = (id, flagId, resolvedBy, resolutionNote) =>
+    runMutation(id, "resolveHeadFlag", { flagId, resolvedBy, resolutionNote });
+
   const setProgramStatus: StoreCtx["setProgramStatus"] = (id, status, until) =>
     runMutation(id, "setProgramStatus", { status, until });
 
@@ -674,6 +693,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         manualUnlockHomework,
         setCoachFlag,
         resolveCoachFlag,
+        addHeadFlag,
+        resolveHeadFlag,
         setProgramStatus,
         setAnnouncement,
         clearAnnouncement,

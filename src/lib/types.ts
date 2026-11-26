@@ -406,6 +406,10 @@ export interface Student {
   /** Refund case files (audit item A19): one record per refund case holding
    *    chats, recordings and notes. The CSM builds the case; leadership reviews. */
   refundCases?: import("./refund-cases").RefundCase[] | undefined;
+  /** Manual flags to a head (Step 4): a CSM flags to the Head of CSMs, a
+   *  coach flags to the Head Coach, with a reason + short note. Resolved by
+   *  the head. Stored as a JSONB array on the student. */
+  headFlags?: import("./head-flags").HeadFlag[] | undefined;
   /** Multi-program key (audit item A23): identifies which program's content
    *  and data this student belongs to. Defaults to "khallek_msaytar". */
   programKey?: string | undefined;

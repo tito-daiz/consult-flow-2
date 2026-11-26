@@ -309,6 +309,7 @@ export type Database = {
           goal: string | null
           graduation_report: Json | null
           group_sessions: Json | null
+          head_flags: Json | null
           health_reason: string | null
           health_signals: Json | null
           health_status: string
@@ -370,6 +371,7 @@ export type Database = {
           goal?: string | null
           graduation_report?: Json | null
           group_sessions?: Json | null
+          head_flags?: Json | null
           health_reason?: string | null
           health_signals?: Json | null
           health_status?: string
@@ -431,6 +433,7 @@ export type Database = {
           goal?: string | null
           graduation_report?: Json | null
           group_sessions?: Json | null
+          head_flags?: Json | null
           health_reason?: string | null
           health_signals?: Json | null
           health_status?: string

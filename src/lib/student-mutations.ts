@@ -701,3 +701,46 @@ export function mutateConfirmMilestone(
     lastActivityDate: new Date().toISOString(),
   };
 }
+
+export function mutateAddHeadFlag(
+  s: Student,
+  to: "head_csm" | "head_coach",
+  reason: string,
+  note: string,
+  flaggedBy: string,
+): Student {
+  const flags = s.headFlags ?? [];
+  const flag: import("./head-flags").HeadFlag = {
+    id: `hf-${Date.now()}`,
+    to,
+    reason: reason.trim(),
+    note: note.trim(),
+    flaggedBy,
+    flaggedAt: new Date().toISOString(),
+    status: "open",
+  };
+  return { ...s, headFlags: [...flags, flag] };
+}
+
+export function mutateResolveHeadFlag(
+  s: Student,
+  flagId: string,
+  resolvedBy: string,
+  resolutionNote?: string,
+): Student {
+  const flags = s.headFlags ?? [];
+  return {
+    ...s,
+    headFlags: flags.map((f) =>
+      f.id === flagId
+        ? {
+            ...f,
+            status: "resolved",
+            resolvedBy,
+            resolvedAt: new Date().toISOString(),
+            resolutionNote: resolutionNote?.trim() || undefined,
+          }
+        : f,
+    ),
+  };
+}
