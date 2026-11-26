@@ -13,6 +13,7 @@ import {
   Download,
   Clock,
   ArrowRight,
+  CalendarClock,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
@@ -21,6 +22,9 @@ import { useI18n } from "@/lib/i18n";
 import type { WeekStatus, Student } from "@/lib/types";
 import { SubmittedState } from "@/components/submitted-state";
 import { BookingSlots } from "@/components/booking-slots";
+import { publicConfig } from "@/lib/config";
+import { paymentsClearForBooking } from "@/lib/payments";
+import { csmCallGate } from "@/lib/csm-calls";
 
 const STATUS_KEYS: Record<WeekStatus, string> = {
   "Ready to Book": "week.status.readyToBook",
@@ -60,6 +64,15 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
   const alreadySubmitted = !!student.homework[week];
   const hw = student.homework[week];
   const timeRequested = isCurrent && !!student.timeRequest && !student.timeRequest.resolvedAt;
+
+  // Booking gates (audit items A2, A3, A4). The next coaching session can be
+  // booked only when: homework for the current week is submitted (weekLocked
+  // enforces this), any mandatory CSM call for this week has happened or been
+  // waived, and payments are clear (when the payment gate is enabled).
+  const csmGate = isCurrent ? csmCallGate(student) : null;
+  const paymentGate = isCurrent
+    ? paymentsClearForBooking(student, publicConfig.paymentBookingGate)
+    : { clear: true };
 
   // Stamp feedback as viewed when the student opens a week with ready, unread feedback.
   useEffect(() => {
@@ -196,6 +209,22 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
               <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" strokeWidth={1.5} />
                 {t("week.timeRequested")}
+              </div>
+            ) : csmGate ? (
+              <div className="mt-4 space-y-3">
+                <BookingGateNotice
+                  icon={<CalendarClock className="h-4 w-4" strokeWidth={1.5} />}
+                  title={`${csmGate.label} required first`}
+                  body={`Your ${csmGate.label.toLowerCase()} needs to happen before you can book Week ${week}. Your Customer Success Manager will arrange it — or book it from your Sessions page.`}
+                />
+              </div>
+            ) : !paymentGate.clear ? (
+              <div className="mt-4 space-y-3">
+                <BookingGateNotice
+                  icon={<Lock className="h-4 w-4" strokeWidth={1.5} />}
+                  title="Payments up to date required"
+                  body={paymentGate.reason ?? "Settle your instalment to book your next session."}
+                />
               </div>
             ) : (
               <div className="mt-4">
@@ -429,6 +458,26 @@ function LockedNotice({
         {t("week.goToWeek")} {currentWeek}
         <ChevronRight className="ml-1.5 h-4 w-4" strokeWidth={1.5} />
       </Link>
+    </div>
+  );
+}
+
+function BookingGateNotice({
+  icon,
+  title,
+  body,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-md border border-border bg-background px-4 py-3 text-sm">
+      <span className="mt-0.5 flex-none text-muted-foreground">{icon}</span>
+      <div>
+        <div className="font-medium text-foreground">{title}</div>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{body}</p>
+      </div>
     </div>
   );
 }

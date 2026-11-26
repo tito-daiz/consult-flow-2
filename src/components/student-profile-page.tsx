@@ -6,6 +6,7 @@ import {
   FileText,
   CheckCircle2,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
 import { useStore } from "@/lib/store";
@@ -132,6 +133,8 @@ export function StudentProfilePage({
       <CoachMaterialsBlock content={coachWeekContent} week={student.currentWeek} />
 
       <HomeworkSection student={student} isCoach={isCoach} />
+
+      {(isCoach || isCsm) && <WinsSection student={student} />}
 
       {(isCoach || isCsm) && <SessionNotesSection student={student} role={role} />}
 
@@ -364,6 +367,39 @@ function CoachMaterialsBlock({ content, week }: { content: CoachWeekContent; wee
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function WinsSection({ student }: { student: Student }) {
+  const wins = student.wins ?? [];
+  if (wins.length === 0) return null;
+  const sorted = [...wins].sort((a, b) => b.at.localeCompare(a.at));
+  return (
+    <div className="rounded-[14px] border border-border bg-card p-6">
+      <div className="mb-4 flex items-center gap-2">
+        <Sparkles className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+        <div className="section-label">Wins log</div>
+      </div>
+      <div className="space-y-2.5">
+        {sorted.map((w) => (
+          <div
+            key={w.id}
+            className="flex items-start gap-3 rounded-[8px] border border-border bg-background px-4 py-3"
+          >
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-foreground">
+              {w.week}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] text-foreground">{w.text}</p>
+              <p className="mt-0.5 text-[12px] tabular-nums text-muted-foreground">
+                Week {w.week} ·{" "}
+                {new Date(w.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+              </p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

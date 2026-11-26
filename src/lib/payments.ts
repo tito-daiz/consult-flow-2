@@ -193,6 +193,37 @@ export function isPausedForPayment(s: Student): boolean {
   return s.programStatus === "paused_payment";
 }
 
+/** Whether the student's payments are clear for booking the next coaching
+ *  session (audit item A4). When the payment booking gate is enabled, a
+ *  student with any overdue or failed instalment cannot book until the
+ *  instalment is resolved. `enabled` is driven by config
+ *  (VITE_PAYMENT_BOOKING_GATE). A paused-for-payment student is always blocked. */
+export function paymentsClearForBooking(
+  s: Student,
+  enabled: boolean,
+): { clear: boolean; reason?: string } {
+  if (!enabled) return { clear: true };
+  if (isPausedForPayment(s)) {
+    return { clear: false, reason: "Program is paused for payment." };
+  }
+  const instalments = s.instalments ?? [];
+  const failed = instalments.find((i) => i.status === "failed");
+  if (failed) {
+    return {
+      clear: false,
+      reason: `${failed.label} payment failed — contact your Customer Success Manager.`,
+    };
+  }
+  const overdue = instalments.find((i) => isInstalmentOverdue(i));
+  if (overdue) {
+    return {
+      clear: false,
+      reason: `${overdue.label} is overdue — settle it to book your next session.`,
+    };
+  }
+  return { clear: true };
+}
+
 /** Build a daily CSM payments view: Due · Overdue · Next 7 days · Next 30 days. */
 export interface PaymentViewItem {
   studentId: string;
