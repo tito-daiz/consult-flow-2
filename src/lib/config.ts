@@ -165,6 +165,20 @@ export const publicConfig = {
   defaultProgramKey:
     parseProgramMap(optionalEnv("VITE_PROGRAMS", "khallek_msaytar=Khallek Msaytar"))[0]?.key ??
     "khallek_msaytar",
+
+  /** --- Automatic alert thresholds (Step 6) ---
+   *  Configurable by Operations so the head dashboards surface the right
+   *  students at the right time. Each is a number of days unless noted. */
+  alertThresholds: {
+    /** A student stuck in the same week/stage for this many days → alert. */
+    stuckStageDays: Number(optionalEnv("VITE_ALERT_STUCK_DAYS", "2")),
+    /** A student with no activity (lastActivityDate) for this many days → "unresponsive". */
+    noActivityDays: Number(optionalEnv("VITE_ALERT_NO_ACTIVITY_DAYS", "3")),
+    /** A homework submission unreviewed past this many hours → alert. */
+    homeworkOverdueHours: Number(optionalEnv("VITE_ALERT_HOMEWORK_OVERDUE_HOURS", "48")),
+    /** A student evaluation rating at or below this score → "low evaluation". */
+    lowEvaluationMax: Number(optionalEnv("VITE_ALERT_LOW_EVAL_MAX", "3")),
+  },
 } as const;
 
 /**

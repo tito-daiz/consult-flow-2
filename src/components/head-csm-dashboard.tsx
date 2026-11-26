@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Headphones, AlertTriangle, Clock, CheckCircle2, ClipboardList } from "lucide-react";
 import { HeadFlagsList } from "@/components/head-flags";
+import { AutoAlertsPanel } from "@/components/auto-alerts-panel";
 import { buildCsmTeamRows, csmTeamTotals } from "@/lib/head-csm-dashboard";
 import { cn } from "@/lib/utils";
 import type { Student, Staff } from "@/lib/types";
@@ -164,6 +165,8 @@ export function HeadCsmDashboard({ students, staff }: { students: Student[]; sta
           </tbody>
         </table>
       </div>
+
+      <AutoAlertsPanel students={students} />
 
       <HeadFlagsList students={students} headRole="head_csm" />
     </div>

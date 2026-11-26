@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Users, Clock, CheckCircle2, Star, AlertTriangle, Headphones } from "lucide-react";
 import { HeadFlagsList } from "@/components/head-flags";
+import { AutoAlertsPanel } from "@/components/auto-alerts-panel";
 import { buildCoachTeamRows, coachTeamTotalsFromRows } from "@/lib/head-coach-dashboard";
 import { cn } from "@/lib/utils";
 import type { Student, Staff } from "@/lib/types";
@@ -128,6 +129,8 @@ export function HeadCoachDashboard({ students, staff }: { students: Student[]; s
           </tbody>
         </table>
       </div>
+
+      <AutoAlertsPanel students={students} />
 
       <HeadFlagsList students={students} headRole="head_coach" />
     </div>
