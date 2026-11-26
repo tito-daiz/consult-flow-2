@@ -51,97 +51,105 @@
   --font-sans: var(--font-sans);
 }
 
-/* ---------- Lime & Ink — global brand system ---------- */
+/* ---------- Khallek Msaytar — official brand system ---------- */
+/* Colors from the North House identity guide (2026):
+   Signal Lime #C6F03C, Core Black #0B0C0A, Paper Cream #F6F7EE,
+   Signal Amber #FFC400, Pro Orange #FF6A1A, Elite Gold #E6B23A.
+   Mosaytar is the flagship program — lime field, black wordmark. */
 :root {
   --radius: 0.5rem;
 
-  --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
 
-  /* surfaces */
-  --background: oklch(0.972 0.005 107.2); /* #F6F6F2 */
-  --foreground: oklch(0.221 0.028 175.3); /* #0B1F1A — Ink */
-  --card: oklch(1 0 0); /* #FFFFFF */
-  --card-foreground: oklch(0.221 0.028 175.3);
+  /* surfaces — Paper Cream ground, Core Black type */
+  --background: oklch(0.9729 0.0116 111.57); /* #F6F7EE Paper Cream */
+  --foreground: oklch(0.1523 0.0045 128.91); /* #0B0C0A Core Black */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.1523 0.0045 128.91);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.221 0.028 175.3);
+  --popover-foreground: oklch(0.1523 0.0045 128.91);
 
-  /* Ink is the primary action colour; lime is its foreground */
-  --primary: oklch(0.221 0.028 175.3); /* #0B1F1A */
-  --primary-hover: oklch(0.319 0.045 174.5); /* #163A31 */
-  --primary-foreground: oklch(0.801 0.166 118.6); /* lime on ink */
+  /* Core Black is the primary action; lime is its foreground */
+  --primary: oklch(0.1523 0.0045 128.91); /* #0B0C0A */
+  --primary-hover: oklch(0.221 0.008 130);
+  --primary-foreground: oklch(0.8948 0.1994 122.31); /* Signal Lime on black */
 
-  --secondary: oklch(0.918 0.022 115.6); /* #E3E6D6 */
-  --secondary-foreground: oklch(0.221 0.028 175.3);
+  --secondary: oklch(0.918 0.022 115.6);
+  --secondary-foreground: oklch(0.1523 0.0045 128.91);
   --muted: oklch(0.918 0.022 115.6);
-  --muted-foreground: oklch(0.508 0.011 107); /* #66665F */
-  --accent: oklch(0.801 0.166 118.6); /* lime */
-  --accent-foreground: oklch(0.221 0.028 175.3);
+  --muted-foreground: oklch(0.508 0.011 107);
+  --accent: oklch(0.8948 0.1994 122.31); /* Signal Lime */
+  --accent-foreground: oklch(0.1523 0.0045 128.91);
 
-  --destructive: oklch(0.55 0.18 27); /* semantic red */
+  --destructive: oklch(0.55 0.18 27);
   --destructive-foreground: oklch(0.98 0.01 95);
-  --border: oklch(0.918 0.022 115.6); /* #E3E6D6 */
+  --border: oklch(0.918 0.022 115.6);
   --input: oklch(0.918 0.022 115.6);
-  --ring: oklch(0.221 0.028 175.3);
+  --ring: oklch(0.1523 0.0045 128.91);
 
   /* health semantics — data viz + small status dots only */
-  --success: oklch(0.604 0.14 124.8); /* signal #6F8F1E */
+  --success: oklch(0.604 0.14 124.8);
   --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.78 0.14 75); /* semantic ochre */
-  --warning-foreground: oklch(0.25 0.05 60);
-  --danger: oklch(0.55 0.18 27); /* semantic red */
+  --warning: oklch(0.8498 0.1739 86.55); /* Signal Amber */
+  --warning-foreground: oklch(0.1523 0.0045 128.91);
+  --danger: oklch(0.55 0.18 27);
   --danger-foreground: oklch(1 0 0);
 
   --chart-1: oklch(0.604 0.14 124.8);
-  --chart-2: oklch(0.78 0.14 75);
+  --chart-2: oklch(0.8498 0.1739 86.55);
   --chart-3: oklch(0.55 0.18 27);
-  --chart-4: oklch(0.221 0.028 175.3);
-  --chart-5: oklch(0.801 0.166 118.6);
+  --chart-4: oklch(0.1523 0.0045 128.91);
+  --chart-5: oklch(0.8948 0.1994 122.31);
 
   /* brand extras */
-  --lime: oklch(0.801 0.166 118.6); /* #B4CC3C */
-  --lime-deep: oklch(0.758 0.16 119.1); /* #A6BE33 */
-  --ink: oklch(0.221 0.028 175.3); /* #0B1F1A */
-  --ink-hover: oklch(0.319 0.045 174.5); /* #163A31 */
-  --ink-muted: oklch(0.359 0.065 126.5); /* #34431B */
-  --signal: oklch(0.604 0.14 124.8); /* #6F8F1E */
-  --locked: oklch(0.508 0.011 107); /* secondary text */
+  --lime: oklch(0.8948 0.1994 122.31); /* #C6F03C Signal Lime */
+  --lime-deep: oklch(0.7583 0.1602 119.06); /* deep lime for textures */
+  --amber: oklch(0.8498 0.1739 86.55); /* #FFC400 Signal Amber */
+  --orange: oklch(0.7016 0.1987 43.03); /* #FF6A1A Pro Orange */
+  --gold: oklch(0.7911 0.1434 84.05); /* #E6B23A Elite Gold */
+  --ink: oklch(0.1523 0.0045 128.91); /* #0B0C0A Core Black */
+  --ink-hover: oklch(0.221 0.008 130);
+  --ink-muted: oklch(0.359 0.065 126.5);
+  --cream: oklch(0.9729 0.0116 111.57); /* #F6F7EE Paper Cream */
+  --signal: oklch(0.604 0.14 124.8);
+  --locked: oklch(0.508 0.011 107);
 }
 
 .dark {
-  --background: oklch(0.16 0.02 175);
-  --foreground: oklch(0.94 0.02 107);
-  --card: oklch(0.2 0.025 175);
-  --card-foreground: oklch(0.94 0.02 107);
-  --popover: oklch(0.2 0.025 175);
-  --popover-foreground: oklch(0.94 0.02 107);
-  --primary: oklch(0.801 0.166 118.6);
-  --primary-foreground: oklch(0.16 0.02 175);
-  --secondary: oklch(0.28 0.03 175);
-  --secondary-foreground: oklch(0.94 0.02 107);
-  --muted: oklch(0.25 0.02 175);
+  --background: oklch(0.1523 0.0045 128.91); /* Core Black */
+  --foreground: oklch(0.9729 0.0116 111.57); /* Paper Cream */
+  --card: oklch(0.2 0.005 129);
+  --card-foreground: oklch(0.9729 0.0116 111.57);
+  --popover: oklch(0.2 0.005 129);
+  --popover-foreground: oklch(0.9729 0.0116 111.57);
+  --primary: oklch(0.8948 0.1994 122.31); /* Signal Lime */
+  --primary-foreground: oklch(0.1523 0.0045 128.91);
+  --secondary: oklch(0.28 0.005 129);
+  --secondary-foreground: oklch(0.9729 0.0116 111.57);
+  --muted: oklch(0.25 0.005 129);
   --muted-foreground: oklch(0.7 0.02 107);
-  --accent: oklch(0.801 0.166 118.6);
-  --accent-foreground: oklch(0.16 0.02 175);
+  --accent: oklch(0.8948 0.1994 122.31);
+  --accent-foreground: oklch(0.1523 0.0045 128.91);
   --destructive: oklch(0.62 0.2 25);
   --destructive-foreground: oklch(0.98 0.01 95);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.801 0.166 118.6);
+  --ring: oklch(0.8948 0.1994 122.31);
 
   --success: oklch(0.68 0.15 124);
-  --success-foreground: oklch(0.16 0.02 175);
-  --warning: oklch(0.8 0.14 75);
-  --warning-foreground: oklch(0.2 0.05 60);
+  --success-foreground: oklch(0.1523 0.0045 128.91);
+  --warning: oklch(0.8498 0.1739 86.55);
+  --warning-foreground: oklch(0.1523 0.0045 128.91);
   --danger: oklch(0.65 0.2 25);
   --danger-foreground: oklch(0.98 0.01 95);
 
   --chart-1: oklch(0.68 0.15 124);
-  --chart-2: oklch(0.8 0.14 75);
+  --chart-2: oklch(0.8498 0.1739 86.55);
   --chart-3: oklch(0.65 0.2 25);
-  --chart-4: oklch(0.94 0.02 107);
-  --chart-5: oklch(0.801 0.166 118.6);
+  --chart-4: oklch(0.9729 0.0116 111.57);
+  --chart-5: oklch(0.8948 0.1994 122.31);
 }
 
 /* Lime band with chevron texture */
@@ -234,8 +242,8 @@
 /* This-week card shadow (the only shadow allowed) */
 .card-shadow {
   box-shadow:
-    0 1px 2px oklch(0.221 0.028 175.3 / 0.06),
-    0 12px 32px oklch(0.221 0.028 175.3 / 0.1);
+    0 1px 2px oklch(0.1523 0.0045 128.91 / 0.06),
+    0 12px 32px oklch(0.1523 0.0045 128.91 / 0.1);
 }
 
 :focus-visible {
@@ -292,10 +300,10 @@
 @keyframes node-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 oklch(0.604 0.14 124.8 / 0);
+    box-shadow: 0 0 0 0 oklch(0.8948 0.1994 122.31 / 0);
   }
   50% {
-    box-shadow: 0 0 0 5px oklch(0.604 0.14 124.8 / 0.18);
+    box-shadow: 0 0 0 5px oklch(0.8948 0.1994 122.31 / 0.18);
   }
 }
 .node-pulse {
