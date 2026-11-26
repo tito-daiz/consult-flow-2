@@ -1,9 +1,9 @@
 /**
- * Coach evaluations panel (audit item A15) — leadership view.
+ * Coach evaluations panel (audit item A15) — Operations & Head Coach view.
  *
  * Shows student evaluations of coaches (session feedback ratings), visible
- * to leadership and CSMs only — never to the coach themselves. Uses the
- * existing feedbackRatings data; no new storage.
+ * to Operations and the Head Coach only — never to the coach themselves or
+ * to CSMs. Uses the existing feedbackRatings data; no new storage.
  */
 
 import { CoachEvaluationsTable, buildCoachEvaluations } from "@/lib/coach-evaluations";

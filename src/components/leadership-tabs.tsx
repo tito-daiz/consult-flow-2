@@ -194,7 +194,8 @@ export function CoachPerformance({ students, staff }: { students: Student[]; sta
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
         Flags: show rate below 70% or average rating below 3 highlighted in red. Student evaluations
-        are internal — coaches never see individual ratings or comments.
+        are internal — visible to Operations and the Head Coach only. Coaches and CSMs never see
+        individual ratings or comments.
       </p>
     </Panel>
   );

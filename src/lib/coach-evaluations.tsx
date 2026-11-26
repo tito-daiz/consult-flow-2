@@ -3,8 +3,9 @@
  *
  * Students rate their coach after each coaching session (via the weekly
  * check-in feedback). These ratings are stored in `feedbackRatings` and
- * `sessionNotes`. This module aggregates them for the operations view —
- * visible to leadership and CSMs, NEVER to the coach themselves.
+ * `sessionNotes`. This module aggregates them for the Operations and
+ * Head Coach views — visible to Operations and the Head Coach only,
+ * NEVER to the coach themselves or to CSMs.
  *
  * The coach performance tab already shows aggregate metrics (green %, show
  * rate, homework rate, avg rating). This adds the student evaluation
@@ -31,7 +32,7 @@ export interface CoachEvaluation {
   responseCount: number;
 }
 
-/** Aggregate student evaluations for each coach. Visible to ops only. */
+/** Aggregate student evaluations for each coach. Visible to Operations and the Head Coach only. */
 export function buildCoachEvaluations(students: Student[], staff: Staff[]): CoachEvaluation[] {
   const coaches = staff.filter(
     (s) => s.role === "coach" || s.role === "head_coach" || s.role === "admin",
@@ -71,10 +72,12 @@ export function CoachEvaluationsTable({ evaluations }: { evaluations: CoachEvalu
       <div className="flex items-start gap-3 rounded-[10px] border border-border bg-secondary/30 p-4">
         <EyeOff className="mt-0.5 h-5 w-5 flex-none text-muted-foreground" strokeWidth={1.75} />
         <div>
-          <div className="text-[13px] font-medium text-foreground">Internal — operations only</div>
+          <div className="text-[13px] font-medium text-foreground">
+            Internal — Operations &amp; Head Coach only
+          </div>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
-            Student evaluations of coaches are visible to leadership and CSMs only. Coaches never
-            see individual student ratings or comments.
+            Student evaluations of coaches are visible to Operations and the Head Coach only.
+            Coaches and CSMs never see individual student ratings or comments.
           </p>
         </div>
       </div>
