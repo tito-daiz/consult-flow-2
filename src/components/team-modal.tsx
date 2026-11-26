@@ -22,6 +22,14 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join("");
 
+const ROLE_LABELS: Record<"coach" | "head_coach" | "csm" | "head_csm" | "va", string> = {
+  coach: "Coach",
+  head_coach: "Head Coach",
+  csm: "CSM",
+  head_csm: "Head of CSMs",
+  va: "VA",
+};
+
 export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => void }) {
   const { onboardStaff } = useStore();
   const coaches = staff.filter((s) => s.role === "coach" || s.role === "head_coach");
@@ -88,8 +96,7 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
               Team member added
             </h3>
             <p className="mt-2 text-[15px] text-muted-foreground">
-              {name} is now in the roster as a {role === "csm" ? "CSM" : "coach"} and can be
-              assigned to students.
+              {name} is now in the roster as a {ROLE_LABELS[role]} and can be assigned to students.
             </p>
             <div className="mt-5 flex items-start gap-2 rounded-[8px] border border-border bg-secondary/50 px-4 py-3 text-left text-[13px] text-muted-foreground">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
@@ -125,8 +132,16 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
               </Field>
             </div>
             <Field label="Role">
-              <div className="grid grid-cols-2 gap-3">
-                {(["coach", "csm"] as const).map((r) => (
+              <div className="grid grid-cols-3 gap-3">
+                {(
+                  [
+                    ["coach", "Coach"],
+                    ["head_coach", "Head Coach"],
+                    ["csm", "CSM"],
+                    ["head_csm", "Head of CSMs"],
+                    ["va", "VA"],
+                  ] as const
+                ).map(([r, label]) => (
                   <button
                     key={r}
                     type="button"
@@ -138,7 +153,7 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
                         : "border-border bg-card text-muted-foreground hover:border-foreground")
                     }
                   >
-                    {r === "csm" ? "CSM" : "Coach"}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -152,7 +167,7 @@ export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => v
 
             <button type="submit" className="btn-primary w-full">
               <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
-              Add {role === "csm" ? "CSM" : "coach"}
+              Add {ROLE_LABELS[role]}
             </button>
           </form>
         )}

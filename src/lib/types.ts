@@ -1,12 +1,5 @@
 export type Role =
-  | "student"
-  | "coach"
-  | "head_coach"
-  | "csm"
-  | "head_csm"
-  | "va"
-  | "leadership"
-  | "admin";
+  "student" | "coach" | "head_coach" | "csm" | "head_csm" | "va" | "leadership" | "admin";
 
 /** Onboarding status (app-owned, synced to CRM portal_status). */
 export type OnboardingStatus =

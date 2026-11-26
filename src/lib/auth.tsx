@@ -2,13 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { supabase } from "@/integrations/supabase/client";
 
 export type AuthRole =
-  | "student"
-  | "coach"
-  | "head_coach"
-  | "csm"
-  | "head_csm"
-  | "va"
-  | "leadership";
+  "student" | "coach" | "head_coach" | "csm" | "head_csm" | "va" | "leadership";
 
 export interface AuthUser {
   id: string;

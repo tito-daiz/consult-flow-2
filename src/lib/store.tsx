@@ -181,7 +181,11 @@ interface StoreCtx {
   simulateEnrollment: () => Promise<OnboardingResult>;
   reassignStaff: (studentId: string, role: "coach" | "csm", staffId: string) => Promise<void>;
   setOnboardingStatus: (studentId: string, status: OnboardingStatus) => Promise<void>;
-  onboardStaff: (input: { name: string; email: string; role: "coach" | "csm" }) => Promise<void>;
+  onboardStaff: (input: {
+    name: string;
+    email: string;
+    role: "coach" | "head_coach" | "csm" | "head_csm" | "va";
+  }) => Promise<void>;
   createApproval: (
     studentId: string,
     type: "pause" | "coach_change" | "extra_coaching" | "discount" | "refund",

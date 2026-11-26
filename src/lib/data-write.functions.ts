@@ -398,7 +398,11 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
 export const onboardStaffFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(
-    z.object({ name: z.string(), email: z.string().email(), role: z.enum(["coach", "csm"]) }),
+    z.object({
+      name: z.string(),
+      email: z.string().email(),
+      role: z.enum(["coach", "head_coach", "csm", "head_csm", "va"]),
+    }),
   )
   .handler(async ({ data: input }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
