@@ -22,6 +22,7 @@ import { VaWorkspace } from "@/components/va-workspace";
 import { LeadershipOverview } from "@/components/leadership-overview";
 import { StudentHealth, CoachPerformance, CsmProductivity } from "@/components/leadership-tabs";
 import { HeadCsmDashboard } from "@/components/head-csm-dashboard";
+import { HeadCoachDashboard } from "@/components/head-coach-dashboard";
 import { WeeklySummary } from "@/components/weekly-summary";
 import { CsmScorecardPanel } from "@/components/csm-scorecard-panel";
 import { CoachEvaluationsPanel } from "@/components/coach-evaluations-panel";
@@ -42,8 +43,17 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
 
   const scopedStudents = useMemo(() => {
     const all = (() => {
-      if (role === "leadership" || role === "head_csm") return state.students;
-      if (role === "head_coach") return state.students;
+      if (role === "leadership") return state.students;
+      if (role === "head_csm")
+        return state.students.filter((s) =>
+          state.staff.some((st) => st.role === "csm" && st.id === s.csmId),
+        );
+      if (role === "head_coach")
+        return state.students.filter((s) =>
+          state.staff.some(
+            (st) => (st.role === "coach" || st.role === "head_coach") && st.id === s.coachId,
+          ),
+        );
       if (role === "coach" && staffId) return studentsByCoach(state.students, staffId);
       if (role === "csm" && staffId) return studentsByCsm(state.students, staffId);
       return state.students;
@@ -53,10 +63,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
     // Multi-program filter (audit item A23): scope to the selected program.
     if (programFilter === "all") return noTest;
     return noTest.filter((s) => (s.programKey ?? publicConfig.defaultProgramKey) === programFilter);
-  }, [state.students, role, staffId, programFilter]);
+  }, [state.students, state.staff, role, staffId, programFilter]);
 
-  if ((role === "coach" || role === "head_coach") && staffId) {
-    return <CoachWorkspace staffId={staffId} headCoach={role === "head_coach"} />;
+  if (role === "coach" && staffId) {
+    return <CoachWorkspace staffId={staffId} headCoach={false} />;
   }
 
   if (role === "csm" && staffId) {
@@ -67,9 +77,13 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
     return <VaWorkspace staffId={staffId} />;
   }
 
-  const isLeadershipView = role === "leadership" || role === "head_csm";
+  const isOpsLeadership = role === "leadership";
+  const isHeadCsm = role === "head_csm";
+  const isHeadCoach = role === "head_coach";
 
-  const tabs = isLeadershipView
+  // Tab sets: each head sees their own team dashboard + "My Students" +
+  // evaluations visible to them. Operations sees everything.
+  const tabs = isOpsLeadership
     ? [
         { id: "sweep", label: "Morning Sweep", icon: <ClipboardList className="h-4 w-4" /> },
         { id: "overview", label: "Leadership Overview", icon: <Users className="h-4 w-4" /> },
@@ -83,25 +97,54 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
         { id: "csms", label: "CSM Productivity", icon: <Headphones className="h-4 w-4" /> },
         { id: "scorecards", label: "CSM Scorecards", icon: <Award className="h-4 w-4" /> },
         { id: "head-csm", label: "Head of CSMs", icon: <ClipboardList className="h-4 w-4" /> },
+        { id: "head-coach", label: "Head Coach", icon: <ClipboardList className="h-4 w-4" /> },
         { id: "weekly", label: "Weekly Summary", icon: <TrendingUp className="h-4 w-4" /> },
       ]
-    : [{ id: "health", label: "My Students", icon: <HeartPulse className="h-4 w-4" /> }];
+    : isHeadCsm
+      ? [
+          { id: "sweep", label: "Morning Sweep", icon: <ClipboardList className="h-4 w-4" /> },
+          { id: "head-csm", label: "Head of CSMs", icon: <ClipboardList className="h-4 w-4" /> },
+          { id: "health", label: "My Students", icon: <HeartPulse className="h-4 w-4" /> },
+        ]
+      : isHeadCoach
+        ? [
+            { id: "head-coach", label: "Head Coach", icon: <ClipboardList className="h-4 w-4" /> },
+            {
+              id: "evaluations",
+              label: "Coach Evaluations",
+              icon: <ClipboardCheck className="h-4 w-4" />,
+            },
+            { id: "health", label: "My Students", icon: <HeartPulse className="h-4 w-4" /> },
+          ]
+        : [{ id: "health", label: "My Students", icon: <HeartPulse className="h-4 w-4" /> }];
+
+  const canManagePrograms = isOpsLeadership || isHeadCsm || isHeadCoach;
+  const headingText = isOpsLeadership
+    ? "Operations Command Center"
+    : isHeadCsm
+      ? "Head of CSMs"
+      : isHeadCoach
+        ? "Head Coach"
+        : "My Students";
+  const subText = isOpsLeadership
+    ? "Full visibility across all students, coaches, and CSMs."
+    : isHeadCsm
+      ? "Oversight of the CSM team."
+      : isHeadCoach
+        ? "Oversight of the coaching team."
+        : `Scoped to your assigned students (${scopedStudents.length}).`;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-[24px] font-extrabold leading-[1.25] text-foreground">
-            {role === "leadership" ? "Operations Command Center" : "My Students"}
+            {headingText}
           </h1>
-          <p className="mt-1.5 text-[15px] text-muted-foreground">
-            {role === "leadership"
-              ? "Full visibility across all students, coaches, and CSMs."
-              : `Scoped to your assigned students (${scopedStudents.length}).`}
-          </p>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">{subText}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isLeadershipView && publicConfig.programs.length > 1 && (
+          {canManagePrograms && publicConfig.programs.length > 1 && (
             <select
               value={programFilter}
               onChange={(e) => setProgramFilter(e.target.value)}
@@ -115,7 +158,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               ))}
             </select>
           )}
-          {role === "leadership" && (
+          {isOpsLeadership && (
             <button
               onClick={() => void navigate({ to: "/ops/content" })}
               className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
@@ -124,7 +167,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Content editor
             </button>
           )}
-          {role === "leadership" && (
+          {isOpsLeadership && (
             <button
               onClick={() => setShowTeam(true)}
               className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
@@ -133,7 +176,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Manage team
             </button>
           )}
-          {isLeadershipView && publicConfig.isStaging && (
+          {canManagePrograms && publicConfig.isStaging && (
             <button
               onClick={() => setShowAutomation(true)}
               className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
@@ -142,7 +185,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Automation test
             </button>
           )}
-          {(isLeadershipView || role === "csm") && (
+          {(canManagePrograms || role === "csm") && (
             <button onClick={() => setShowOnboard(true)} className="btn-primary">
               <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
               Onboard student
@@ -186,6 +229,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
       {tab === "csms" && <CsmProductivity students={scopedStudents} staff={state.staff} />}
       {tab === "scorecards" && <CsmScorecardPanel students={scopedStudents} staff={state.staff} />}
       {tab === "head-csm" && <HeadCsmDashboard students={scopedStudents} staff={state.staff} />}
+      {tab === "head-coach" && <HeadCoachDashboard students={scopedStudents} staff={state.staff} />}
       {tab === "weekly" && <WeeklySummary students={scopedStudents} staff={state.staff} />}
 
       {showOnboard && (
