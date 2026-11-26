@@ -1,6 +1,11 @@
 import type { WeekContent } from "./types";
+import { publicConfig } from "./config";
 
 export const PROGRAM_NAME = "Khallek Msaytar";
+
+/** Default total weeks — the Khallek Msaytar program. Kept as a constant for
+ *  callers that don't yet pass a programKey (they resolve to the default
+ *  program, which is 12 weeks). */
 export const TOTAL_WEEKS = 12;
 
 const YT = "https://www.youtube.com/embed/M7lc1UVf-VE";
@@ -309,18 +314,6 @@ export const WEEK_CONTENT: WeekContent[] = RAW_WEEKS.map((w, i) => {
   };
 });
 
-export function getWeekContent(week: number): WeekContent {
-  return (
-    WEEK_CONTENT[week - 1] ?? {
-      week,
-      title: `Week ${week}`,
-      goal: "Custom week content.",
-      homeworkPrompt: "Complete this week's assignment.",
-      resources: [],
-    }
-  );
-}
-
 /** The four phases of the Khallek Msaytar journey. */
 export const PHASES = [
   {
@@ -349,14 +342,120 @@ export const PHASES = [
   },
 ] as const;
 
-export function phaseForWeek(week: number): (typeof PHASES)[number] {
-  const found = PHASES.find((p) => (p.weeks as readonly number[]).includes(week));
-  return found ?? PHASES[0];
+// ---------------------------------------------------------------------------
+// Multi-program registry (audit item A23)
+// ---------------------------------------------------------------------------
+// A ProgramDefinition bundles everything that varies per program: the weekly
+// content, the phase structure, the pipeline stages, and the PDF source URLs.
+// Adding a second program is a data change here (plus a VITE_PROGRAMS env
+// entry) — never a code change in the consuming components.
+//
+// Callers that don't pass a programKey resolve to the default program
+// (publicConfig.defaultProgramKey), so all existing no-arg call sites keep
+// working unchanged.
+
+export interface ProgramPhase {
+  key: string;
+  label: string;
+  weeks: number[];
+  what: string;
 }
 
-export const PIPELINE_STAGES = [
-  "Onboarded",
-  ...Array.from({ length: TOTAL_WEEKS }, (_, i) => `Week ${i + 1}`),
-  "Completed",
-  "Dropped / Paused",
-];
+export interface ProgramDefinition {
+  key: string;
+  name: string;
+  totalWeeks: number;
+  weeks: WeekContent[];
+  phases: ProgramPhase[];
+  pipelineStages: string[];
+  /** Raw cloud-storage PDF URL for a given week (1-indexed). */
+  weekPdfSourceUrl: (week: number) => string;
+}
+
+/** The Khallek Msaytar program definition. */
+const KHALLEK_MSAYTAR: ProgramDefinition = {
+  key: "khallek_msaytar",
+  name: "Khallek Msaytar",
+  totalWeeks: TOTAL_WEEKS,
+  weeks: WEEK_CONTENT,
+  phases: PHASES as unknown as ProgramPhase[],
+  pipelineStages: [
+    "Onboarded",
+    ...Array.from({ length: TOTAL_WEEKS }, (_, i) => `Week ${i + 1}`),
+    "Completed",
+    "Dropped / Paused",
+  ],
+  weekPdfSourceUrl: getWeekPdfSourceUrl,
+};
+
+/** Registry of all known program definitions, keyed by program key.
+ *  To add a program: define a ProgramDefinition above and add it here. */
+const PROGRAM_REGISTRY: Record<string, ProgramDefinition> = {
+  khallek_msaytar: KHALLEK_MSAYTAR,
+};
+
+/** Resolve a ProgramDefinition by key, falling back to the default program. */
+export function getProgram(programKey?: string): ProgramDefinition {
+  const key = programKey ?? publicConfig.defaultProgramKey;
+  return PROGRAM_REGISTRY[key] ?? KHALLEK_MSAYTAR;
+}
+
+/** All registered program definitions. */
+export function allPrograms(): ProgramDefinition[] {
+  return Object.values(PROGRAM_REGISTRY);
+}
+
+// ---------------------------------------------------------------------------
+// Program-aware accessors. These supersede the no-arg versions below; the
+// no-arg versions are kept as thin wrappers for backward compatibility.
+// ---------------------------------------------------------------------------
+
+/** Total weeks for a given program (defaults to the default program). */
+export function totalWeeksFor(programKey?: string): number {
+  return getProgram(programKey).totalWeeks;
+}
+
+/** Week content for a given program + week (1-indexed). */
+export function getWeekContentFor(week: number, programKey?: string): WeekContent {
+  const program = getProgram(programKey);
+  return (
+    program.weeks[week - 1] ?? {
+      week,
+      title: `Week ${week}`,
+      goal: "Custom week content.",
+      homeworkPrompt: "Complete this week's assignment.",
+      resources: [],
+    }
+  );
+}
+
+/** Phases for a given program. */
+export function phasesFor(programKey?: string): ProgramPhase[] {
+  return getProgram(programKey).phases;
+}
+
+/** Phase for a given week in a given program. */
+export function phaseForWeekFor(week: number, programKey?: string): ProgramPhase {
+  const phases = getProgram(programKey).phases;
+  return phases.find((p) => p.weeks.includes(week)) ?? phases[0]!;
+}
+
+/** Pipeline stages for a given program. */
+export function pipelineStagesFor(programKey?: string): string[] {
+  return getProgram(programKey).pipelineStages;
+}
+
+// ---------------------------------------------------------------------------
+// Backward-compatible no-arg wrappers (resolve to the default program).
+// New code should prefer the *For variants and pass the student's programKey.
+// ---------------------------------------------------------------------------
+
+export function getWeekContent(week: number): WeekContent {
+  return getWeekContentFor(week);
+}
+
+export function phaseForWeek(week: number): ProgramPhase {
+  return phaseForWeekFor(week);
+}
+
+export const PIPELINE_STAGES = pipelineStagesFor();

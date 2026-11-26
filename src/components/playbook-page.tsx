@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Download, BookOpen } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { getWeekContentFor, totalWeeksFor } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import type { HomeworkSubmission } from "@/lib/types";
@@ -15,12 +15,12 @@ export function PlaybookPage({ studentId }: { studentId: string }) {
   const coachFirst = coach?.name.split(" ")[0] ?? "your coach";
 
   // Compile all completed weeks (weeks with a homework submission)
-  const completedWeeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1)
+  const completedWeeks = Array.from({ length: totalWeeksFor(student.programKey) }, (_, i) => i + 1)
     .map((w) => student.homework[w])
     .filter((hw): hw is HomeworkSubmission => !!hw)
     .map((hw) => ({
       week: hw.week,
-      content: getWeekContent(hw.week),
+      content: getWeekContentFor(hw.week, student.programKey),
       hw,
     }));
 
@@ -46,7 +46,7 @@ export function PlaybookPage({ studentId }: { studentId: string }) {
         </p>
         <div className="mt-4 flex items-center gap-3">
           <span className="text-[14px] font-medium text-foreground">
-            {student.weeksCompleted} of {TOTAL_WEEKS} weeks complete
+            {student.weeksCompleted} of {totalWeeksFor(student.programKey)} weeks complete
           </span>
           <span className="h-1 w-1 rounded-full bg-border" />
           <span className="text-[14px] text-muted-foreground">
@@ -104,7 +104,7 @@ function PlaybookWeek({
   coachFirst,
 }: {
   week: number;
-  content: ReturnType<typeof getWeekContent>;
+  content: ReturnType<typeof getWeekContentFor>;
   hw: HomeworkSubmission;
   coachFirst: string;
 }) {

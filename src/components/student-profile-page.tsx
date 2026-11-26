@@ -8,7 +8,7 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { getWeekContentFor } from "@/lib/program-data";
 import { useStore } from "@/lib/store";
 import type { CoachWeekContent } from "@/lib/types";
 import {
@@ -67,7 +67,7 @@ export function StudentProfilePage({
   const isCsm = role === "csm" || role === "leadership" || role === "head_csm";
   const coach = staff.find((x) => x.id === student.coachId);
   const csm = staff.find((x) => x.id === student.csmId);
-  const weekContent = getWeekContent(student.currentWeek);
+  const weekContent = getWeekContentFor(student.currentWeek, student.programKey);
   const coachWeekContent = state.contentDrafts[student.currentWeek] ?? {
     week: student.currentWeek,
   };

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle, ChevronRight, ArrowRight, Video, BookOpen, TrendingUp } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { getWeekContentFor, totalWeeksFor } from "@/lib/program-data";
 import { computeNextStep } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 import { metric1TrendString, resultsMetric1Label } from "@/lib/results";
@@ -28,8 +28,9 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 
   const coach = state.staff.find((s) => s.id === student.coachId);
   const csm = state.staff.find((s) => s.id === student.csmId);
-  const content = getWeekContent(student.currentWeek);
+  const content = getWeekContentFor(student.currentWeek, student.programKey);
   const firstName = student.name.split(" ")[0] ?? student.name;
+  const totalWeeks = totalWeeksFor(student.programKey);
   const csmFirst = csm?.name.split(" ")[0] ?? t("common.yourCsm");
   const next = computeNextStep(student, coach?.name ?? "", csm?.name ?? "");
 
@@ -65,7 +66,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
       <section className="lime-band">
         <div className="mx-auto w-full max-w-[1120px] px-5 pb-12 pt-14 sm:px-6 sm:pb-12 sm:pt-14">
           <div className="section-label" style={{ color: "var(--ink-muted)" }}>
-            {t("common.weekLabel")} {student.currentWeek} {t("common.ofLabel")} {TOTAL_WEEKS}
+            {t("common.weekLabel")} {student.currentWeek} {t("common.ofLabel")} {totalWeeks}
           </div>
           <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.05] text-foreground sm:text-[44px]">
             {t("dash.welcomePrefix")} {firstName}
@@ -81,7 +82,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
 
           {/* 12-segment progress track — reveals left to right on load */}
           <div className="mt-6 flex gap-1">
-            {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => {
+            {Array.from({ length: totalWeeks }, (_, i) => i + 1).map((w) => {
               const st =
                 w < student.currentWeek ? "done" : w === student.currentWeek ? "current" : "future";
               return (
@@ -99,7 +100,7 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
             })}
           </div>
           <p className="mt-3 text-sm tabular-nums" style={{ color: "var(--ink-muted)" }}>
-            {student.weeksCompleted} {t("common.of")} {TOTAL_WEEKS} {t("dash.weeksComplete")}
+            {student.weeksCompleted} {t("common.of")} {totalWeeks} {t("dash.weeksComplete")}
           </p>
         </div>
       </section>

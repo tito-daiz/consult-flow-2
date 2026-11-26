@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Lock, ChevronRight, Flag, ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { getWeekContentFor, totalWeeksFor } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,8 @@ export function ProgramPage({ studentId }: { studentId: string }) {
     return <div className="text-muted-foreground">{t("common.notFound")}</div>;
   }
 
-  const weeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1);
+  const totalWeeks = totalWeeksFor(student.programKey);
+  const weeks = Array.from({ length: totalWeeks }, (_, i) => i + 1);
   const doneCount = weeks.filter((w) => w < student.currentWeek).length;
 
   return (
@@ -26,7 +27,7 @@ export function ProgramPage({ studentId }: { studentId: string }) {
         </h1>
         <p className="mt-1.5 text-[15px] text-muted-foreground">
           {doneCount} {doneCount === 1 ? t("program.weekPlanted") : t("program.weeksPlanted")} ·{" "}
-          {t("program.standingOn")} {student.currentWeek} · {TOTAL_WEEKS - doneCount}{" "}
+          {t("program.standingOn")} {student.currentWeek} · {totalWeeks - doneCount}{" "}
           {t("program.toGo")}
         </p>
       </div>
@@ -35,7 +36,7 @@ export function ProgramPage({ studentId }: { studentId: string }) {
         {/* connecting line */}
         <span className="absolute bottom-6 left-[15px] top-6 w-px bg-border" aria-hidden />
         {weeks.map((week) => {
-          const content = getWeekContent(week);
+          const content = getWeekContentFor(week, student.programKey);
           const locked = weekLocked(student, week);
           const isCurrent = week === student.currentWeek;
           const submitted = !!student.homework[week];

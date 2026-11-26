@@ -16,7 +16,7 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { getWeekContent, TOTAL_WEEKS } from "@/lib/program-data";
+import { getWeekContentFor, totalWeeksFor } from "@/lib/program-data";
 import { weekLocked, homeworkFormUnlocked } from "@/lib/metrics";
 import { useI18n } from "@/lib/i18n";
 import type { WeekStatus, Student } from "@/lib/types";
@@ -46,7 +46,7 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
   } = useStore();
   const { t } = useI18n();
   const student = getStudent(studentId);
-  const content = getWeekContent(week);
+  const content = getWeekContentFor(week, student?.programKey);
 
   if (!student) {
     return <div className="text-muted-foreground">{t("common.notFound")}</div>;
@@ -100,7 +100,8 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="section-label">
-              {t("common.weekLabel")} {week} {t("common.ofLabel")} {TOTAL_WEEKS}
+              {t("common.weekLabel")} {week} {t("common.ofLabel")}{" "}
+              {totalWeeksFor(student?.programKey)}
             </div>
             <h1 className="mt-2 font-display text-[24px] font-extrabold leading-tight text-foreground">
               {content.title}
