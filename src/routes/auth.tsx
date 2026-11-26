@@ -163,20 +163,25 @@ function AuthPage() {
     setError(null);
     setHeadResult(null);
     setBusy(true);
-    const res = await runHeadSeed({ data: { confirm: "yes" } });
-    setBusy(false);
-    if (!res.ok) {
-      setError(res.error);
-      return;
+    try {
+      const res = await runHeadSeed({ data: { confirm: "yes" } });
+      setBusy(false);
+      if (!res.ok) {
+        setError(res.error || "Unknown error creating head accounts.");
+        return;
+      }
+      const parts: string[] = [];
+      if (res.created.length > 0) {
+        parts.push(`Created: ${res.created.map((c) => c.name).join(", ")}`);
+      }
+      if (res.skipped.length > 0) {
+        parts.push(`Already existed: ${res.skipped.map((s) => s.name).join(", ")}`);
+      }
+      setHeadResult(parts.join(" · ") || "No changes — all head accounts already exist.");
+    } catch (e) {
+      setBusy(false);
+      setError(e instanceof Error ? e.message : "Something went wrong creating head accounts.");
     }
-    const parts: string[] = [];
-    if (res.created.length > 0) {
-      parts.push(`Created: ${res.created.map((c) => c.name).join(", ")}`);
-    }
-    if (res.skipped.length > 0) {
-      parts.push(`Already existed: ${res.skipped.map((s) => s.name).join(", ")}`);
-    }
-    setHeadResult(parts.join(" · ") || "No changes.");
   };
 
   return (

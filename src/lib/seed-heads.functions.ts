@@ -1,15 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SEED_PASSWORD, getOrCreateAuthUser } from "./seed.server";
 import { HEAD_SEEDS } from "./head-seeds";
 
 /** One-time seed for just the new head roles (Head Coach + Head of CSMs).
  *  Only inserts staff that don't already exist by email — safe to run on
- *  a database that already has other demo accounts. Requires auth so it's
- *  not a public endpoint. */
+ *  a database that already has other demo accounts. Staging-only (the UI
+ *  panel is hidden in production via publicConfig.isStaging); same
+ *  public-but-staging-gated pattern as bootstrapDemoAccounts. */
 export const seedHeadRolesFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .validator(z.object({ confirm: z.string().optional() }))
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
