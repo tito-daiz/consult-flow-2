@@ -41,7 +41,7 @@ export function ConsentGrowthSection({
 }: {
   student: Student;
   staff: Staff[];
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const { setConsent, addGrowthSignal, addReferral, updateReferral } = useConsentGrowth(student.id);
@@ -50,7 +50,7 @@ export function ConsentGrowthSection({
   const growthSignals = cg?.growthSignals ?? [];
   const referrals = cg?.referrals ?? [];
 
-  const isCsm = role === "csm" || role === "leadership";
+  const isCsm = role === "csm" || role === "leadership" || role === "head_csm";
   if (!isCsm) return null;
   if (student.currentWeek < 10 && !isProgramExited(student)) return null;
 

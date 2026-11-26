@@ -33,7 +33,7 @@ export function OffboardingChecklistSection({
 }: {
   student: Student;
   staff: Staff[];
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const { startOffboarding, toggleOffboardingStep, setOffboardingFinalStatus, setOffboardingMeta } =
@@ -42,7 +42,7 @@ export function OffboardingChecklistSection({
   const [nextOwner, setNextOwner] = useState<string>(checklist?.nextOwner ?? "");
   const [followupDate, setFollowupDate] = useState<string>(checklist?.finalFollowupDate ?? "");
 
-  const isCsm = role === "csm" || role === "leadership";
+  const isCsm = role === "csm" || role === "leadership" || role === "head_csm";
   if (!isCsm) return null;
   if (student.currentWeek < 10 && !isProgramExited(student)) return null;
 

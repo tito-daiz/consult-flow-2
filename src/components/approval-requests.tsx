@@ -29,7 +29,7 @@ export function ApprovalRequestsSection({
 }: {
   student: Student;
   staff: Staff[];
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const { createApproval, decideApproval } = useStore();
@@ -41,7 +41,7 @@ export function ApprovalRequestsSection({
   const [justCreated, setJustCreated] = useState(false);
 
   const isCsm = role === "csm";
-  const isLeadership = role === "leadership";
+  const isLeadership = role === "leadership" || role === "head_csm";
   const canRequest = isCsm;
   const canDecide = isLeadership;
 

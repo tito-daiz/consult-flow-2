@@ -27,7 +27,7 @@ export function RefundAlertSection({
 }: {
   student: Student;
   staff: Staff[];
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
 }) {
   const { createApproval, openRefundCase } = useStore();
   const [showForm, setShowForm] = useState(false);

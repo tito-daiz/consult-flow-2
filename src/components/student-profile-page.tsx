@@ -62,8 +62,8 @@ export function StudentProfilePage({
 }) {
   const { state } = useStore();
   const { bookCsmCall, completeCsmCall } = useStore();
-  const isCoach = role === "coach";
-  const isCsm = role === "csm" || role === "leadership";
+  const isCoach = role === "coach" || role === "head_coach";
+  const isCsm = role === "csm" || role === "leadership" || role === "head_csm";
   const coach = staff.find((x) => x.id === student.coachId);
   const csm = staff.find((x) => x.id === student.csmId);
   const weekContent = getWeekContent(student.currentWeek);

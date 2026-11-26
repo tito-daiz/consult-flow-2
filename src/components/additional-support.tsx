@@ -32,7 +32,7 @@ export function AdditionalSupportSection({
 }: {
   student: Student;
   staff: Staff[];
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const { startAdditionalSupport, decideAdditionalSupport, endAdditionalSupport } = useStore();
@@ -41,7 +41,7 @@ export function AdditionalSupportSection({
   const [justCreated, setJustCreated] = useState(false);
 
   const isCsm = role === "csm";
-  const isLeadership = role === "leadership";
+  const isLeadership = role === "leadership" || role === "head_csm";
   const canRequest = isCsm;
   const canDecide = isLeadership;
 

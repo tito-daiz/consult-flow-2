@@ -8,7 +8,7 @@ export const SEED_PASSWORD = "DemoAcc2026";
 export interface SeedStaff {
   name: string;
   email: string;
-  role: "coach" | "csm" | "admin";
+  role: "coach" | "head_coach" | "csm" | "head_csm" | "va" | "admin";
   appId: string;
 }
 export interface SeedStudent {

@@ -24,12 +24,13 @@ const initials = (name: string) =>
 
 export function TeamModal({ staff, onClose }: { staff: Staff[]; onClose: () => void }) {
   const { onboardStaff } = useStore();
-  const coaches = staff.filter((s) => s.role === "coach");
-  const csms = staff.filter((s) => s.role === "csm");
+  const coaches = staff.filter((s) => s.role === "coach" || s.role === "head_coach");
+  const csms = staff.filter((s) => s.role === "csm" || s.role === "head_csm");
+  const vas = staff.filter((s) => s.role === "va");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"coach" | "csm">("coach");
+  const [role, setRole] = useState<"coach" | "head_coach" | "csm" | "head_csm" | "va">("coach");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 

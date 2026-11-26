@@ -41,7 +41,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
 
   const scopedStudents = useMemo(() => {
     const all = (() => {
-      if (role === "leadership") return state.students;
+      if (role === "leadership" || role === "head_csm") return state.students;
       if (role === "head_coach") return state.students;
       if (role === "coach" && staffId) return studentsByCoach(state.students, staffId);
       if (role === "csm" && staffId) return studentsByCsm(state.students, staffId);
@@ -62,24 +62,25 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
     return <CsmWorkspace staffId={staffId} />;
   }
 
-  const tabs =
-    role === "leadership"
-      ? [
-          { id: "sweep", label: "Morning Sweep", icon: <ClipboardList className="h-4 w-4" /> },
-          { id: "overview", label: "Leadership Overview", icon: <Users className="h-4 w-4" /> },
-          { id: "health", label: "Student Health", icon: <HeartPulse className="h-4 w-4" /> },
-          { id: "coaches", label: "Coach Performance", icon: <Award className="h-4 w-4" /> },
-          {
-            id: "evaluations",
-            label: "Coach Evaluations",
-            icon: <ClipboardCheck className="h-4 w-4" />,
-          },
-          { id: "csms", label: "CSM Productivity", icon: <Headphones className="h-4 w-4" /> },
-          { id: "scorecards", label: "CSM Scorecards", icon: <Award className="h-4 w-4" /> },
-          { id: "head-csm", label: "Head of CSMs", icon: <ClipboardList className="h-4 w-4" /> },
-          { id: "weekly", label: "Weekly Summary", icon: <TrendingUp className="h-4 w-4" /> },
-        ]
-      : [{ id: "health", label: "My Students", icon: <HeartPulse className="h-4 w-4" /> }];
+  const isLeadershipView = role === "leadership" || role === "head_csm";
+
+  const tabs = isLeadershipView
+    ? [
+        { id: "sweep", label: "Morning Sweep", icon: <ClipboardList className="h-4 w-4" /> },
+        { id: "overview", label: "Leadership Overview", icon: <Users className="h-4 w-4" /> },
+        { id: "health", label: "Student Health", icon: <HeartPulse className="h-4 w-4" /> },
+        { id: "coaches", label: "Coach Performance", icon: <Award className="h-4 w-4" /> },
+        {
+          id: "evaluations",
+          label: "Coach Evaluations",
+          icon: <ClipboardCheck className="h-4 w-4" />,
+        },
+        { id: "csms", label: "CSM Productivity", icon: <Headphones className="h-4 w-4" /> },
+        { id: "scorecards", label: "CSM Scorecards", icon: <Award className="h-4 w-4" /> },
+        { id: "head-csm", label: "Head of CSMs", icon: <ClipboardList className="h-4 w-4" /> },
+        { id: "weekly", label: "Weekly Summary", icon: <TrendingUp className="h-4 w-4" /> },
+      ]
+    : [{ id: "health", label: "My Students", icon: <HeartPulse className="h-4 w-4" /> }];
 
   return (
     <div className="space-y-5">
@@ -95,7 +96,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {role === "leadership" && publicConfig.programs.length > 1 && (
+          {isLeadershipView && publicConfig.programs.length > 1 && (
             <select
               value={programFilter}
               onChange={(e) => setProgramFilter(e.target.value)}
@@ -127,7 +128,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Manage team
             </button>
           )}
-          {role === "leadership" && publicConfig.isStaging && (
+          {isLeadershipView && publicConfig.isStaging && (
             <button
               onClick={() => setShowAutomation(true)}
               className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
@@ -136,7 +137,7 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Automation test
             </button>
           )}
-          {(role === "leadership" || role === "csm") && (
+          {(isLeadershipView || role === "csm") && (
             <button onClick={() => setShowOnboard(true)} className="btn-primary">
               <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
               Onboard student

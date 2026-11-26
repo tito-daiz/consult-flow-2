@@ -40,7 +40,7 @@ export function PaymentEscalationCard({
 }: {
   student: Student;
   instalment: Instalment;
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const { escalatePayment, decidePaymentEscalation, reactivatePayment } = useStore();
@@ -52,7 +52,7 @@ export function PaymentEscalationCard({
   const esc = student.paymentEscalation;
   const days = instalmentOverdueDays(instalment);
   const isCsm = role === "csm";
-  const isLeadership = role === "leadership";
+  const isLeadership = role === "leadership" || role === "head_csm";
 
   const staffName = (id?: string) =>
     // staff lookup is approximate here; the parent passes the roster via store

@@ -1,4 +1,12 @@
-export type Role = "student" | "coach" | "head_coach" | "csm" | "leadership" | "admin";
+export type Role =
+  | "student"
+  | "coach"
+  | "head_coach"
+  | "csm"
+  | "head_csm"
+  | "va"
+  | "leadership"
+  | "admin";
 
 /** Onboarding status (app-owned, synced to CRM portal_status). */
 export type OnboardingStatus =
@@ -56,7 +64,7 @@ export interface Staff {
   id: string;
   name: string;
   email: string;
-  role: "coach" | "head_coach" | "csm" | "admin";
+  role: "coach" | "head_coach" | "csm" | "head_csm" | "va" | "admin";
   color: string;
   /** Max active students for capacity-based coach assignment (default 15). */
   maxStudents?: number | undefined;

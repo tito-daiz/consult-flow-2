@@ -33,7 +33,9 @@ export interface CoachEvaluation {
 
 /** Aggregate student evaluations for each coach. Visible to ops only. */
 export function buildCoachEvaluations(students: Student[], staff: Staff[]): CoachEvaluation[] {
-  const coaches = staff.filter((s) => s.role === "coach" || s.role === "admin");
+  const coaches = staff.filter(
+    (s) => s.role === "coach" || s.role === "head_coach" || s.role === "admin",
+  );
 
   return coaches.map((coach) => {
     const myStudents = students.filter((s) => s.coachId === coach.id);

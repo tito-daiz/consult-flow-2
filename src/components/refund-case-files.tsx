@@ -76,7 +76,7 @@ function RefundCaseCard({
   student: Student;
   staff: Staff[];
   currentStaffId: string;
-  role: "csm" | "leadership";
+  role: "csm" | "head_csm" | "leadership";
 }) {
   const { addRefundCaseEntry, closeRefundCase } = useStore();
   const [section, setSection] = useState<"chats" | "recordings" | "notes">("notes");
@@ -208,7 +208,7 @@ export function RefundCaseFilesSection({
 }: {
   student: Student;
   staff: Staff[];
-  role: "csm" | "leadership";
+  role: "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const cases = student.refundCases ?? [];

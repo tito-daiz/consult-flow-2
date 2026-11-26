@@ -31,7 +31,7 @@ export function PaymentPanel({
 }: {
   student: Student;
   staff: Staff[];
-  role: "student" | "coach" | "csm" | "leadership";
+  role: "student" | "coach" | "csm" | "head_csm" | "leadership";
   currentStaffId: string;
 }) {
   const { sendPaymentReminder } = useStore();
@@ -39,7 +39,7 @@ export function PaymentPanel({
 
   const instalments = student.instalments ?? [];
   const day7 = findDay7Overdue(student);
-  const canAct = role === "csm" || role === "leadership";
+  const canAct = role === "csm" || role === "leadership" || role === "head_csm";
 
   if (instalments.length === 0) {
     return (
