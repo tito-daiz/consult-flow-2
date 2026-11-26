@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X, Check, Lock, ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { PROGRAM_NAME } from "@/lib/program-data";
+import { publicConfig } from "@/lib/config";
 import type { Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
 
@@ -37,7 +37,7 @@ export function OnboardingModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [program, setProgram] = useState(PROGRAM_NAME);
+  const [program, setProgram] = useState(publicConfig.defaultProgramKey);
   const [startDate, setStartDate] = useState(today);
   const [goal, setGoal] = useState("");
   const [coachId, setCoachId] = useState(coaches[0]?.id ?? "");
@@ -160,7 +160,11 @@ export function OnboardingModal({
                 onChange={(e) => setProgram(e.target.value)}
                 className={inputCls}
               >
-                <option value={PROGRAM_NAME}>{PROGRAM_NAME}</option>
+                {publicConfig.programs.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.name}
+                  </option>
+                ))}
               </select>
             </Field>
           </div>

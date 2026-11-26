@@ -310,13 +310,21 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
 
+    // Multi-program support (audit A23): `program` arrives as a program KEY
+    // (publicConfig.programs). Resolve the display name for the legacy
+    // `program` column, and record the key on the student row.
+    const programEntry = publicConfig.programs.find((p) => p.key === input.program);
+    const programName = programEntry?.name ?? input.program;
+    const programKey = programEntry?.key ?? publicConfig.defaultProgramKey;
+
     const nowIso = new Date().toISOString();
     const student: Student = {
       id: "",
       name: input.name,
       email: input.email,
       phone: input.phone,
-      program: input.program,
+      program: programName,
+      programKey,
       startDate: input.startDate,
       goal: input.goal || undefined,
       coachId: input.coachId,
@@ -368,7 +376,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     await trackEvent(
       "student_onboarded",
       { email: input.email, name: input.name, phone: input.phone },
-      { program: input.program, coachId: input.coachId, csmId: input.csmId, week: "1" },
+      { program: programKey, coachId: input.coachId, csmId: input.csmId, week: "1" },
     );
 
     // Fire welcome + set-password events → CRM workflow sends welcome email

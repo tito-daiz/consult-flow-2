@@ -1,4 +1,5 @@
-import { CheckCircle2, AlertTriangle, Award } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, AlertTriangle, Award, ChevronDown, Star } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
   noActivity7d,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/metrics";
 import { HealthBadge } from "@/components/status";
 import { daysSince } from "@/lib/demo-store";
+import { buildCoachEvaluations, type CoachEvaluation } from "@/lib/coach-evaluations";
 import { cn } from "@/lib/utils";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
@@ -153,13 +155,21 @@ export function StudentHealth({
 /* ---------- Coach Performance ---------- */
 
 export function CoachPerformance({ students, staff }: { students: Student[]; staff: Staff[] }) {
-  const coaches = staff.filter((s) => s.role === "coach");
+  const coaches = staff.filter((s) => s.role === "coach" || s.role === "head_coach");
   const metrics = coaches
     .map((c) => coachMetrics(c, studentsByCoach(students, c.id), students))
     .sort((a, b) => b.greenPct - a.greenPct || b.avgRating - a.avgRating);
 
+  // Student evaluations of coaches (audit item A22) — feed the performance tab.
+  const evaluations = buildCoachEvaluations(students, staff);
+  const evalByCoach = new Map<string, CoachEvaluation>();
+  for (const e of evaluations) evalByCoach.set(e.coach.id, e);
+
   return (
-    <Panel title="Coach leaderboard" subtitle="Sorted by student health % and average rating">
+    <Panel
+      title="Coach leaderboard"
+      subtitle="Sorted by student health % and average rating · expand a coach to see student evaluations"
+    >
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -171,42 +181,132 @@ export function CoachPerformance({ students, staff }: { students: Student[]; sta
               <th className="py-2 pr-3 font-medium">Show rate</th>
               <th className="py-2 pr-3 font-medium">HW rate</th>
               <th className="py-2 pr-3 font-medium">Completion</th>
+              <th className="py-2 pr-3 font-medium">Evaluations</th>
             </tr>
           </thead>
           <tbody>
-            {metrics.map((m, i) => (
-              <tr key={m.coach.id} className="border-b border-border/60">
-                <td className="py-2.5 pr-3">
-                  <div className="flex items-center gap-2">
-                    {i === 0 && <Award className="h-4 w-4 text-warning-foreground" />}
-                    <span className="font-medium text-foreground">{m.coach.name}</span>
-                  </div>
-                </td>
-                <td className="py-2.5 pr-3 text-muted-foreground">{m.activeStudents}</td>
-                <td className="py-2.5 pr-3">
-                  <MetricBar value={m.greenPct} suffix="%" />
-                </td>
-                <td className="py-2.5 pr-3">
-                  <span className={cn(m.avgRating < 3 && "font-semibold text-danger")}>
-                    {m.avgRating || "—"}
-                  </span>
-                </td>
-                <td className="py-2.5 pr-3">
-                  <span className={cn(m.showRate < 70 && "font-semibold text-danger")}>
-                    {m.showRate}%
-                  </span>
-                </td>
-                <td className="py-2.5 pr-3 text-muted-foreground">{m.homeworkRate}%</td>
-                <td className="py-2.5 pr-3 text-muted-foreground">{m.completionRate}%</td>
-              </tr>
-            ))}
+            {metrics.map((m, i) => {
+              const ev = evalByCoach.get(m.coach.id);
+              return <CoachPerfRow key={m.coach.id} rank={i} metric={m} evaluation={ev} />;
+            })}
           </tbody>
         </table>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Flags: show rate below 70% or average rating below 3 highlighted in red.
+        Flags: show rate below 70% or average rating below 3 highlighted in red. Student evaluations
+        are internal — coaches never see individual ratings or comments.
       </p>
     </Panel>
+  );
+}
+
+function CoachPerfRow({
+  rank,
+  metric,
+  evaluation,
+}: {
+  rank: number;
+  metric: ReturnType<typeof coachMetrics>;
+  evaluation?: CoachEvaluation | undefined;
+}) {
+  const [open, setOpen] = useState(false);
+  const evalCount = evaluation?.responseCount ?? 0;
+  const evalAvg = evaluation?.avgRating ?? 0;
+
+  return (
+    <>
+      <tr className="border-b border-border/60">
+        <td className="py-2.5 pr-3">
+          <div className="flex items-center gap-2">
+            {rank === 0 && <Award className="h-4 w-4 text-warning-foreground" />}
+            <span className="font-medium text-foreground">{metric.coach.name}</span>
+          </div>
+        </td>
+        <td className="py-2.5 pr-3 text-muted-foreground">{metric.activeStudents}</td>
+        <td className="py-2.5 pr-3">
+          <MetricBar value={metric.greenPct} suffix="%" />
+        </td>
+        <td className="py-2.5 pr-3">
+          <span className={cn(metric.avgRating < 3 && "font-semibold text-danger")}>
+            {metric.avgRating || "—"}
+          </span>
+        </td>
+        <td className="py-2.5 pr-3">
+          <span className={cn(metric.showRate < 70 && "font-semibold text-danger")}>
+            {metric.showRate}%
+          </span>
+        </td>
+        <td className="py-2.5 pr-3 text-muted-foreground">{metric.homeworkRate}%</td>
+        <td className="py-2.5 pr-3 text-muted-foreground">{metric.completionRate}%</td>
+        <td className="py-2.5 pr-3">
+          {evalCount > 0 ? (
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              <Star
+                className="h-3.5 w-3.5 fill-warning-foreground text-warning-foreground"
+                strokeWidth={1.75}
+              />
+              {evalAvg} · {evalCount}
+              <ChevronDown
+                className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
+                strokeWidth={1.75}
+              />
+            </button>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+        </td>
+      </tr>
+      {open && evaluation && evaluation.evaluations.length > 0 && (
+        <tr>
+          <td colSpan={8} className="bg-secondary/30 px-6 py-3">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                    <th className="py-1.5 pr-3 font-medium">Student</th>
+                    <th className="py-1.5 pr-3 font-medium">Week</th>
+                    <th className="py-1.5 pr-3 font-medium">Rating</th>
+                    <th className="py-1.5 pr-3 font-medium">Source</th>
+                    <th className="py-1.5 pr-3 font-medium">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {evaluation.evaluations.slice(0, 12).map((e, i) => (
+                    <tr key={i} className="border-b border-border/40">
+                      <td className="py-1.5 pr-3 font-medium text-foreground">{e.studentName}</td>
+                      <td className="py-1.5 pr-3 text-muted-foreground">{e.week || "—"}</td>
+                      <td className="py-1.5 pr-3">
+                        <span className="inline-flex items-center gap-1">
+                          <Star
+                            className={cn(
+                              "h-3.5 w-3.5",
+                              e.rating >= 4
+                                ? "fill-warning-foreground text-warning-foreground"
+                                : "text-muted-foreground",
+                            )}
+                            strokeWidth={1.75}
+                          />
+                          <span className="tabular-nums text-foreground">{e.rating}</span>
+                        </span>
+                      </td>
+                      <td className="py-1.5 pr-3 text-muted-foreground">
+                        {e.source === "session" ? "Session" : "Check-in"}
+                      </td>
+                      <td className="py-1.5 pr-3 tabular-nums text-muted-foreground">
+                        {daysSince(e.at)}d ago
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 

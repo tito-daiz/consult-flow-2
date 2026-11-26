@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Plus, Trash2, Check } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Check, FileText, ExternalLink } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
-import { TOTAL_WEEKS, WEEK_CONTENT, getWeekContent } from "@/lib/program-data";
+import { TOTAL_WEEKS, WEEK_CONTENT, getWeekContent, getWeekPdf } from "@/lib/program-data";
 import { COACH_WEEK_CONTENT, hasCoachContent } from "@/lib/coach-content";
 import { cn } from "@/lib/utils";
 import type { CoachWeekContent } from "@/lib/types";
@@ -277,6 +277,28 @@ function CoachContentEditor({
   return (
     <div className="space-y-5 rounded-[14px] border border-border bg-card p-6">
       <div className="section-label">Coach content · Week {week}</div>
+
+      {/* Official weekly program PDF — linked from the content editor (audit A14) */}
+      <div className="flex items-center justify-between rounded-[8px] border border-border bg-secondary/30 px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <FileText className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
+          <div>
+            <div className="text-[14px] font-medium text-foreground">Official week {week} PDF</div>
+            <div className="text-[12px] text-muted-foreground">
+              The student-facing program guide for this week — open to review before the call.
+            </div>
+          </div>
+        </div>
+        <a
+          href={getWeekPdf(week)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 py-2 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+        >
+          Open PDF
+          <ExternalLink className="h-4 w-4" strokeWidth={1.75} />
+        </a>
+      </div>
 
       <div>
         <label className="mb-1.5 block text-[13px] font-medium text-foreground">
