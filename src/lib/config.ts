@@ -112,9 +112,13 @@ export const publicConfig = {
 
   /** Bank transfer details for the student Payments page (audit item A5).
    *  The IBAN and account holder are shown alongside a QR code the student
-   *  can scan from their bank app. Publishable — these are on every invoice. */
-  paymentIban: optionalEnv("VITE_PAYMENT_IBAN", ""),
-  paymentIbanHolder: optionalEnv("VITE_PAYMENT_IBAN_HOLDER", ""),
+   *  can scan from their bank app. Publishable — these are on every invoice.
+   *  Defaults are the official SNB business account (IBAN certificate). */
+  paymentIban: optionalEnv("VITE_PAYMENT_IBAN", "SA4310000067700000668505"),
+  paymentIbanHolder: optionalEnv("VITE_PAYMENT_IBAN_HOLDER", "BROC Company"),
+  paymentBankName: optionalEnv("VITE_PAYMENT_BANK_NAME", "Saudi National Bank (SNB)"),
+  paymentAccountNo: optionalEnv("VITE_PAYMENT_ACCOUNT_NO", "67700000668505"),
+  paymentSwiftCode: optionalEnv("VITE_PAYMENT_SWIFT_CODE", "NCBKSAJE"),
   /** Tamara checkout link (per-student links come from the CRM; this is the
    *  generic landing page shown when no per-student link is available). */
   tamaraLink: optionalEnv("VITE_TAMARA_LINK", ""),

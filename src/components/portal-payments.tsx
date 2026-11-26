@@ -25,6 +25,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Instalment } from "@/lib/types";
 import { isInstalmentOverdue, instalmentOverdueDays } from "@/lib/payments";
 import { publicConfig } from "@/lib/config";
+import { paymentLinkFor } from "@/lib/payment-links";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -46,6 +47,9 @@ export function PortalPayments() {
   const hasUnpaid = instalments.some((i) => i.status !== "paid");
   const iban = publicConfig.paymentIban;
   const ibanHolder = publicConfig.paymentIbanHolder;
+  const bankName = publicConfig.paymentBankName;
+  const accountNo = publicConfig.paymentAccountNo;
+  const swiftCode = publicConfig.paymentSwiftCode;
   const tamaraLink = publicConfig.tamaraLink;
 
   return (
@@ -112,6 +116,64 @@ export function PortalPayments() {
               </h2>
               <p className="mt-1 text-[14px] text-muted-foreground">{t("pay.howToPayDesc")}</p>
 
+              {/* Unpaid instalments with their per-amount checkout links */}
+              <div className="mt-4 space-y-2">
+                {instalments
+                  .filter((i) => i.status !== "paid")
+                  .map((inst, i) => {
+                    const link = paymentLinkFor(inst.amount);
+                    const overdue = isInstalmentOverdue(inst);
+                    return (
+                      <div
+                        key={i}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border p-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-semibold text-foreground">
+                            {inst.label} · {inst.amount}
+                          </div>
+                          <div className="text-[12px] text-muted-foreground">
+                            {t("pay.dueLabel", "Due")}{" "}
+                            {new Date(inst.dueDate).toLocaleDateString(undefined, {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })}
+                          </div>
+                        </div>
+                        {link ? (
+                          <a
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-primary inline-flex items-center gap-1.5 text-[13px]"
+                          >
+                            {t("pay.payNow")}
+                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          </a>
+                        ) : (
+                          <button
+                            onClick={() => toast.info(t("pay.paymentLinksNote"))}
+                            className="btn-secondary inline-flex items-center gap-1.5 text-[13px]"
+                          >
+                            {t("pay.payNow")}
+                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          </button>
+                        )}
+                        {overdue && (
+                          <span
+                            className="text-[12px] font-medium"
+                            style={{ color: "var(--danger)" }}
+                          >
+                            {t("pay.overdueLabel")}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+
+              {/* Card option — resolves the first unpaid instalment's link */}
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <PaymentOptionCard
                   icon={<CreditCard className="h-5 w-5" strokeWidth={1.75} />}
@@ -120,7 +182,14 @@ export function PortalPayments() {
                   accent
                   actionLabel={t("pay.payNow")}
                   actionIcon={<ExternalLink className="h-4 w-4" strokeWidth={1.75} />}
-                  onAction={() => toast.info(t("pay.paymentLinksNote"))}
+                  onAction={() => {
+                    const target = instalments.find(
+                      (i) => i.status !== "paid" && paymentLinkFor(i.amount),
+                    );
+                    const link = target ? paymentLinkFor(target.amount) : undefined;
+                    if (link) window.open(link, "_blank", "noopener");
+                    else toast.info(t("pay.paymentLinksNote"));
+                  }}
                 />
                 <PaymentOptionCard
                   icon={<Smartphone className="h-5 w-5" strokeWidth={1.75} />}
@@ -158,7 +227,20 @@ export function PortalPayments() {
                         {t("pay.ibanScanHint")}
                       </p>
                       <div className="mt-3 space-y-2">
+                        {bankName && (
+                          <IbanField label={t("pay.bankName", "Bank")} value={bankName} t={t} />
+                        )}
                         <IbanField label={t("pay.ibanLabel")} value={iban} t={t} />
+                        {accountNo && (
+                          <IbanField
+                            label={t("pay.accountNo", "Account number")}
+                            value={accountNo}
+                            t={t}
+                          />
+                        )}
+                        {swiftCode && (
+                          <IbanField label={t("pay.swift", "Swift")} value={swiftCode} t={t} />
+                        )}
                         {ibanHolder && (
                           <IbanField label={t("pay.ibanHolder")} value={ibanHolder} t={t} />
                         )}
