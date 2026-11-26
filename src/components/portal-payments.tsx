@@ -7,6 +7,7 @@
  * student pays through the CRM payment links, not the app.
  */
 
+import { useState } from "react";
 import {
   CreditCard,
   Building2,
@@ -14,7 +15,10 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -22,6 +26,7 @@ import type { Instalment } from "@/lib/types";
 import { isInstalmentOverdue, instalmentOverdueDays } from "@/lib/payments";
 import { publicConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export function PortalPayments() {
   const { myStudent, getStudent } = useStore();
@@ -38,6 +43,10 @@ export function PortalPayments() {
   }
 
   const instalments = student.instalments ?? [];
+  const hasUnpaid = instalments.some((i) => i.status !== "paid");
+  const iban = publicConfig.paymentIban;
+  const ibanHolder = publicConfig.paymentIbanHolder;
+  const tamaraLink = publicConfig.tamaraLink;
 
   return (
     <div className="mx-auto max-w-[760px] space-y-6">
@@ -96,35 +105,117 @@ export function PortalPayments() {
           </div>
 
           {/* Payment options — only for unpaid instalments */}
-          {instalments.some((i) => i.status !== "paid") && (
+          {hasUnpaid && (
             <div className="rounded-[14px] border border-border bg-card p-6">
               <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
                 {t("pay.howToPay")}
               </h2>
               <p className="mt-1 text-[14px] text-muted-foreground">{t("pay.howToPayDesc")}</p>
+
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <PaymentOptionCard
                   icon={<CreditCard className="h-5 w-5" strokeWidth={1.75} />}
                   title={t("pay.option.card")}
                   subtitle={t("pay.option.cardDesc")}
                   accent
-                />
-                <PaymentOptionCard
-                  icon={<Building2 className="h-5 w-5" strokeWidth={1.75} />}
-                  title={t("pay.option.iban")}
-                  subtitle={t("pay.option.ibanDesc")}
+                  actionLabel={t("pay.payNow")}
+                  actionIcon={<ExternalLink className="h-4 w-4" strokeWidth={1.75} />}
+                  onAction={() => toast.info(t("pay.paymentLinksNote"))}
                 />
                 <PaymentOptionCard
                   icon={<Smartphone className="h-5 w-5" strokeWidth={1.75} />}
                   title={t("pay.option.tamara")}
                   subtitle={t("pay.option.tamaraDesc")}
+                  actionLabel={t("pay.payNow")}
+                  actionIcon={<ExternalLink className="h-4 w-4" strokeWidth={1.75} />}
+                  onAction={() => {
+                    if (tamaraLink) window.open(tamaraLink, "_blank", "noopener");
+                    else toast.info(t("pay.paymentLinksNote"));
+                  }}
                 />
               </div>
+
+              {/* IBAN with QR code */}
+              {iban && (
+                <div className="mt-4 rounded-[10px] border border-border bg-secondary/20 p-4">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="flex shrink-0 items-center justify-center rounded-[8px] bg-white p-2">
+                      <QRCodeSVG
+                        value={iban}
+                        size={104}
+                        level="M"
+                        aria-label={t("pay.ibanTitle")}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="h-4 w-4 text-foreground" strokeWidth={1.75} />
+                        <h3 className="text-[15px] font-semibold text-foreground">
+                          {t("pay.ibanTitle")}
+                        </h3>
+                      </div>
+                      <p className="mt-1 text-[13px] text-muted-foreground">
+                        {t("pay.ibanScanHint")}
+                      </p>
+                      <div className="mt-3 space-y-2">
+                        <IbanField label={t("pay.ibanLabel")} value={iban} t={t} />
+                        {ibanHolder && (
+                          <IbanField label={t("pay.ibanHolder")} value={ibanHolder} t={t} />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <p className="mt-4 text-[12px] text-muted-foreground">{t("pay.paymentLinksNote")}</p>
             </div>
           )}
         </>
       )}
+    </div>
+  );
+}
+
+function IbanField({
+  label,
+  value,
+  t,
+}: {
+  label: string;
+  value: string;
+  t: (key: string, fallback?: string) => string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      toast.success(t("pay.copied"));
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Copy failed");
+    }
+  };
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-[6px] border border-border bg-card px-3 py-2">
+      <div className="min-w-0">
+        <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground">
+          {label}
+        </div>
+        <div className="truncate font-mono text-[14px] text-foreground">{value}</div>
+      </div>
+      <button
+        onClick={copy}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+      >
+        {copied ? (
+          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
+        ) : (
+          <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+        )}
+        {copied ? t("pay.copied") : t("pay.copy")}
+      </button>
     </div>
   );
 }
@@ -184,16 +275,22 @@ function PaymentOptionCard({
   title,
   subtitle,
   accent,
+  actionLabel,
+  actionIcon,
+  onAction,
 }: {
   icon: React.ReactNode;
   title: string;
   subtitle: string;
   accent?: boolean;
+  actionLabel?: string;
+  actionIcon?: React.ReactNode;
+  onAction?: () => void;
 }) {
   return (
     <div
       className={cn(
-        "rounded-[10px] border p-4",
+        "flex flex-col rounded-[10px] border p-4",
         accent ? "border-primary/30 bg-primary/5" : "border-border bg-card",
       )}
     >
@@ -206,7 +303,16 @@ function PaymentOptionCard({
         {icon}
       </div>
       <div className="mt-2.5 text-[15px] font-semibold text-foreground">{title}</div>
-      <div className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</div>
+      <div className="mt-0.5 flex-1 text-[12px] text-muted-foreground">{subtitle}</div>
+      {actionLabel && onAction && (
+        <button
+          onClick={onAction}
+          className="mt-3 inline-flex items-center gap-1.5 self-start rounded-[6px] border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+        >
+          {actionIcon}
+          {actionLabel}
+        </button>
+      )}
     </div>
   );
 }

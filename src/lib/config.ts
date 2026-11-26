@@ -110,6 +110,15 @@ export const publicConfig = {
   /** WhatsApp Business number for 1:1 support (wa.me deep links). */
   whatsappBusinessNumber: optionalEnv("VITE_WHATSAPP_BUSINESS_NUMBER", "15550000000"),
 
+  /** Bank transfer details for the student Payments page (audit item A5).
+   *  The IBAN and account holder are shown alongside a QR code the student
+   *  can scan from their bank app. Publishable — these are on every invoice. */
+  paymentIban: optionalEnv("VITE_PAYMENT_IBAN", ""),
+  paymentIbanHolder: optionalEnv("VITE_PAYMENT_IBAN_HOLDER", ""),
+  /** Tamara checkout link (per-student links come from the CRM; this is the
+   *  generic landing page shown when no per-student link is available). */
+  tamaraLink: optionalEnv("VITE_TAMARA_LINK", ""),
+
   /** Portal login page URL — the full URL used in the CRM welcome email so
    *  the student can click straight to the login page. Set to your published
    *  portal domain + /auth (e.g. https://portal.northouse.co/auth). Empty in
