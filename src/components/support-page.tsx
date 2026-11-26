@@ -1,11 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { MessageSquare, Mail, ChevronRight, FileText, Download, Settings } from "lucide-react";
+import { Mail, ChevronRight, FileText, Download, Settings } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { WEEK_CONTENT } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
-import { publicConfig } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { MessageThread } from "@/components/message-thread";
 
 const initials = (name: string) =>
@@ -99,39 +97,7 @@ export function SupportPage({ studentId }: { studentId: string }) {
           </Link>
         </div>
 
-        {/* WhatsApp 1:1 + community group */}
-        <a
-          href={student.whatsappLink}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
-        >
-          <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
-          <div className="flex-1">
-            <div className="text-[15px] font-semibold text-foreground">
-              {t("support.messageTeam")}
-            </div>
-            <div className="text-[13px] text-muted-foreground">{t("support.chatWithCsm")}</div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-        </a>
-        <a
-          href={publicConfig.communityGroupLink}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
-        >
-          <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
-          <div className="flex-1">
-            <div className="text-[15px] font-semibold text-foreground">
-              {t("support.community")}
-            </div>
-            <div className="text-[13px] text-muted-foreground">{t("support.privateChannel")}</div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-        </a>
-
-        {/* In-portal message thread */}
+        {/* In-portal message thread — the single communication channel */}
         <MessageThread studentId={studentId} variant="student" />
 
         {/* Account settings link — Pause moved to /portal/account */}
