@@ -4,6 +4,7 @@ import { Compass, ArrowRight, ChevronDown, Lock, CheckCircle2, KeyRound } from "
 import { useAuth } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { bootstrapDemoAccounts, checkSeedStatus } from "@/lib/seed.functions";
+import { seedHeadRolesFn } from "@/lib/seed-heads.functions";
 import { publicConfig } from "@/lib/config";
 
 /** Detect whether the current URL is a Cloud recovery callback (the user
@@ -56,9 +57,11 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [showSeed, setShowSeed] = useState(false);
   const [seeded, setSeeded] = useState<boolean | null>(null);
+  const [headResult, setHeadResult] = useState<string | null>(null);
 
   const runSeed = useServerFn(bootstrapDemoAccounts);
   const runStatus = useServerFn(checkSeedStatus);
+  const runHeadSeed = useServerFn(seedHeadRolesFn);
 
   useEffect(() => {
     setRecovery(isRecoveryMode());
@@ -154,6 +157,26 @@ function AuthPage() {
       setInfo(`Demo accounts created. Sign in with any demo email and password DemoAcc2026.`);
       setSeeded(true);
     }
+  };
+
+  const handleSeedHeads = async () => {
+    setError(null);
+    setHeadResult(null);
+    setBusy(true);
+    const res = await runHeadSeed({ data: { confirm: "yes" } });
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    const parts: string[] = [];
+    if (res.created.length > 0) {
+      parts.push(`Created: ${res.created.map((c) => c.name).join(", ")}`);
+    }
+    if (res.skipped.length > 0) {
+      parts.push(`Already existed: ${res.skipped.map((s) => s.name).join(", ")}`);
+    }
+    setHeadResult(parts.join(" · ") || "No changes.");
   };
 
   return (
@@ -342,6 +365,23 @@ function AuthPage() {
                       </p>
                     ) : (
                       <p className="text-[12px] text-muted-foreground">Checking…</p>
+                    )}
+                  </div>
+                  <div className="border-t border-border pt-3">
+                    <p className="text-[12px] text-muted-foreground">
+                      Add the Head Coach and Head of CSMs demo accounts
+                      (Hammad, Farah, Ahmed) — safe to run more than once.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleSeedHeads}
+                      disabled={busy}
+                      className="btn-secondary mt-2 w-full"
+                    >
+                      Add head roles
+                    </button>
+                    {headResult && (
+                      <p className="mt-2 text-[12px] text-foreground">{headResult}</p>
                     )}
                   </div>
                 )}
