@@ -195,9 +195,13 @@ export function isPausedForPayment(s: Student): boolean {
 
 /** Whether the student's payments are clear for booking the next coaching
  *  session (audit item A4). When the payment booking gate is enabled, a
- *  student with any overdue or failed instalment cannot book until the
- *  instalment is resolved. `enabled` is driven by config
- *  (VITE_PAYMENT_BOOKING_GATE). A paused-for-payment student is always blocked. */
+ *  student cannot book until payment issues are resolved — but only after
+ *  the guidebook's Day-7 procedure, not on the first day an instalment is
+ *  late. A failed payment blocks immediately; a merely overdue instalment
+ *  blocks only once it's 7+ days overdue (the same threshold as the Day-7
+ *  escalation → Head of CSMs approval → pause). A paused-for-payment student
+ *  is always blocked. `enabled` is driven by config
+ *  (VITE_PAYMENT_BOOKING_GATE). */
 export function paymentsClearForBooking(
   s: Student,
   enabled: boolean,
@@ -214,11 +218,12 @@ export function paymentsClearForBooking(
       reason: `${failed.label} payment failed — contact your Customer Success Manager.`,
     };
   }
-  const overdue = instalments.find((i) => isInstalmentOverdue(i));
-  if (overdue) {
+  // Only block after the guidebook's Day-7 threshold (not the first day late).
+  const day7Overdue = instalments.find((i) => isDay7Overdue(i));
+  if (day7Overdue) {
     return {
       clear: false,
-      reason: `${overdue.label} is overdue — settle it to book your next session.`,
+      reason: `${day7Overdue.label} is 7+ days overdue — settle it with your Customer Success Manager to book your next session.`,
     };
   }
   return { clear: true };
