@@ -82,6 +82,11 @@ export const publicConfig = {
   /** Domain used to generate per-appointment video links. Publishable. */
   videoLinkDomain: optionalEnv("VITE_VIDEO_LINK_DOMAIN", "meet.northouse.co"),
 
+  /** Which recording platform the app is wired to ("google" | "manual").
+   *  When "google", booking creates real Google Calendar events and the
+   *  /api/recording webhook ingests Drive-published recordings. Publishable. */
+  recordingPlatform: optionalEnv("VITE_RECORDING_PLATFORM", "manual"),
+
   /** Program display name shown in headers, the login screen, and meta. */
   programName: optionalEnv("VITE_PROGRAM_NAME", "Khallek Msaytar"),
 

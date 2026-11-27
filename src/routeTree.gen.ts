@@ -15,6 +15,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as ApiOnboardRouteImport } from './routes/api/onboard'
+import { Route as ApiRecordingRouteImport } from './routes/api/recording'
 import { Route as OpsIndexRouteImport } from './routes/ops.index'
 import { Route as OpsContentRouteImport } from './routes/ops/content'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
@@ -56,6 +57,11 @@ const PortalRoute = PortalRouteImport.update({
 const ApiOnboardRoute = ApiOnboardRouteImport.update({
   id: '/api/onboard',
   path: '/api/onboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecordingRoute = ApiRecordingRouteImport.update({
+  id: '/api/recording',
+  path: '/api/recording',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpsIndexRoute = OpsIndexRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/api/onboard': typeof ApiOnboardRoute
+  '/api/recording': typeof ApiRecordingRoute
   '/ops/content': typeof OpsContentRoute
   '/portal/account': typeof PortalAccountRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/map': typeof MapRoute
   '/api/onboard': typeof ApiOnboardRoute
+  '/api/recording': typeof ApiRecordingRoute
   '/ops/content': typeof OpsContentRoute
   '/portal/account': typeof PortalAccountRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/api/onboard': typeof ApiOnboardRoute
+  '/api/recording': typeof ApiRecordingRoute
   '/ops/content': typeof OpsContentRoute
   '/portal/account': typeof PortalAccountRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/ops'
     | '/portal'
     | '/api/onboard'
+    | '/api/recording'
     | '/ops/content'
     | '/portal/account'
     | '/portal/payments'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/map'
     | '/api/onboard'
+    | '/api/recording'
     | '/ops/content'
     | '/portal/account'
     | '/portal/payments'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/ops'
     | '/portal'
     | '/api/onboard'
+    | '/api/recording'
     | '/ops/content'
     | '/portal/account'
     | '/portal/payments'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   OpsRoute: typeof OpsRouteWithChildren
   PortalRoute: typeof PortalRouteWithChildren
   ApiOnboardRoute: typeof ApiOnboardRoute
+  ApiRecordingRoute: typeof ApiRecordingRoute
   ApiWeekPdfWeekRoute: typeof ApiWeekPdfWeekRoute
 }
 
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/api/onboard'
       fullPath: '/api/onboard'
       preLoaderRoute: typeof ApiOnboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recording': {
+      id: '/api/recording'
+      path: '/api/recording'
+      fullPath: '/api/recording'
+      preLoaderRoute: typeof ApiRecordingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ops/': {
@@ -426,6 +446,7 @@ const rootRouteChildren: RootRouteChildren = {
   OpsRoute: OpsRouteWithChildren,
   PortalRoute: PortalRouteWithChildren,
   ApiOnboardRoute: ApiOnboardRoute,
+  ApiRecordingRoute: ApiRecordingRoute,
   ApiWeekPdfWeekRoute: ApiWeekPdfWeekRoute,
 }
 export const routeTree = rootRouteImport

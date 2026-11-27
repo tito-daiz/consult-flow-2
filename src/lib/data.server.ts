@@ -23,7 +23,7 @@ import type {
 } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type SupaClient = any;
+export type SupaClient = any;
 
 // ---------- Row shapes (snake_case from the DB) ----------
 
@@ -206,6 +206,7 @@ function mapSessionNote(r: SessionNoteRow): SessionNote {
   };
   if (r.shared_summary) base.sharedSummary = r.shared_summary;
   if (r.action_items) base.actionItems = r.action_items;
+  if (r.recording_url) base.recordingUrl = r.recording_url;
   return base;
 }
 
@@ -587,6 +588,7 @@ export async function insertSessionNote(
     notes: string;
     sharedSummary?: string;
     actionItems?: string[];
+    recordingUrl?: string;
   },
 ): Promise<void> {
   await supa.from("session_notes").insert({
@@ -598,6 +600,7 @@ export async function insertSessionNote(
     notes: data.notes,
     shared_summary: data.sharedSummary ?? null,
     action_items: data.actionItems ?? null,
+    recording_url: data.recordingUrl ?? null,
   });
 }
 
