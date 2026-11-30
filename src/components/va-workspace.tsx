@@ -1,14 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  Users,
-  UserMinus,
-  UserPlus,
-  XCircle,
-  CheckCircle2,
-  Clock,
-  ClipboardList,
-} from "lucide-react";
+import { UserMinus, UserPlus, CheckCircle2, Clock, ClipboardList } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
   VA_TASK_LABELS,
@@ -21,18 +13,11 @@ import { publicConfig } from "@/lib/config";
 import { daysSince } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
-const VA_TASK_TYPES: VaTaskType[] = [
-  "create_group",
-  "remove_community_access",
-  "restore_community_access",
-  "close_group",
-];
+const VA_TASK_TYPES: VaTaskType[] = ["remove_community_access", "restore_community_access"];
 
 const VA_TASK_ICONS: Record<VaTaskType, React.ReactNode> = {
-  create_group: <Users className="h-4 w-4" strokeWidth={1.75} />,
   remove_community_access: <UserMinus className="h-4 w-4" strokeWidth={1.75} />,
   restore_community_access: <UserPlus className="h-4 w-4" strokeWidth={1.75} />,
-  close_group: <XCircle className="h-4 w-4" strokeWidth={1.75} />,
 };
 
 type TaskRow = {
@@ -43,9 +28,9 @@ type TaskRow = {
 /**
  * VA workspace (guidebook item 17).
  * A focused landing view for the VA role: every open VA hand-off task across
- * all students, grouped by task type, with a one-tap "done" button. The VA can
- * open a student profile for context but the landing is the task board, not the
- * full command center.
+ * all students (remove or restore community group access), grouped by task
+ * type, with a one-tap "done" button. The VA can open a student profile for
+ * context but the landing is the task board, not the full command center.
  */
 export function VaWorkspace({ staffId }: { staffId?: string | undefined }) {
   const { state, completeVaTask } = useStore();
@@ -94,8 +79,8 @@ export function VaWorkspace({ staffId }: { staffId?: string | undefined }) {
             My Tasks
           </h1>
           <p className="mt-1.5 text-[15px] text-muted-foreground">
-            WhatsApp &amp; community hand-offs across all students. Complete each task in WhatsApp,
-            then mark it done here.
+            Community access hand-offs across all students. Complete each task in WhatsApp, then
+            mark it done here.
           </p>
         </div>
         <div className="flex items-center gap-2">

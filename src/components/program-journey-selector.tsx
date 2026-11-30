@@ -79,8 +79,8 @@ export function ProgramJourneySelector({ student, role }: { student: Student; ro
       <div className="mb-4 grid grid-cols-3 gap-2 text-[13px]">
         <AccessChip
           icon={<MessageCircle className="h-3.5 w-3.5" strokeWidth={1.75} />}
-          label="Private group"
-          open={effect.groupOpen}
+          label="Portal chat"
+          open={effect.chatOpen}
         />
         <AccessChip
           icon={<Users className="h-3.5 w-3.5" strokeWidth={1.75} />}
@@ -128,9 +128,9 @@ export function ProgramJourneySelector({ student, role }: { student: Student; ro
           <div className="mt-4 flex items-start gap-2 rounded-[8px] border border-border bg-secondary/40 p-3 text-[12px] text-muted-foreground">
             <ShieldAlert className="mt-0.5 h-4 w-4 flex-none" strokeWidth={1.75} />
             <span>
-              The graduation closure message and group-closure task are only available when the
-              status is <strong className="text-foreground">Graduated</strong>. The student
-              continues to receive support until then.
+              The graduation closure message is only available when the status is{" "}
+              <strong className="text-foreground">Graduated</strong>. The student continues to
+              receive support until then.
             </span>
           </div>
         )}

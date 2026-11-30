@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, Users, UserMinus, UserPlus, XCircle, Clock } from "lucide-react";
+import { CheckCircle2, UserMinus, UserPlus, Users, Clock } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
   VA_TASK_LABELS,
@@ -12,28 +12,21 @@ import type { AuthRole } from "@/lib/auth";
 import { daysSince } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
-const VA_TASK_TYPES: VaTaskType[] = [
-  "create_group",
-  "remove_community_access",
-  "restore_community_access",
-  "close_group",
-];
+const VA_TASK_TYPES: VaTaskType[] = ["remove_community_access", "restore_community_access"];
 
 const VA_TASK_ICONS: Record<VaTaskType, React.ReactNode> = {
-  create_group: <Users className="h-4 w-4" strokeWidth={1.75} />,
   remove_community_access: <UserMinus className="h-4 w-4" strokeWidth={1.75} />,
   restore_community_access: <UserPlus className="h-4 w-4" strokeWidth={1.75} />,
-  close_group: <XCircle className="h-4 w-4" strokeWidth={1.75} />,
 };
 
 /**
  * VA task board (guidebook item 17).
- * Hand-offs for the VA: create the private WhatsApp group, remove or restore
- * community access, close the group. Each task links to the student, shows
- * who requested it, and records when it was completed.
+ * Hand-offs for the VA: remove or restore community group access.
+ * Private WhatsApp groups are retired — student conversations happen in the
+ * in-portal chat now. Tasks are stored as JSONB on the student.
  *
  * CSMs and leadership create tasks; the VA (or any internal role) marks them
- * done. Tasks are stored as JSONB on the student.
+ * done.
  */
 export function VaTaskBoard({
   student,
@@ -52,7 +45,7 @@ export function VaTaskBoard({
   const doneTasks = tasks.filter((t) => t.status === "done");
   const [creating, setCreating] = useState(false);
   const [note, setNote] = useState("");
-  const [selectedType, setSelectedType] = useState<VaTaskType>("create_group");
+  const [selectedType, setSelectedType] = useState<VaTaskType>("remove_community_access");
 
   const canCreate = role === "csm" || role === "leadership";
 
@@ -68,11 +61,11 @@ export function VaTaskBoard({
     <div className="rounded-[14px] border border-border bg-card p-6">
       <div className="section-label mb-1">VA task board</div>
       <h2 className="font-display text-[18px] font-bold leading-tight text-foreground">
-        WhatsApp & community hand-offs
+        Community access hand-offs
       </h2>
       <p className="mt-1 text-[13px] text-muted-foreground">
-        Tasks for the VA to set up or change the student's private WhatsApp group and community
-        access. The VA completes these in WhatsApp — the system tracks them here.
+        Tasks for the VA to remove or restore the student's community group access. The VA completes
+        these in WhatsApp — the system tracks them here.
       </p>
 
       {canCreate && (

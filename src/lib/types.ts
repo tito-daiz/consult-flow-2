@@ -148,8 +148,7 @@ export const PROGRAM_STATUS_EFFECTS: Record<ProgramStatus, ProgramStatusEffect> 
     chatOpen: true,
     communityAccess: false,
     portalAccess: true,
-    description:
-      "Paused for payment. Portal chat stays open; community access removed by the VA.",
+    description: "Paused for payment. Portal chat stays open; community access removed by the VA.",
   },
   graduated: {
     chatOpen: false,
@@ -607,8 +606,7 @@ export interface Milestone {
 /** The kind of VA hand-off task (guidebook item 17).
  *  Private WhatsApp groups are retired — student conversations happen in
  *  the in-portal chat now. Only community-group access tasks remain. */
-export type VaTaskType =
-  "remove_community_access" | "restore_community_access";
+export type VaTaskType = "remove_community_access" | "restore_community_access";
 
 export const VA_TASK_LABELS: Record<VaTaskType, string> = {
   remove_community_access: "Remove community access",
