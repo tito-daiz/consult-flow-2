@@ -12,7 +12,12 @@ import type {
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
 import { slotToIso } from "./demo-store";
-import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applySetProgramStatus } from "./pause-store";
+import {
+  applyRequestPause,
+  applyDecidePauseRequest,
+  applyCompleteOnboarding,
+  applySetProgramStatus,
+} from "./pause-store";
 import { applyAddWin } from "./level3-store";
 
 /**

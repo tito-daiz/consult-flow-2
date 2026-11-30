@@ -46,7 +46,10 @@ export function ConfigHealthPanel() {
         {items.map((item) => (
           <div key={item.key} className="flex items-start gap-3 py-3">
             {item.status === "set" ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" strokeWidth={1.75} />
+              <CheckCircle2
+                className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+                strokeWidth={1.75}
+              />
             ) : item.status === "missing" ? (
               <XCircle
                 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
@@ -62,12 +65,9 @@ export function ConfigHealthPanel() {
               <div className="flex items-center gap-2">
                 <span className="text-[14px] font-semibold text-foreground">{item.label}</span>
                 <span
- className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                  className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                   style={{
-                    backgroundColor:
-                      item.status === "set"
-                        ? "var(--accent)"
-                        : "var(--secondary)",
+                    backgroundColor: item.status === "set" ? "var(--accent)" : "var(--secondary)",
                     color: "var(--foreground)",
                   }}
                 >

@@ -61,6 +61,7 @@ interface StudentRow {
   program_status: string;
   paused_until: string | null;
   paused_at: string | null;
+  updated_at: string | null;
   onboarded: boolean | null;
   ghl_contact_id: string | null;
   onboarding_status: string | null;
@@ -485,6 +486,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     interventions: ((interventions.data ?? []) as InterventionRow[]).map(mapIntervention),
     feedbackRatings: ((ratings.data ?? []) as FeedbackRow[]).map(mapFeedback),
     wins: ((wins.data ?? []) as WinRow[]).map(mapWin),
+    updatedAt: row.updated_at ?? undefined,
   });
 }
 

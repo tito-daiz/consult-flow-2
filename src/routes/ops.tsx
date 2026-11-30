@@ -1,32 +1,20 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { useAuth } from "@/lib/auth";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/ops")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw redirect({ to: "/auth" });
+    return { user: data.user };
+  },
   component: OpsLayout,
 });
 
 /**
- * Layout for all /ops routes. Owns the staff-only auth gate and renders
- * <Outlet /> so nested pages (/ops and /ops/student/$id) can mount.
+ * Layout for all /ops routes. The auth gate runs in beforeLoad (client-side,
+ * ssr: false) so unauthenticated users are redirected before the page renders.
  */
 function OpsLayout() {
-  const { user, ready } = useAuth();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!ready) return;
-    if (!user) void navigate({ to: "/auth" });
-    else if (user.role === "student") void navigate({ to: "/portal" });
-  }, [user, ready, navigate]);
-
-  if (!ready || !user || user.role === "student") {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center text-muted-foreground">
-        Loading…
-      </div>
-    );
-  }
-
   return <Outlet />;
 }

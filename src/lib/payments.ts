@@ -118,12 +118,10 @@ export function mutateDecidePaymentEscalation(
   };
 
   if (decision === "approved") {
-    // Pause for payment — private group stays open, community access removed.
-    updated = {
-      ...updated,
-      programStatus: "paused_payment",
-      pausedUntil: undefined, // open-ended until payment confirmed
-    };
+    // Pause for payment via applySetProgramStatus so pausedAt is recorded.
+    // This ensures reactivation shifts weekStartedDate by the actual pause
+    // duration. Open-ended until payment is confirmed (no pausedUntil).
+    updated = applySetProgramStatus(updated, "paused_payment");
     // Create a VA task to remove community access (reuse the vaTasks array).
     const vaTasks = updated.vaTasks ?? [];
     updated = {

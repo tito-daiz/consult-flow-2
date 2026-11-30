@@ -26,6 +26,7 @@ import { HeadCoachDashboard } from "@/components/head-coach-dashboard";
 import { WeeklySummary } from "@/components/weekly-summary";
 import { CsmScorecardPanel } from "@/components/csm-scorecard-panel";
 import { CoachEvaluationsPanel } from "@/components/coach-evaluations-panel";
+import { ConfigHealthPanel } from "@/components/config-health-panel";
 import { MorningSweepPanel } from "@/components/morning-sweep-panel";
 import { studentsByCoach, studentsByCsm } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
@@ -231,6 +232,9 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
       {tab === "head-csm" && <HeadCsmDashboard students={scopedStudents} staff={state.staff} />}
       {tab === "head-coach" && <HeadCoachDashboard students={scopedStudents} staff={state.staff} />}
       {tab === "weekly" && <WeeklySummary students={scopedStudents} staff={state.staff} />}
+
+      {/* Configuration health panel — leadership only (F). */}
+      {isOpsLeadership && <ConfigHealthPanel />}
 
       {showOnboard && (
         <OnboardingModal

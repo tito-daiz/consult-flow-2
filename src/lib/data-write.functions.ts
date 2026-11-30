@@ -52,15 +52,13 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         senderRole: string;
         senderName: string;
       };
-      const { error: msgErr } = await context.supabase
-        .from("student_messages")
-        .insert({
-          student_id: data.studentId,
-          text: msgP.text.trim(),
-          sender_id: msgP.senderId,
-          sender_role: msgP.senderRole,
-          sender_name: msgP.senderName,
-        });
+      const { error: msgErr } = await context.supabase.from("student_messages").insert({
+        student_id: data.studentId,
+        text: msgP.text.trim(),
+        sender_id: msgP.senderId,
+        sender_role: msgP.senderRole,
+        sender_name: msgP.senderName,
+      });
       if (msgErr) throw new Error(`message insert: ${msgErr.message}`);
 
       // Fire CRM notification (notice + link only, never the message text).

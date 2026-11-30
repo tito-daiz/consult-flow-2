@@ -248,28 +248,34 @@ export function PortalDashboard({ studentId }: { studentId: string }) {
               </Link>
             </div>
 
-            {/* WhatsApp */}
-            <a
-              href={student.whatsappLink}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
-            >
-              <MessageCircle
-                className="h-[20px] w-[20px] shrink-0 text-foreground"
-                strokeWidth={1.75}
-              />
-              <div className="flex-1">
-                <div className="text-[15px] font-semibold text-foreground">
-                  {t("dash.whatsappGroup")}
-                </div>
-                <div className="text-[13px] text-muted-foreground">{t("dash.privateChannel")}</div>
-              </div>
-              <ChevronRight
-                className="h-[18px] w-[18px] text-muted-foreground"
-                strokeWidth={1.75}
-              />
-            </a>
+            {/* WhatsApp — hidden when the link is empty or a placeholder (F). */}
+            {student.whatsappLink &&
+              student.whatsappLink !== "https://chat.whatsapp.com/demo-group-link" &&
+              !student.whatsappLink.startsWith("https://wa.me/1555") && (
+                <a
+                  href={student.whatsappLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
+                >
+                  <MessageCircle
+                    className="h-[20px] w-[20px] shrink-0 text-foreground"
+                    strokeWidth={1.75}
+                  />
+                  <div className="flex-1">
+                    <div className="text-[15px] font-semibold text-foreground">
+                      {t("dash.whatsappGroup")}
+                    </div>
+                    <div className="text-[13px] text-muted-foreground">
+                      {t("dash.privateChannel")}
+                    </div>
+                  </div>
+                  <ChevronRight
+                    className="h-[18px] w-[18px] text-muted-foreground"
+                    strokeWidth={1.75}
+                  />
+                </a>
+              )}
 
             {/* Level 3: Playbook link */}
             <Link
