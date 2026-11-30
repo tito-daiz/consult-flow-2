@@ -96,6 +96,10 @@ to the staff team in plain language:
   "Onboard student" button). Do not rely on the CRM automation webhook
   yet — it's wired but the team should verify it end-to-end before
   trusting it.
+- **The email must exactly match the student's CRM contact email**
+  (same spelling, same case). The CRM uses this email to identify the
+  right contact for welcome and set-password messages. If it doesn't
+  match, the student won't receive their login link.
 - When you onboard a student, the portal creates their account, assigns
   the coach and CSM, sets Week 1 to the next Monday, and fires the
   welcome + set-password events to the CRM. The CRM sends the email and

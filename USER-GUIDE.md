@@ -491,9 +491,10 @@ See all students organized by pipeline stage (Onboarded → Week 1 → ... → W
 
 ---
 
-### Sync log (when CRM is connected)
+### Sync log
 
-A log showing what data was sent to the CRM, what failed, and what was retried. Use this to troubleshoot sync issues.
+The sync log is **not built yet** (coming later). For the pilot, check
+the CRM event log directly to verify events are firing.
 
 ---
 
@@ -563,6 +564,15 @@ When you log in as a VA, you land on the VA workspace — a focused task board, 
 
 ## 6. Quick Reference: What Each Role Can and Cannot Do
 
+> **How role gates work in the app:** The Head Coach is treated as a
+> coach (sees coach tools, can give feedback). The Head of CSMs is
+> treated as a CSM (sees CSM tools, can create interventions). Both
+> heads additionally get head-specific panels (reassign, homework
+> review, comments). The Head Coach does **not** get CSM tools — they
+> cannot approve pauses, unlock homework, pause programs, or create
+> interventions. The Head of CSMs does **not** get coach tools — they
+> cannot give homework feedback or log session notes.
+
 | Action | Student | Coach | CSM | Head of CSMs | Head Coach | VA | Ops Lead |
 |--------|---------|-------|-----|---------------|------------|----|----------|
 | View their own portal | ✅ | — | — | — | — | — | — |
@@ -570,26 +580,26 @@ When you log in as a VA, you land on the VA workspace — a focused task board, 
 | Book a coaching call | ✅ | — | — | — | — | — | — |
 | Book a support call | ✅ | — | — | — | — | — | — |
 | Submit homework | ✅ | — | — | — | — | — | — |
-| Give homework feedback | — | ✅ | — | — | — | — | — |
-| Log session notes | — | ✅ | — | — | — | — | — |
-| Write shared call summary | — | ✅ | — | — | — | — | — |
-| Flag a student (concern) | — | ✅ | — | — | — | — | — |
+| Give homework feedback | — | ✅ | — | — | ✅ | — | — |
+| Log session notes | — | ✅ | — | — | ✅ | — | — |
+| Write shared call summary | — | ✅ | — | — | ✅ | — | — |
+| Flag a student (concern) | — | ✅ | — | — | ✅ | — | — |
 | Resolve a coach flag | — | — | ✅ | ✅ | ✅ | — | ✅ |
 | See health status | — | ✅ (limited) | ✅ | ✅ (CSM team) | ✅ (coach team) | — | ✅ |
 | See check-in scores | — | ✅ | ✅ | ✅ | ✅ | — | ✅ |
 | See coach evaluations | — | — | — | — | ✅ | — | ✅ |
-| Create an intervention | — | — | ✅ | — | — | — | ✅ |
-| Approve a pause | — | — | ✅ | ✅ | ✅ | — | ✅ |
-| Manually unlock homework | — | — | ✅ | ✅ | ✅ | — | ✅ |
-| Pause a program | — | — | ✅ | ✅ | ✅ | — | ✅ |
+| Create an intervention | — | — | ✅ | ✅ | — | — | ✅ |
+| Approve a pause | — | — | ✅ | ✅ | — | — | ✅ |
+| Manually unlock homework | — | — | ✅ | ✅ | — | — | ✅ |
+| Pause a program | — | — | ✅ | ✅ | — | — | ✅ |
 | Reassign students (own team) | — | — | — | ✅ | ✅ | — | ✅ |
 | Add comments on work/records | — | — | — | ✅ | ✅ | — | ✅ |
+| Approve and edit homework reviews | — | — | — | ✅ | ✅ | — | — |
 | Complete VA tasks | — | — | — | — | — | ✅ | — |
 | Onboard a student | — | — | — | — | — | — | ✅ |
 | Assign/reassign coach or CSM | — | — | — | — | — | — | ✅ |
 | Edit curriculum content | — | — | — | — | — | — | ✅ |
 | View all students | — | own roster | own students | CSM team | coach team | — | ✅ all |
-| View sync log | — | — | — | — | — | — | ✅ |
 
 ---
 

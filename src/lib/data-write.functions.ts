@@ -67,7 +67,7 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       const portalBase = (publicConfig.portalLoginUrl || "/auth").replace(/\/auth$/, "");
       await trackEvent(
         isFromStudent ? "new_message_for_staff" : "new_message_for_student",
-        contact,
+        { ...contact, contactId: newStudent.ghlContactId ?? undefined },
         {
           student_name: newStudent.name,
           from_name: msgP.senderName,
@@ -135,11 +135,15 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     if (m === "addCoachFeedback") {
       // Coach submitted feedback on homework → notify the student
       const week = (data.params as Record<string, unknown>)["week"] as number;
-      await trackEvent("feedback_ready", contact, {
-        week: String(week),
-        student_name: newStudent.name,
-        portal_url: `${portalBase}/portal/week/${week}`,
-      });
+      await trackEvent(
+        "feedback_ready",
+        { ...contact, contactId: newStudent.ghlContactId ?? undefined },
+        {
+          week: String(week),
+          student_name: newStudent.name,
+          portal_url: `${portalBase}/portal/week/${week}`,
+        },
+      );
     }
 
     if (m === "bookCoachingCall") {
@@ -160,7 +164,9 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         dueDate = due.toISOString();
       }
 
-      await trackEvent("homework_due_reminder", contact, {
+      const contactWithId = { ...contact, contactId: newStudent.ghlContactId ?? undefined };
+
+      await trackEvent("homework_due_reminder", contactWithId, {
         week: String(week),
         next_week: String(week + 1),
         student_name: newStudent.name,
@@ -168,7 +174,7 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         due_date: dueDate,
       });
       if (booked) {
-        await trackEvent("call_booked", contact, {
+        await trackEvent("call_booked", contactWithId, {
           call_type: "coaching",
           week: String(week),
           slot: booked.slot,
@@ -185,12 +191,16 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const call = newStudent.csmCalls?.[week];
       if (call) {
-        await trackEvent("call_booked", contact, {
-          call_type: "csm",
-          week: String(week),
-          slot: call.slot ?? "",
-          student_name: newStudent.name,
-        });
+        await trackEvent(
+          "call_booked",
+          { ...contact, contactId: newStudent.ghlContactId ?? undefined },
+          {
+            call_type: "csm",
+            week: String(week),
+            slot: call.slot ?? "",
+            student_name: newStudent.name,
+          },
+        );
       }
     }
 

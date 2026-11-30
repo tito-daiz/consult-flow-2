@@ -6,7 +6,7 @@ import { serverConfig } from "./config";
 
 export async function trackEvent(
   eventKey: string,
-  contact: { email?: string; name?: string; phone?: string },
+  contact: { email?: string; name?: string; phone?: string; contactId?: string | null | undefined },
   fields: Record<string, string> = {},
 ): Promise<void> {
   const { locationId, trackingId, trackingEndpoint } = serverConfig();

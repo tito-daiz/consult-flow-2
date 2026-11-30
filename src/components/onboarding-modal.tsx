@@ -222,6 +222,14 @@ export function OnboardingModal({
             />
           </Field>
 
+          <div className="rounded-[8px] border border-border bg-secondary/50 px-4 py-3 text-[13px] text-muted-foreground">
+            <strong className="text-foreground">Important:</strong> The email must{" "}
+            <strong>exactly match</strong> the student's CRM contact email (same spelling, same
+            case). The CRM uses this email to identify the right contact for welcome and
+            set-password messages. If the email doesn't match, the student won't receive their login
+            link.
+          </div>
+
           {error && (
             <p className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
               {error}

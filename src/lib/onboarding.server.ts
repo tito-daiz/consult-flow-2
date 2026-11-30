@@ -60,44 +60,44 @@ export async function runOnboardFromGhl(
   // Real enrolment from the CRM webhook — never a test account.
   const newId = await insertStudentRow(admin, student, uid, false);
 
-  // CRM events
-  await trackEvent(
-    "student_onboarded",
-    { email: student.email, name: student.name, phone: student.phone },
-    { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
-  );
+  // CRM events — include the GHL contact ID whenever we have it so the CRM
+  // workflow can identify the exact contact (email is the fallback key).
+  const contactObj = {
+    email: student.email,
+    name: student.name,
+    phone: student.phone,
+    contactId: student.ghlContactId ?? undefined,
+  };
+
+  await trackEvent("student_onboarded", contactObj, {
+    program: student.program,
+    coachId: coachId ?? "",
+    csmId,
+    week: "1",
+  });
   if (coachId) {
-    await trackEvent(
-      "portal_sync_back",
-      { email: student.email, name: student.name },
-      {
-        assigned_coach: coachId,
-        program_start_date: student.startDate,
-        portal_status: "account_created",
-        tag: "portal-created",
-      },
-    );
+    await trackEvent("portal_sync_back", contactObj, {
+      assigned_coach: coachId,
+      program_start_date: student.startDate,
+      portal_status: "account_created",
+      tag: "portal-created",
+    });
   } else {
-    await trackEvent("onboarding_no_coach", { email: student.email }, { reason: reason ?? "" });
+    await trackEvent("onboarding_no_coach", contactObj, { reason: reason ?? "" });
   }
 
   // Fire welcome + set-password events → CRM workflow sends welcome email
   // and WhatsApp with the recovery link (never the password itself).
-  await trackEvent(
-    "student_welcome",
-    { email: student.email, name: student.name, phone: student.phone },
-    {
-      portal_login_url: publicConfig.portalLoginUrl || "/auth",
-      coach_name: coachId ? (allStaff.find((x) => x.id === coachId)?.name ?? "") : "",
-      csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
-    },
-  );
+  await trackEvent("student_welcome", contactObj, {
+    portal_login_url: publicConfig.portalLoginUrl || "/auth",
+    coach_name: coachId ? (allStaff.find((x) => x.id === coachId)?.name ?? "") : "",
+    csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
+  });
   if (resetLink) {
-    await trackEvent(
-      "student_set_password",
-      { email: student.email, name: student.name, phone: student.phone },
-      { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
-    );
+    await trackEvent("student_set_password", contactObj, {
+      set_password_url: resetLink,
+      portal_login_url: publicConfig.portalLoginUrl || "/auth",
+    });
   }
   await admin.from("students").update({ onboarding_status: "welcome_sent" }).eq("id", newId);
 
