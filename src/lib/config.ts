@@ -157,8 +157,11 @@ export const publicConfig = {
   /** Whether the payment booking gate is active (audit item A4). When true,
    *  a student cannot book the next coaching session if a payment is failed
    *  or an instalment is 7+ days overdue (the guidebook's Day-7 escalation
-   *  threshold). Set VITE_PAYMENT_BOOKING_GATE=false to disable entirely. */
-  paymentBookingGate: optionalEnv("VITE_PAYMENT_BOOKING_GATE", "true") === "true",
+   *  threshold). Set VITE_PAYMENT_BOOKING_GATE=false to disable entirely.
+   *  Default OFF for the pilot (instalments aren't mirrored yet). When the
+   *  gate is ON, it should block only after the Head of CSMs has approved a
+   *  payment pause (status paused_payment), not automatically at Day 7. */
+  paymentBookingGate: optionalEnv("VITE_PAYMENT_BOOKING_GATE", "false") === "true",
 
   /** Multi-program support (audit item A23): a comma-separated list of
    *  program keys with display names, e.g.

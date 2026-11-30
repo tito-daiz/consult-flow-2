@@ -32,21 +32,91 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ context, data }) => {
-    const oldStudent = await fetchStudent(context.supabase, data.studentId);
+    let oldStudent = await fetchStudent(context.supabase, data.studentId);
     if (!oldStudent) throw new Error("Student not found");
-    const newStudent = applyMutation(oldStudent, data.mutation, data.params);
-    await persistStudentDiff(context.supabase, oldStudent, newStudent);
+    let newStudent = applyMutation(oldStudent, data.mutation, data.params);
 
-    // Fire CRM notification events for mutations that require student-facing
-    // notifications. The CRM workflow listens for these event keys and sends
-    // the email / WhatsApp message. The app never sends messages directly —
-    // it only fires the event so the CRM workflow can act on it.
     const contact = {
       email: newStudent.email,
       name: newStudent.name,
       phone: newStudent.phone,
     };
     const m = data.mutation;
+
+    // ---- Messages go to their own table (atomic INSERT, no overwrite risk).
+    //     The legacy JSONB messages array is NOT written. (Stage 2-C)
+    if (m === "sendMessage") {
+      const msgP = (data.params as Record<string, unknown>)["message"] as {
+        text: string;
+        senderId: string;
+        senderRole: string;
+        senderName: string;
+      };
+      const { error: msgErr } = await context.supabase
+        .from("student_messages")
+        .insert({
+          student_id: data.studentId,
+          text: msgP.text.trim(),
+          sender_id: msgP.senderId,
+          sender_role: msgP.senderRole,
+          sender_name: msgP.senderName,
+        });
+      if (msgErr) throw new Error(`message insert: ${msgErr.message}`);
+
+      // Fire CRM notification (notice + link only, never the message text).
+      const isFromStudent = msgP.senderRole === "student";
+      await trackEvent(
+        isFromStudent ? "new_message_for_staff" : "new_message_for_student",
+        contact,
+        {
+          student_name: newStudent.name,
+          from_name: msgP.senderName,
+          portal_url: publicConfig.portalLoginUrl || "/auth",
+        },
+      );
+
+      // Update lastActivityDate (skip the full JSONB diff — messages are in
+      // their own table and persistStudentDiff no longer writes the messages
+      // JSONB column).
+      await context.supabase
+        .from("students")
+        .update({ last_activity_date: new Date().toISOString() })
+        .eq("id", data.studentId);
+
+      return newStudent as Student;
+    }
+
+    // ---- Persist with optimistic concurrency (Stage 2-C). If the row was
+    //      modified since we loaded it (updated_at mismatch), re-fetch +
+    //      re-apply + retry (max 3 attempts). This prevents two concurrent
+    //      writes to the same student row from silently overwriting each
+    //      other's JSONB changes.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (oldStudent.updatedAt) {
+        const { data: curRow } = await context.supabase
+          .from("students")
+          .select("updated_at")
+          .eq("id", data.studentId)
+          .maybeSingle();
+        const curUpdatedAt = (curRow as { updated_at?: string } | null)?.updated_at;
+        if (curUpdatedAt && curUpdatedAt !== oldStudent.updatedAt) {
+          // Concurrent modification — re-fetch and re-apply the mutation.
+          const fresh = await fetchStudent(context.supabase, data.studentId);
+          if (!fresh) throw new Error("Student not found on retry");
+          oldStudent = fresh;
+          newStudent = applyMutation(fresh, data.mutation, data.params);
+          continue; // retry the version check
+        }
+      }
+      await persistStudentDiff(context.supabase, oldStudent, newStudent);
+      break;
+    }
+
+    // ---- Fire CRM notification events for mutations that require
+    //      student-facing notifications. The CRM workflow listens for these
+    //      event keys and sends the email / WhatsApp message. The app never
+    //      sends messages directly — it only fires the event so the CRM
+    //      workflow can act on it.
 
     if (m === "addCoachFeedback") {
       // Coach submitted feedback on homework → notify the student
@@ -59,19 +129,36 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     }
 
     if (m === "bookCoachingCall") {
-      // Coaching call booked → fire homework-due reminder + call reminder.
+      // Coaching call booked → fire homework-due reminder + booking confirmation.
       // The CRM workflow schedules a reminder for the homework that's due
-      // before the next session, and a call reminder with the slot + link.
+      // the day before the next session. call_booked is a booking
+      // confirmation only — calendar reminders are handled by the CRM's
+      // built-in calendar notifications (no duplicate reminders).
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const booked = newStudent.bookedCall;
+
+      // Compute the homework due date: the day before the coaching call.
+      let dueDate = "";
+      if (booked?.slot) {
+        try {
+          const { slotToIso } = await import("./demo-store");
+          const callIso = slotToIso(booked.slot);
+          const due = new Date(new Date(callIso).getTime() - 86_400_000);
+          dueDate = due.toISOString();
+        } catch {
+          // slot parsing failed — CRM can use the calendar event start time
+        }
+      }
+
       await trackEvent("homework_due_reminder", contact, {
         week: String(week),
         next_week: String(week + 1),
         student_name: newStudent.name,
         portal_url: publicConfig.portalLoginUrl || "/auth",
+        due_date: dueDate,
       });
       if (booked) {
-        await trackEvent("call_reminder", contact, {
+        await trackEvent("call_booked", contact, {
           call_type: "coaching",
           week: String(week),
           slot: booked.slot,
@@ -82,11 +169,13 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     }
 
     if (m === "bookCsmCall") {
-      // CSM call booked → fire a call reminder with the slot
+      // CSM call booked → fire a booking confirmation.
+      // Calendar reminders are handled by the CRM's built-in calendar
+      // notifications — call_booked is a confirmation only (no duplicate).
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const call = newStudent.csmCalls?.[week];
       if (call) {
-        await trackEvent("call_reminder", contact, {
+        await trackEvent("call_booked", contact, {
           call_type: "csm",
           week: String(week),
           slot: call.slot ?? "",

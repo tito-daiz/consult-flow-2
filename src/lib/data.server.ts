@@ -21,6 +21,7 @@ import type {
   ReviewStatus,
   OnboardingStatus,
 } from "./types";
+import type { Message } from "./message-types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SupaClient = any;
@@ -152,6 +153,16 @@ interface TimeRequestRow {
   resolved_at: string | null;
 }
 
+interface StudentMessageRow {
+  id: string;
+  student_id: string;
+  text: string;
+  sender_id: string;
+  sender_role: string;
+  sender_name: string;
+  at: string;
+}
+
 interface StaffRow {
   id: string;
   app_id: string | null;
@@ -239,6 +250,17 @@ function mapFeedback(r: FeedbackRow): FeedbackEntry {
 
 function mapWin(r: WinRow): Win {
   return { id: r.id, week: r.week, text: r.text, at: r.at };
+}
+
+function mapMessage(r: StudentMessageRow): Message {
+  return {
+    id: r.id,
+    text: r.text,
+    senderId: r.sender_id,
+    senderRole: r.sender_role as Message["senderRole"],
+    senderName: r.sender_name,
+    at: r.at,
+  };
 }
 
 function mapTimeRequest(r: TimeRequestRow | null): TimeRequest | null {
@@ -354,7 +376,7 @@ export async function fetchStudentByUserId(
 async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Student> {
   const id = row.id;
 
-  const [hw, notes, interventions, ratings, wins, tr] = await Promise.all([
+  const [hw, notes, interventions, ratings, wins, tr, msgs] = await Promise.all([
     supa.from("homework").select("*").eq("student_id", id).order("week"),
     supa.from("session_notes").select("*").eq("student_id", id).order("at"),
     supa.from("interventions").select("*").eq("student_id", id).order("at"),
@@ -367,6 +389,9 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
       .order("requested_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    // Messages: read from the student_messages table (one row per message),
+    // the atomic source of truth (Stage 2-C). Not the legacy JSONB array.
+    supa.from("student_messages").select("*").eq("student_id", id).order("at"),
   ]);
 
   const homework: Record<number, HomeworkSubmission> = {};
@@ -443,8 +468,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     groupSessions:
       ((row as unknown as Record<string, unknown>)["group_sessions"] as Student["groupSessions"]) ??
       undefined,
-    messages:
-      ((row as unknown as Record<string, unknown>)["messages"] as Student["messages"]) ?? undefined,
+    messages: ((msgs.data ?? []) as StudentMessageRow[]).map(mapMessage),
     headFlags:
       ((row as unknown as Record<string, unknown>)["head_flags"] as Student["headFlags"]) ??
       undefined,

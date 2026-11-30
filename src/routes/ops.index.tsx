@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { OpsDashboard } from "@/components/ops-dashboard";
 
@@ -19,6 +20,13 @@ export const Route = createFileRoute("/ops/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  // Server-side route protection: redirect to /auth before the page renders
+  // if there is no session. The client-side check in the component is a
+  // fallback (Stage 2-D).
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw redirect({ to: "/auth" });
+  },
   component: OpsIndex,
 });
 

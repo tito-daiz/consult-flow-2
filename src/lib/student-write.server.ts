@@ -12,6 +12,11 @@ type SupaClient = any;
  * Updates the students row (scalar + JSONB fields), upserts homework rows,
  * inserts new session notes / interventions / feedback ratings / wins,
  * and inserts/resolves time requests.
+ *
+ * NOTE: messages are NOT written here — they go to the student_messages
+ * table (atomic INSERT, one row per message) from the sendMessage handler
+ * in data-write.functions.ts. The legacy JSONB `messages` column is not
+ * written (Stage 2-C).
  */
 export async function persistStudentDiff(
   supa: SupaClient,
@@ -65,7 +70,7 @@ export async function persistStudentDiff(
     consent_growth: newStudent.consentGrowth ?? null,
     group_sessions: newStudent.groupSessions ?? null,
     refund_cases: newStudent.refundCases ?? null,
-    messages: newStudent.messages ?? null,
+    // messages: deliberately omitted — now in student_messages table.
     head_flags: newStudent.headFlags ?? null,
     comments: newStudent.comments ?? null,
     program_key: newStudent.programKey ?? null,
@@ -248,7 +253,7 @@ export async function insertStudentRow(
       offboarding_checklist: student.offboardingChecklist ?? null,
       consent_growth: student.consentGrowth ?? null,
       group_sessions: student.groupSessions ?? null,
-      messages: student.messages ?? null,
+      // messages: omitted — now in student_messages table.
       head_flags: student.headFlags ?? null,
       comments: student.comments ?? null,
       is_test: isTest,

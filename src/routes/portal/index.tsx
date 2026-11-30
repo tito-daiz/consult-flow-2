@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Compass } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 import { PortalDashboard } from "@/components/portal-dashboard";
@@ -15,6 +16,13 @@ export const Route = createFileRoute("/portal/")({
       },
     ],
   }),
+  // Server-side route protection: redirect to /auth before the page renders
+  // if there is no session. The client-side check in the component is a
+  // fallback (Stage 2-D).
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw redirect({ to: "/auth" });
+  },
   component: PortalIndex,
 });
 
