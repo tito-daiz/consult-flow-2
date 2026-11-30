@@ -27,6 +27,12 @@ A simple, plain-language guide for everyone using the portal: students, coaches,
 2. Enter your email and password.
 3. Click **Sign in**.
 
+### Arabic / English
+
+The portal works in both Arabic and English. Use the **language switch** in
+the top navigation to switch anytime — your choice is remembered the next
+time you log in.
+
 You will be sent to the right place based on your role:
 - **Students** go to the student portal.
 - **Coaches, CSMs, Head of CSMs, Head Coaches, VAs, and Ops Leads** go to the operations workspace.
@@ -34,6 +40,13 @@ You will be sent to the right place based on your role:
 ### If you forgot your password
 
 Contact your operations lead. They can reset your account.
+
+### The set-password link (new students)
+
+When you're first enrolled, the program sends you a **set-password link** by
+email and WhatsApp. Click it to set your own password — nobody knows it, not
+even your coach or CSM. Once set, use it to log in. If you can't find the
+link, ask your operations lead to resend it.
 
 ### First time logging in
 
@@ -143,7 +156,7 @@ If something good happened this week, click "Share a win" and type it. Your coac
 Once your coach reviews your homework, their feedback appears right on the week page. You'll see a "Feedback ready" note and the feedback itself.
 
 **8. From your call with [Coach]**
-After your coaching call, your coach may write a short summary with up to 3 action items. This appears near the coaching call section so you always know what you agreed on.
+After your coaching call, your coach may write a short summary with up to 3 action items. This appears near the coaching call section so you always know what you agreed on. If your coach added a **session recording link**, it appears above the summary so you can rewatch the call anytime.
 
 ---
 
@@ -168,6 +181,17 @@ Click **Support** to see:
 
 ---
 
+### The Payments page
+
+Click **Payments** to see your instalment schedule:
+- Each instalment, its amount, and its due date, with a status badge (Paid, Due, or Overdue).
+- **Bank transfer** details — the IBAN, account holder, bank name, and account number, with a QR code you can scan from your bank app to pay instantly.
+- **Tamara** — a pay-by-instalments option, shown when Tamara is set up for your program. If it's not showing, bank transfer is the only option right now.
+
+If you have a payment issue, your CSM will reach out. The portal does not block your booking during the pilot — your CSM tracks payments separately.
+
+---
+
 ### The Playbook page
 
 Click **Playbook** to see all your homework and feedback in one place — every week, what you submitted, and what your coach said. It's your personal record of the whole program.
@@ -180,10 +204,14 @@ If you're more than 10 days into a week without finishing, the home page message
 
 ### Pausing your program
 
-If you need to pause (illness, travel, etc.), contact your CSM. They can pause your program until a specific date. While paused:
+If you need to pause (illness, travel, etc.), you can request a pause from the **Account** page, or contact your CSM. The Account page has a pause-request card where you set a resume date and a short reason. Your CSM approves it.
+
+While paused:
 - Your work is saved.
 - You won't get reminders.
 - Your home page will say "Your program is paused until [date]."
+
+When you're reactivated, your current week's start date shifts forward by the number of days you were actually paused, so you don't lose any time.
 
 ---
 
@@ -295,7 +323,13 @@ CSM name and email, plus any open coach flag and its status.
 
 ### Flagging a concern
 
-If a student is struggling, you can flag them for the CSM. The CSM sees this in their Today queue as a high-priority item. You cannot resolve your own flags — the CSM handles that. You can also flag a student to your Head Coach (Hammad) with a reason and a short note.
+There are two kinds of flags, each routed to a different person:
+
+1. **Flag a concern to [CSM first name] (Customer Success Manager)** — use this when a student is struggling and you want their CSM to intervene. The CSM sees it in their Today queue as a high-priority item. The CSM resolves it; you'll see the resolution note.
+
+2. **Escalate to the Head Coach** — use this when a concern needs your Head Coach's attention (a materials or content issue, a pattern across students, something the CSM can't fix). The Head Coach sees it on their dashboard and resolves it; your "Your flags" list on the student profile shows the status and the resolution note.
+
+You cannot resolve your own flags — the CSM or Head Coach handles that. The "Your flags" list on the student profile shows every flag you've raised, its status, and the resolution.
 
 ### Coach materials
 

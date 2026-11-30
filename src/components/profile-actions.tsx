@@ -472,7 +472,7 @@ export function CoachFlagBlock({
         className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <Flag className="h-4 w-4" strokeWidth={1.75} />
-        Flag a concern for the CSM
+        Flag a concern to {csmFirst} (Customer Success Manager)
       </button>
     );
   }

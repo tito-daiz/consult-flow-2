@@ -96,9 +96,10 @@ export const publicConfig = {
   checkinFormId: optionalEnv("VITE_CHECKIN_FORM_ID", ""),
 
   /** Level 3: results-tracking metric labels shown in the weekly check-in
-   *  and the trend display. Config-driven so they can change per program. */
-  resultsMetric1Label: optionalEnv("VITE_RESULTS_METRIC_1_LABEL", "Leads or conversations started"),
-  resultsMetric2Label: optionalEnv("VITE_RESULTS_METRIC_2_LABEL", "Sales calls booked"),
+   *  and the trend display. Config-driven so they can change per program.
+   *  Defaults reflect career outcomes, not leads. */
+  resultsMetric1Label: optionalEnv("VITE_RESULTS_METRIC_1_LABEL", "Applications sent"),
+  resultsMetric2Label: optionalEnv("VITE_RESULTS_METRIC_2_LABEL", "Interviews"),
 
   /** Pipeline stage for "Enrolled – Ready for onboarding" (the CRM
    *  workflow fires the webhook when a contact enters this stage). */

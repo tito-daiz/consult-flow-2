@@ -15,12 +15,12 @@ placeholder for each one.
 | # | Setting | Where to find it | Status |
 |---|---------|-------------------|--------|
 | 1 | `VITE_LOCATION_ID` | Your CRM sub-account → Settings → Location | ☐ |
-| 2 | `TRACKING_ID` | CRM → Settings → Tracking / Developer | ☐ |
+| 2 | `TRACKING_ID` ⚠️ **PILOT BLOCKER** | CRM → Settings → Tracking / Developer | ☐ |
 | 3 | `VITE_TRACKING_ENDPOINT` | `https://backend.leadconnectorhq.com/external-tracking/events` | ☐ |
 | 4 | `VITE_PORTAL_LOGIN_URL` | Your published portal domain + `/auth` (e.g. `https://portal.northouse.co/auth`) | ☐ |
 | 5 | `VITE_COACHING_CALENDAR_ID` | CRM → Calendars → the team coaching calendar | ☐ |
 | 6 | `VITE_ROUND_ROBIN_CALENDAR_ID` | CRM → Calendars → the Week 1 round-robin calendar | ☐ |
-| 7 | `VITE_CSM_CALENDARS` | `csm-1=ID1,csm-2=ID2` (per-CSM calendars) | ☐ |
+| 7 | `VITE_CSM_CALENDARS` ⚠️ **PILOT BLOCKER** | `csm-1=ID1,csm-2=ID2` (per-CSM calendars). Empty = CSM support calls book on the coaching calendar (collides with coaching). | ☐ |
 | 8 | `VITE_VIDEO_LINK_DOMAIN` | Your video domain (e.g. `meet.northouse.co`) | ☐ |
 | 9 | `VITE_RECORDING_PLATFORM` | `google` (auto-ingest) or `manual` (coach pastes) | ☐ |
 | 10 | `RECORDING_WEBHOOK_SECRET` | Generate a strong random secret; share with Google Workspace automation | ☐ |

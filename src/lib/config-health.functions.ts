@@ -86,7 +86,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
         "CSM Calendars",
         "client",
         env["VITE_CSM_CALENDARS"] ?? "",
-        "Per-CSM support-call calendars (csm-1=ID,csm-2=ID). Empty = falls back to coaching calendar.",
+        "Per-CSM support-call calendars. Empty = falls back to the coaching calendar — CSM support calls book on the coaching calendar. PILOT BLOCKER: set per-CSM calendars before go-live or CSM calls collide with coaching bookings.",
       ),
     );
     items.push(
@@ -197,7 +197,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
         "CRM Tracking ID",
         "server",
         trackingId,
-        "The publishable tracking identifier for CRM event submission.",
+        "PILOT BLOCKER: the publishable tracking ID for CRM event submission. Without it, every CRM notification (welcome, set-password, feedback-ready, message nudges) is skipped — new students won't get their welcome or set-password message. Set this before go-live.",
       ),
     );
 

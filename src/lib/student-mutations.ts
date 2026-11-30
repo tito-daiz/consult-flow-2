@@ -29,9 +29,15 @@ import { applyAddWin } from "./level3-store";
  * fires CRM events.
  */
 
-export function mutateBookCoachingCall(s: Student, week: number, slot: string): Student {
+export function mutateBookCoachingCall(
+  s: Student,
+  week: number,
+  slot: string,
+  realVideoLink?: string,
+): Student {
   if (s.weekStatus !== "Ready to Book") return s;
-  const videoLink = makeVideoLink(s.id, week);
+  // Prefer the real video link from the booking response; fall back to makeVideoLink.
+  const videoLink = realVideoLink || makeVideoLink(s.id, week);
   return {
     ...s,
     weekStatus: "Call Booked",

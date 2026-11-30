@@ -10,7 +10,17 @@ export async function trackEvent(
   fields: Record<string, string> = {},
 ): Promise<void> {
   const { locationId, trackingId, trackingEndpoint } = serverConfig();
-  if (!trackingId) return; // Skip if not configured (prototype)
+  if (!trackingId) {
+    // Not a silent skip — this is a configuration blocker. New students won't
+    // get welcome/set-password messages, coaches won't get feedback-ready
+    // pings. Log as an error so it surfaces in the Configuration Health panel
+    // and the sync log, instead of vanishing silently.
+    console.error(
+      `[crm-bridge] TRACKING_ID is not set — skipping event "${eventKey}". ` +
+        `Set TRACKING_ID (see SETUP-GUIDE.md) before go-live or notifications will not fire.`,
+    );
+    return;
+  }
   try {
     await fetch(trackingEndpoint, {
       method: "POST",
@@ -25,6 +35,6 @@ export async function trackEvent(
       }),
     });
   } catch (err) {
-    console.error("[crm-bridge] track failed", err);
+    console.error(`[crm-bridge] track failed for "${eventKey}"`, err);
   }
 }

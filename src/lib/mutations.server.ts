@@ -104,8 +104,14 @@ export function applyMutation(
   const p = params as Record<string, unknown>;
   switch (mutation) {
     case "bookCoachingCall":
-      // mutateBookCoachingCall generates its own video link via makeVideoLink.
-      return mutateBookCoachingCall(student, p["week"] as number, p["slot"] as string);
+      // Pass the real video link from the booking response (if present) so the
+      // student's Join button opens the actual meeting, not a generated fallback.
+      return mutateBookCoachingCall(
+        student,
+        p["week"] as number,
+        p["slot"] as string,
+        p["videoLink"] as string | undefined,
+      );
     case "submitHomework":
       return mutateSubmitHomework(student, p["week"] as number, p["data"] as SubmitHomeworkData);
     case "submitCheckin":

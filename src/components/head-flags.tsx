@@ -67,7 +67,7 @@ export function FlagButton({
         className="mt-4 flex items-center gap-2 rounded-[6px] border border-border bg-card px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
       >
         <Flag className="h-[16px] w-[16px]" strokeWidth={1.75} />
-        Flag to {targetLabel}
+        {flaggerRole === "csm" ? "Escalate to the Head of CSMs" : "Escalate to the Head Coach"}
       </button>
     );
   }
@@ -231,6 +231,66 @@ export function HeadFlagsList({
                   </button>
                 </div>
               </form>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * MyFlagsList — shown on the student profile for the person who raised the
+ * flags. Lists every head-flag this staff member raised (open or resolved),
+ * with its status, who resolved it, and the resolution note — so the flagger
+ * can see the outcome of their escalation.
+ */
+export function MyFlagsList({
+  student,
+  currentStaffId,
+}: {
+  student: Student;
+  currentStaffId: string;
+}) {
+  const myFlags = (student.headFlags ?? [])
+    .filter((f) => f.flaggedBy === currentStaffId)
+    .sort((a, b) => new Date(b.flaggedAt).getTime() - new Date(a.flaggedAt).getTime());
+
+  if (myFlags.length === 0) return null;
+
+  return (
+    <div className="mt-4 rounded-[8px] border border-border bg-card p-4">
+      <div className="mb-3 flex items-center gap-2">
+        <Flag className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+        <span className="text-[13px] font-semibold text-foreground">Your flags</span>
+      </div>
+      <ul className="space-y-2">
+        {myFlags.map((f) => (
+          <li key={f.id} className="rounded-[6px] border border-border px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-foreground">{f.reason}</span>
+              <span
+                className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                style={{
+                  backgroundColor: f.status === "open" ? "var(--danger)" : "var(--accent)",
+                  color: "var(--foreground)",
+                }}
+              >
+                {f.status}
+              </span>
+            </div>
+            <p className="mt-1 text-[13px] text-foreground">{f.note}</p>
+            {f.status === "resolved" && (
+              <div className="mt-1.5 rounded-[6px] bg-secondary/40 px-2.5 py-1.5">
+                {f.resolutionNote && (
+                  <p className="text-[12px] text-foreground">
+                    <span className="font-medium">Resolution:</span> {f.resolutionNote}
+                  </p>
+                )}
+                <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+                  Resolved {f.resolvedAt ? new Date(f.resolvedAt).toLocaleDateString() : ""}
+                </p>
+              </div>
             )}
           </li>
         ))}
