@@ -287,13 +287,13 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   // Payments
   "pay.title": { en: "Payments", ar: "المدفوعات" },
   "pay.subtitle": {
-    en: "Your instalment schedule and payment options. Payment status is synced from your payment plan — if something looks off, message your Customer Success Manager.",
-    ar: "جدول الأقساط وخيارات الدفع. حالة الدفع متزامنة من خطة الدفع — إذا بدا شيء غير صحيح، تواصل مع مدير نجاح العميل.",
+    en: "Your payment options. Your Customer Success Manager will share your instalment schedule with you — if you have a question, message them.",
+    ar: "خيارات الدفع الخاصة بك. سيشاركك مدير نجاح العميل جدول الأقساط — إذا كان لديك سؤال، راسلهم.",
   },
   "pay.noSchedule": { en: "No schedule yet", ar: "لا يوجد جدول بعد" },
   "pay.noScheduleDesc": {
-    en: "Your instalment schedule appears here once your payment plan is set up.",
-    ar: "يظهر جدول الأقساط هنا بمجرد إعداد خطة الدفع.",
+    en: "Your Customer Success Manager will share your instalment schedule with you. Message them if you have a question.",
+    ar: "سيشاركك مدير نجاح العميل جدول الأقساط. راسلهم إذا كان لديك سؤال.",
   },
   "pay.instalmentSchedule": { en: "Instalment schedule", ar: "جدول الأقساط" },
   "pay.col.instalment": { en: "Instalment", ar: "القسط" },

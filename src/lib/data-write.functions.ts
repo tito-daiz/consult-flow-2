@@ -62,14 +62,18 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       if (msgErr) throw new Error(`message insert: ${msgErr.message}`);
 
       // Fire CRM notification (notice + link only, never the message text).
+      // Link to the Support page (the message thread) — not the login page.
       const isFromStudent = msgP.senderRole === "student";
+      const portalBase = (publicConfig.portalLoginUrl || "/auth").replace(/\/auth$/, "");
       await trackEvent(
         isFromStudent ? "new_message_for_staff" : "new_message_for_student",
         contact,
         {
           student_name: newStudent.name,
           from_name: msgP.senderName,
-          portal_url: publicConfig.portalLoginUrl || "/auth",
+          portal_url: isFromStudent
+            ? `${portalBase}/portal/support`
+            : `${publicConfig.portalLoginUrl || "/auth"}`,
         },
       );
 
@@ -123,43 +127,44 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     //      sends messages directly — it only fires the event so the CRM
     //      workflow can act on it.
 
+    // Build a deep link to the student's week page (not the login page).
+    // The CRM message says "your feedback is ready" — the link should go
+    // straight to that week's page so the student sees it immediately.
+    const portalBase = (publicConfig.portalLoginUrl || "/auth").replace(/\/auth$/, "");
+
     if (m === "addCoachFeedback") {
       // Coach submitted feedback on homework → notify the student
       const week = (data.params as Record<string, unknown>)["week"] as number;
       await trackEvent("feedback_ready", contact, {
         week: String(week),
         student_name: newStudent.name,
-        portal_url: publicConfig.portalLoginUrl || "/auth",
+        portal_url: `${portalBase}/portal/week/${week}`,
       });
     }
 
     if (m === "bookCoachingCall") {
       // Coaching call booked → fire homework-due reminder + booking confirmation.
-      // The CRM workflow schedules a reminder for the homework that's due
-      // the day before the next session. call_booked is a booking
-      // confirmation only — calendar reminders are handled by the CRM's
-      // built-in calendar notifications (no duplicate reminders).
+      // Homework is due at the end of the week (weekStartedDate + 7 days).
+      // The CRM workflow schedules a reminder for the day before that due
+      // date. call_booked is a booking confirmation only — calendar reminders
+      // are handled by the CRM's built-in calendar notifications (no
+      // duplicate reminders).
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const booked = newStudent.bookedCall;
 
-      // Compute the homework due date: the day before the coaching call.
+      // Compute the homework due date: end of the current week
+      // (weekStartedDate + 7 days).
       let dueDate = "";
-      if (booked?.slot) {
-        try {
-          const { slotToIso } = await import("./demo-store");
-          const callIso = slotToIso(booked.slot);
-          const due = new Date(new Date(callIso).getTime() - 86_400_000);
-          dueDate = due.toISOString();
-        } catch {
-          // slot parsing failed — CRM can use the calendar event start time
-        }
+      if (newStudent.weekStartedDate) {
+        const due = new Date(new Date(newStudent.weekStartedDate).getTime() + 7 * 86_400_000);
+        dueDate = due.toISOString();
       }
 
       await trackEvent("homework_due_reminder", contact, {
         week: String(week),
         next_week: String(week + 1),
         student_name: newStudent.name,
-        portal_url: publicConfig.portalLoginUrl || "/auth",
+        portal_url: `${portalBase}/portal/week/${week}`,
         due_date: dueDate,
       });
       if (booked) {

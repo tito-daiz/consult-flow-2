@@ -20,6 +20,26 @@
 **Never include message content in the event.** The event carries a
 notice and a link only — the CRM workflow writes the message body.
 
+### How the CRM identifies the right contact
+
+Every event includes a `contact` object with the student's `email`,
+`name`, and `phone`. The CRM workflow uses the **email** to match the
+event to the right CRM contact (the email is the unique key). The `name`
+and `phone` are included for the message body but the email is what
+identifies the contact.
+
+### Which CRM workflow trigger to use
+
+For every event below, create a workflow with this trigger:
+
+> **Workflow trigger:** External Event — when the event key equals the
+> `eventKey` value shown below.
+
+Each event key is a distinct trigger. Create one workflow per event key
+(`student_welcome`, `student_set_password`, `feedback_ready`,
+`homework_due_reminder`, `call_booked`, `new_message_for_student`,
+`new_message_for_staff`, `student_onboarded`).
+
 ---
 
 ## Prerequisites
@@ -33,8 +53,28 @@ notice and a link only — the CRM workflow writes the message body.
 | WhatsApp Business number | CRM | Connected and verified in the sub-account |
 | Community group link | CRM / `.env` | `VITE_COMMUNITY_GROUP_LINK` — real WhatsApp invite link |
 
-If `TRACKING_ID` is empty, events are silently skipped (the app works
-without the CRM — it just won't send notifications).
+If `TRACKING_ID` is empty, events are **logged as an error** (not
+skipped silently) and flagged as a pilot blocker in the Configuration
+Health panel. New students won't get their welcome or set-password
+message until it's set.
+
+---
+
+## WhatsApp template approval
+
+Every WhatsApp message the CRM sends must use a **Meta-approved
+template**. Business-initiated messages outside the 24-hour
+customer-service window require a pre-approved template, and
+conversations are billed per Meta's pricing.
+
+**Submit templates early.** Meta template approval can take 24–48
+hours (sometimes longer). Submit every template below **before**
+go-live, in the language your students prefer (Arabic and English).
+
+For each event below that sends a WhatsApp message, create the
+template with the merge fields shown, then submit it for Meta
+approval in the WhatsApp Manager. The CRM workflow references the
+approved template.
 
 ---
 
@@ -45,6 +85,9 @@ without the CRM — it just won't send notifications).
 **When it fires:** A student is onboarded (manually or via the CRM
 onboarding webhook). Fires once per student.
 
+**How the CRM identifies the contact:** by the student's email in the
+`contact.email` field.
+
 **Merge fields:**
 | Field | Description |
 |-------|-------------|
@@ -53,8 +96,8 @@ onboarding webhook). Fires once per student.
 | `csm_name` | Assigned CSM's name |
 
 **Workflow:**
-- **Trigger:** Event key = `student_welcome`
-- **Channel:** Email + WhatsApp
+- **Trigger:** External Event — event key = `student_welcome`
+- **Channel:** Email + WhatsApp (use a Meta-approved template)
 - **Message:** "Welcome to Khallek Msaytar! Your coach is [coach_name] and your Customer Success Manager is [csm_name]. Log in here: [portal_login_url]"
 
 ---
@@ -64,6 +107,8 @@ onboarding webhook). Fires once per student.
 **When it fires:** A new student account is created. Fires once per
 student, alongside `student_welcome`.
 
+**How the CRM identifies the contact:** by the student's email.
+
 **Merge fields:**
 | Field | Description |
 |-------|-------------|
@@ -71,8 +116,8 @@ student, alongside `student_welcome`.
 | `portal_login_url` | Direct link to the portal login page |
 
 **Workflow:**
-- **Trigger:** Event key = `student_set_password`
-- **Channel:** Email + WhatsApp
+- **Trigger:** External Event — event key = `student_set_password`
+- **Channel:** Email + WhatsApp (use a Meta-approved template)
 - **Message:** "Set your password for the Khallek Msaytar portal: [set_password_url]. Once set, log in here: [portal_login_url]"
 - **Note:** Never send the password itself — only the recovery link.
 
@@ -83,25 +128,31 @@ student, alongside `student_welcome`.
 **When it fires:** A coach submits feedback on a student's homework.
 Fires each time feedback is submitted.
 
+**How the CRM identifies the contact:** by the student's email.
+
 **Merge fields:**
 | Field | Description |
 |-------|-------------|
 | `week` | The week number (e.g. "3") |
 | `student_name` | Student's name |
-| `portal_url` | Direct link to the portal login page |
+| `portal_url` | Direct link to the **Week page** for that week (e.g. `https://portal.northouse.co/portal/week/3`) |
 
 **Workflow:**
-- **Trigger:** Event key = `feedback_ready`
-- **Channel:** Email + WhatsApp
-- **Message:** "Your coach has feedback ready for Week [week]. Log in to see it: [portal_url]"
+- **Trigger:** External Event — event key = `feedback_ready`
+- **Channel:** Email + WhatsApp (use a Meta-approved template)
+- **Message:** "Your coach has feedback ready for Week [week]. Read it here: [portal_url]"
+- **Note:** The link goes straight to the week page, not the login page.
 
 ---
 
-### 4. `homework_due_reminder` — Homework is due tomorrow
+### 4. `homework_due_reminder` — Homework is due soon
 
 **When it fires:** A student books their coaching call. The app
-calculates the homework due date (the day before the call) and fires
-this event so the CRM can schedule a reminder for that date.
+calculates the homework due date — **the end of the week**
+(`weekStartedDate + 7 days`) — and fires this event so the CRM can
+schedule a reminder for the day before that due date.
+
+**How the CRM identifies the contact:** by the student's email.
 
 **Merge fields:**
 | Field | Description |
@@ -109,14 +160,15 @@ this event so the CRM can schedule a reminder for that date.
 | `week` | The week number |
 | `next_week` | The next week number |
 | `student_name` | Student's name |
-| `portal_url` | Direct link to the portal login page |
-| `due_date` | ISO date the homework is due |
+| `portal_url` | Direct link to the Week page for that week |
+| `due_date` | ISO date the homework is due (end of week: weekStartedDate + 7 days) |
 
 **Workflow:**
-- **Trigger:** Event key = `homework_due_reminder`
-- **Channel:** Email + WhatsApp
-- **Timing:** Schedule to send on the `due_date` (the day before the call)
-- **Message:** "Your Week [week] homework is due [due_date]. Log in to submit it: [portal_url]"
+- **Trigger:** External Event — event key = `homework_due_reminder`
+- **Channel:** Email + WhatsApp (use a Meta-approved template)
+- **Timing:** Schedule to send **the day before** the `due_date`
+  (i.e. day 6 of the week)
+- **Message:** "Your Week [week] homework is due [due_date]. Submit it here: [portal_url]"
 
 ---
 
@@ -127,19 +179,22 @@ is a **booking confirmation only** — calendar reminders are handled by
 the CRM's built-in calendar notifications, so do NOT send a duplicate
 reminder from this event.
 
+**How the CRM identifies the contact:** by the student's email.
+
 **Merge fields:**
 | Field | Description |
 |-------|-------------|
 | `call_type` | "coaching" or "csm" |
 | `week` | The week number |
 | `slot` | The booked time slot |
-| `video_link` | The video call link |
+| `video_link` | The video call link (may be empty — see below) |
 | `student_name` | Student's name |
 
 **Workflow:**
-- **Trigger:** Event key = `call_booked`
+- **Trigger:** External Event — event key = `call_booked`
 - **Channel:** Email (confirmation only)
-- **Message:** "Your [call_type] call for Week [week] is booked for [slot]. Join here: [video_link]"
+- **Message:** If `video_link` is set: "Your [call_type] call for Week [week] is booked for [slot]. Join here: [video_link]"
+- **If `video_link` is empty:** "Your [call_type] call for Week [week] is booked for [slot]. Your join link is in your calendar invite."
 - **IMPORTANT:** Do not add a reminder schedule — the CRM calendar already sends reminders. This is a confirmation receipt only.
 
 ---
@@ -149,18 +204,20 @@ reminder from this event.
 **When it fires:** A coach or CSM sends a message in the in-portal chat
 thread. Fires for each message sent by staff.
 
+**How the CRM identifies the contact:** by the student's email.
+
 **Merge fields:**
 | Field | Description |
 |-------|-------------|
 | `student_name` | Student's name |
 | `from_name` | Name of the staff member who replied |
-| `portal_url` | Direct link to the portal login page |
+| `portal_url` | Direct link to the Support page (`https://portal.northouse.co/portal/support`) |
 
 **Workflow:**
-- **Trigger:** Event key = `new_message_for_student`
+- **Trigger:** External Event — event key = `new_message_for_student`
 - **Channel:** WhatsApp (quick nudge) + Email (backup)
 - **Message:** "[from_name] sent you a message in the Khallek Msaytar portal. Read it: [portal_url]"
-- **Note:** Never include the message text — only the notice and the link.
+- **Note:** Never include the message text — only the notice and the link. The link goes to the Support page (the message thread).
 
 ---
 
@@ -169,6 +226,8 @@ thread. Fires for each message sent by staff.
 **When it fires:** A student sends a message in the in-portal chat
 thread. Fires for each message sent by the student.
 
+**How the CRM identifies the contact:** by the student's email.
+
 **Merge fields:**
 | Field | Description |
 |-------|-------------|
@@ -176,7 +235,7 @@ thread. Fires for each message sent by the student.
 | `portal_url` | Direct link to the portal login page |
 
 **Workflow:**
-- **Trigger:** Event key = `new_message_for_staff`
+- **Trigger:** External Event — event key = `new_message_for_staff`
 - **Channel:** Internal notification (CRM task or email to the CSM)
 - **Message:** "[student_name] sent a message in the portal. Read it: [portal_url]"
 - **Note:** Never include the message text — only the notice and the link.

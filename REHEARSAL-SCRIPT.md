@@ -23,10 +23,11 @@ weeks in a day).
 
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| P1 | Run a full type check | Zero errors | |
-| P2 | Open the Configuration Health panel (Ops dashboard) | Every setting shows "set" or notes "missing" | |
+| P1 | Run a full type check (`tsc --noEmit`) | Zero errors | |
+| P2 | Open the Configuration Health panel (Ops dashboard) | Every setting shows "set" or notes "missing" / "placeholder" | |
 | P3 | Confirm `VITE_ENV` = `staging` (so the rehearsal tools are visible) | Staging tools visible | |
 | P4 | Confirm `VITE_PAYMENT_BOOKING_GATE` = `false` | Gate is OFF | |
+| P5 | Confirm `VITE_PORTAL_LOGIN_URL`, `VITE_WHATSAPP_BUSINESS_NUMBER`, `VITE_COMMUNITY_GROUP_LINK` are all set (PILOT BLOCKERS) | All show "set" | |
 
 ---
 
@@ -62,18 +63,37 @@ weeks in a day).
 
 ## Journey 1: New student enrolment → Week 1
 
+**This is the most important test. The welcome and set-password messages
+must arrive by email AND WhatsApp, and the student must be able to set
+a password and log in.**
+
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
 | 1.1 | As Ops, click "Onboard student" and enter a new student | Onboarding modal opens | |
 | 1.2 | Fill name, email, phone, goal, coach, CSM. Click Create | "Student created" message | |
-| 1.3 | Log in as the new student | First-login welcome screens appear (3 steps) | |
-| 1.4 | Complete Step 1 (how it works) | Proceeds to Step 2 | |
-| 1.5 | Complete Step 2 (meet your team) | Shows assigned coach + CSM by name | |
-| 1.6 | Complete Step 3 (goal + time zone) | Saves goal and timezone; lands on home page | |
-| 1.7 | Home page shows "Week 1 of 12" | Banner + progress bar correct | |
-| 1.8 | Go to the Week 1 page | Lesson and materials are visible | |
-| 1.9 | Book a coaching call | Slot picker shows local times; booking confirms | |
-| 1.10 | After booking, homework section unlocks | Homework form is now available | |
+| 1.3 | Check the student's email — confirm the **welcome email** arrives | Welcome email with portal login link | |
+| 1.4 | Check the student's WhatsApp — confirm the **welcome WhatsApp** arrives | Welcome WhatsApp with portal login link | |
+| 1.5 | Check the student's email — confirm the **set-password email** arrives | Set-password email with the recovery link | |
+| 1.6 | Check the student's WhatsApp — confirm the **set-password WhatsApp** arrives | Set-password WhatsApp with the recovery link | |
+| 1.7 | **Click the set-password link** and set a password | Password is set successfully | |
+| 1.8 | **Log in with the new password** | First-login welcome screens appear (3 steps) | |
+| 1.9 | Complete Step 1 (how it works) | Proceeds to Step 2 | |
+| 1.10 | Complete Step 2 (meet your team) | Shows assigned coach + CSM by name | |
+| 1.11 | Complete Step 3 (goal + time zone) | Saves goal and timezone; lands on home page | |
+| 1.12 | Home page shows "Week 1 of 12" | Banner + progress bar correct | |
+| 1.13 | Go to the Week 1 page | Lesson and materials are visible | |
+| 1.14 | Book a coaching call | Slot picker shows local times; booking confirms | |
+| 1.15 | After booking, homework section unlocks | Homework form is now available (booking unlocks it — no need to wait for the call) | |
+
+---
+
+## Journey 1b: CSM Week 0 onboarding call
+
+| # | Step | Expected | Pass/Fail |
+|---|------|----------|-----------|
+| 1b.1 | As CSM (Priya), check the six-call scheduler | Week 0 onboarding call is the next due call | |
+| 1b.2 | Open the call workspace for the Week 0 call | Prep pack loads | |
+| 1b.3 | Complete the call and save notes | Call documented; follow-up message drafted | |
 
 ---
 
@@ -81,16 +101,18 @@ weeks in a day).
 
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| 2.1 | As student, submit homework (text + link) | "Submitted" status shows | |
+| 2.1 | As student, submit homework (text + Google Drive/Loom link) | "Submitted" status shows | |
 | 2.2 | Log in as Coach (Maya) | "Feedback to give" appears in Today tab with 48h countdown | |
 | 2.3 | Open the submission and write feedback | Feedback box is ready | |
 | 2.4 | Click "Send feedback" | Feedback saved; student status shows "Feedback ready" | |
-| 2.5 | Log back in as student | Week page shows "Feedback ready" + the feedback text | |
-| 2.6 | Student opens feedback | Read receipt fires ("Read X ago" appears for the coach) | |
-| 2.7 | As coach, log session notes (private + shared summary + action items) | Notes saved | |
-| 2.8 | As student, check the week page | "From your call with [Coach]" shows shared summary + action items | |
-| 2.9 | Submitting homework unlocks the next week | Next week is now accessible | |
-| 2.10 | Use the Advance date tool (+7 days) to simulate a week passing | Week start date shifts forward | |
+| 2.5 | Check the student's email — confirm the **feedback_ready email** arrives | "Your coach has feedback" email, linking to the Week page | |
+| 2.6 | Check the student's WhatsApp — confirm the **feedback_ready WhatsApp** arrives | "Your coach has feedback" WhatsApp | |
+| 2.7 | Log back in as student | Week page shows "Feedback ready" + the feedback text | |
+| 2.8 | Student opens feedback | Read receipt fires ("Read X ago" appears for the coach) | |
+| 2.9 | As coach, log session notes (private + shared summary + action items) | Notes saved | |
+| 2.10 | As student, check the week page | "From your call with [Coach]" shows shared summary + action items | |
+| 2.11 | Submitting homework unlocks the next week | Next week is now accessible | |
+| 2.12 | Use the Advance date tool (+7 days) to simulate a week passing | Week start date shifts forward | |
 
 ---
 
@@ -104,6 +126,16 @@ weeks in a day).
 | 3.4 | Open the student profile and log an intervention | Intervention saved; follow-up date set | |
 | 3.5 | Set a follow-up date; use Advance date to pass it | Follow-up appears as overdue in the CSM queue | |
 | 3.6 | Mark the intervention as resolved | Leaves the queue | |
+
+> **Note on thresholds:** The "behind" message (10+ days on the current
+> week) is a **portal tone**, not a health signal — it's supportive, and
+> it never appears because of a payment or sentiment signal. The
+> automatic alerts (2+ days stuck, 3+ days no activity) are separate
+> **head dashboard alerts** for the Head of CSMs and Head Coach. Health
+> Yellow at 7 days and Red at a worse signal are internal CSM signals.
+> These are three distinct mechanisms on purpose: the portal tone
+> encourages the student; the head alerts surface risk to leadership;
+> the health engine drives the CSM's Today queue.
 
 ---
 
@@ -122,11 +154,22 @@ weeks in a day).
 
 ## Journey 5: Payment issue
 
+> **Not fully testable yet.** There is no staging tool to set an
+> instalment to overdue (instalment data is not synced from the CRM).
+> You can test the **escalation + approval + pause + reactivate** flow
+> by manually setting a student's `programStatus` to `paused_payment`
+> (staging only), but the instalment-overdue trigger is not testable
+> end-to-end until the CRM payment sync is wired.
+>
+> To partially test: use the Automation test panel to set a student's
+> status to `paused_payment`, then test reactivation (Journey 5.5–5.6).
+> Mark the instalment-overdue steps as "not testable yet."
+
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| 5.1 | As Ops, set a student's instalment to overdue (or use demo data) | Payment signal shows | |
-| 5.2 | As CSM, escalate the Day-7 overdue instalment | Escalation created (status: pending) | |
-| 5.3 | As Head of CSMs (Farah), approve the escalation | Program status → paused_payment; VA task created | |
+| 5.1 | (Not testable yet) Set a student's instalment to overdue | — | |
+| 5.2 | (Not testable yet) As CSM, escalate the Day-7 overdue instalment | — | |
+| 5.3 | As Head of CSMs (Farah), approve a payment pause | Program status → paused_payment; VA task created | |
 | 5.4 | Confirm the student is paused | Home page shows "paused"; alerts suppressed | |
 | 5.5 | As Ops, mark the instalment as paid and reactivate | Program status → active; week dates shift by pause duration | |
 | 5.6 | Confirm the student is active again and week dates are correct | No double-shift | |
@@ -162,11 +205,25 @@ weeks in a day).
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
 | 8.1 | As student, go to the Support page and send a message in the thread | Message appears | |
-| 8.2 | Log in as CSM (Priya) and check the student profile | Message thread shows the student's message | |
-| 8.3 | Reply in the thread | Reply appears for the student | |
-| 8.4 | Log in as Coach (Maya) and check the same student | Coach can also see the thread and reply | |
-| 8.5 | As Ops (Rana), open the student profile | The full thread is visible to Operations | |
-| 8.6 | Confirm the response-time hint shows on the student side | "Typically replies within 1 business day" | |
+| 8.2 | Check the student's email/WhatsApp — confirm **new_message_for_staff** arrives | "[Student] sent a message" notification | |
+| 8.3 | Log in as CSM (Priya) and check the student profile | Message thread shows the student's message | |
+| 8.4 | Reply in the thread | Reply appears for the student | |
+| 8.5 | Check the student's email/WhatsApp — confirm **new_message_for_student** arrives | "[Name] sent you a message" notification, linking to the Support page | |
+| 8.6 | Log in as Coach (Maya) and check the same student | Coach can also see the thread and reply | |
+| 8.7 | As Ops (Rana), open the student profile | The full thread is visible to Operations | |
+| 8.8 | Confirm the response-time hint shows on the student side | "Typically replies within 1 business day" | |
+
+---
+
+## Journey 9: CSM support call + cross-cutting checks
+
+| # | Step | Expected | Pass/Fail |
+|---|------|----------|-----------|
+| 9.1 | As student, book a support call with the CSM (Sessions page) | Booking confirms | |
+| 9.2 | Confirm the support call lands on the **CSM's calendar**, not the coaching calendar | CSM calendar event created | |
+| 9.3 | Use the **Arabic / English language switch** in the top nav | UI switches to Arabic; switch back to English | |
+| 9.4 | Open the **Payments page** with no instalment data | Shows "No schedule yet — your CSM will share your instalment schedule with you." Bank transfer details show if set. | |
+| 9.5 | Open the main student journey (home → week → homework) on a **real phone** (375px) | All pages render and are usable on mobile | |
 
 ---
 
@@ -175,7 +232,7 @@ weeks in a day).
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
 | R1 | Check the CRM event log — verify every event key fired | All events present with correct merge fields | |
-| R2 | Run a full type check again | Zero errors | |
+| R2 | Run a full type check again (`tsc --noEmit`) | Zero errors | |
 | R3 | Set `VITE_ENV=production` and reload — confirm seed panel, automation panel, and test students are all hidden | All staging-only tooling is hidden | |
 | R4 | Confirm the Config Health panel shows all settings as "set" | Ready for go-live | |
 
@@ -187,8 +244,24 @@ The **Advance date** tool in the Automation test panel (staging only)
 shifts a student's `weekStartedDate` by N days. Use:
 - **+7** — simulate a week passing
 - **+10** — trigger the "behind" message (10+ days in the current week)
-- **+2** — trigger a stalled-stage alert (2+ days in the same stage)
-- **+3** — trigger a no-activity alert (3+ days)
+- **+2** — trigger a stalled-stage alert (2+ days in the same stage) — this is a **head dashboard alert**, not the "behind" tone
+- **+3** — trigger a no-activity alert (3+ days) — this is a **head dashboard alert**, not the "behind" tone
 - **-N** — rewind if you need to re-test
+
+> **Are the +2 and +3 alerts separate on purpose?** Yes. There are
+> three distinct mechanisms:
+> 1. **"Behind" tone (10 days)** — a supportive message on the student's
+>    portal home page. Never a health signal, never about payment.
+> 2. **Automatic alerts (2 days stuck, 3 days no activity)** — surface
+>    at-risk students on the Head of CSMs and Head Coach dashboards.
+>    Configurable by Operations via `VITE_ALERT_STUCK_DAYS` (default 2)
+>    and `VITE_ALERT_NO_ACTIVITY_DAYS` (default 3).
+> 3. **Health engine (Yellow at 7 days, Red at worse)** — drives the
+>    CSM's Today queue priority.
+>
+> If your agreed thresholds are "Yellow at 7 days" and "behind at 10
+> days," the +2 and +3 alerts are the **head dashboard** alerts, not the
+> health engine or the portal tone. Adjust the env vars above if you
+> want the head alerts to fire at different intervals.
 
 This lets you rehearse two weeks of program time in under an hour.

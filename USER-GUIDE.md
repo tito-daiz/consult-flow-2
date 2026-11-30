@@ -138,20 +138,20 @@ Download links for that week's workbook and templates.
 
 **3. Book your coaching call**
 - Available time slots show in **your local time zone**.
-- Click a time to book. Booking the call unlocks that week's homework.
+- Click a time to book. **Booking the call unlocks that week's homework** — you can submit it right away; you don't have to wait for the call to happen.
 - If none of the times work, click **"Request a different time"** and your CSM will arrange something within 1 business day.
 
 **4. Homework**
-After your coaching call, the homework form unlocks. You'll:
+The homework form unlocks as soon as you book the coaching call. You'll:
 - Answer the homework question
 - Share what you're stuck on (the "Anything you're stuck on?" box)
-- Optionally add a link or upload a file
+- Optionally add a **link** (Google Drive or Loom — the portal doesn't host file uploads for the pilot)
 - Click **Submit**
 
 Your coach reviews it within 48 hours and sends you feedback.
 
 **5. Weekly check-in**
-A quick rating (1–5) plus one or two optional numbers (like "leads started this week"). This takes 30 seconds and helps your coach and CSM know how you're doing.
+A quick rating (1–5) plus one or two optional numbers (like "Applications sent this week"). This takes 30 seconds and helps your coach and CSM know how you're doing.
 
 **6. Share a win (optional)**
 If something good happened this week, click "Share a win" and type it. Your coach and CSM will see it.
@@ -187,12 +187,13 @@ Click **Support** to see:
 
 ### The Payments page
 
-Click **Payments** to see your instalment schedule:
-- Each instalment, its amount, and its due date, with a status badge (Paid, Due, or Overdue).
+Click **Payments** to see your payment options:
 - **Bank transfer** details — the IBAN, account holder, bank name, and account number, with a QR code you can scan from your bank app to pay instantly.
 - **Tamara** — a pay-by-instalments option, shown when Tamara is set up for your program. If it's not showing, bank transfer is the only option right now.
 
-If you have a payment issue, your CSM will reach out. The portal does not block your booking during the pilot — your CSM tracks payments separately.
+Your **instalment schedule** is not yet synced to the portal. Your CSM will share it with you. If you have a payment question, message your CSM. The portal does not block your booking during the pilot — your CSM tracks payments separately.
+
+If you see instalments listed, their status (Paid, Due, or Overdue) is for your reference. If something looks off, message your CSM.
 
 ---
 
@@ -392,16 +393,17 @@ As a CSM, you see the same student page as the coach, plus:
 
 ### What you can see that coaches cannot
 
-- Health status (Green / Yellow / Red) and the reason
-- Check-in scores
+- The full Today queue with priorities (coaches see only their own feedback and roster lists)
 - All interventions (yours and others')
-- The full Today queue with priorities
+- Approvals, payment escalations, and pause management
+- Health status (Green / Yellow / Red) and the reason — coaches see a limited health badge for their own students only
+- Check-in scores for your caseload
 
 ### What you cannot do
 
 - You cannot give homework feedback (that's the coach's job).
 - You cannot unlock homework yourself without a reason logged.
-- You cannot resolve coach flags — wait, actually the CSM *does* resolve coach flags. (The coach cannot resolve their own flags; the CSM resolves them.)
+- You resolve coach flags about students — read the flag note, decide on an intervention, and mark it resolved when handled.
 
 ---
 
@@ -551,7 +553,7 @@ When you log in as the Head Coach (Hammad), you land on the Head Coach dashboard
 When you log in as a VA, you land on the VA workspace — a focused task board, not the full operations command center. You see the tasks assigned to you and their status.
 
 ### What you do
-- Work through your assigned VA tasks (e.g. create a private WhatsApp group, close a group, send a payment reminder).
+- Work through your assigned VA tasks.
 - Mark tasks complete when done.
 
 ### What you cannot see
@@ -608,7 +610,7 @@ A: Your coach reviews it within 48 hours. You'll see "Feedback ready" on your we
 A: Contact your CSM through the Support page. They'll pause your program and set a resume date. Your work is saved.
 
 **Q: What's the weekly check-in?**
-A: A quick 1–5 rating and one or two optional numbers (like leads started). It takes 30 seconds and helps your coach know how you're doing.
+A: A quick 1–5 rating and one or two optional numbers (like Applications sent). It takes 30 seconds and helps your coach know how you're doing.
 
 ### For coaches
 

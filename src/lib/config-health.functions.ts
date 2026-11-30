@@ -91,15 +91,6 @@ export const getConfigHealth = createServerFn({ method: "GET" })
     );
     items.push(
       checkValue(
-        "VITE_VIDEO_LINK_DOMAIN",
-        "Video Link Domain",
-        "client",
-        env["VITE_VIDEO_LINK_DOMAIN"] ?? "",
-        "Domain for per-appointment video links (e.g. meet.northouse.co).",
-      ),
-    );
-    items.push(
-      checkValue(
         "VITE_RECORDING_PLATFORM",
         "Recording Platform",
         "client",
@@ -131,7 +122,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
         "Community Group Link",
         "client",
         env["VITE_COMMUNITY_GROUP_LINK"] ?? "",
-        "WhatsApp community group invite link. Replace the demo placeholder before go-live.",
+        "PILOT BLOCKER: WhatsApp community group invite link. Replace the demo placeholder before go-live — joining the community group is mandatory for students.",
       ),
     );
     items.push(
@@ -140,7 +131,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
         "WhatsApp Business Number",
         "client",
         env["VITE_WHATSAPP_BUSINESS_NUMBER"] ?? "",
-        "WhatsApp Business number for 1:1 support (wa.me deep links). Replace the demo number before go-live.",
+        "PILOT BLOCKER: WhatsApp Business number for 1:1 support (wa.me deep links). Replace the demo number before go-live.",
       ),
     );
     items.push(
@@ -176,7 +167,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
         "Portal Login URL",
         "client",
         env["VITE_PORTAL_LOGIN_URL"] ?? "",
-        "Full URL for CRM welcome emails (e.g. https://portal.northouse.co/auth). Empty = falls back to /auth.",
+        "PILOT BLOCKER: full URL for CRM welcome emails (e.g. https://portal.northouse.co/auth). Without it, the CRM messages link to /auth (a relative path that won't work from email/WhatsApp).",
       ),
     );
     items.push(
@@ -223,13 +214,13 @@ export const getConfigHealth = createServerFn({ method: "GET" })
       ),
     );
 
-    // --- Staging / production mode ---
+    // --- Staging / production mode (PILOT BLOCKER) ---
     items.push({
       key: "VITE_ENV",
       label: "Environment Mode",
       status: publicConfig.isStaging ? "set" : "set",
       hint: publicConfig.isStaging
-        ? "Staging mode — demo tooling and test students are visible."
+        ? "Staging mode — demo tooling and test students are visible. PILOT BLOCKER: set VITE_ENV=production before go-live to hide the demo seed panel, automation test panel, and is_test students."
         : "Production mode — demo tooling hidden, test students filtered out.",
       category: "client",
     });

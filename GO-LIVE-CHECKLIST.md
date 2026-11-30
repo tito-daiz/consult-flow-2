@@ -10,35 +10,35 @@
 
 Every item below needs a real value. Check the **Configuration Health**
 panel in the Ops dashboard (leadership only) — it shows set / missing /
-placeholder for each one.
+placeholder for each one. Items marked **PILOT BLOCKER** will break the
+student experience if not set.
 
 | # | Setting | Where to find it | Status |
 |---|---------|-------------------|--------|
 | 1 | `VITE_LOCATION_ID` | Your CRM sub-account → Settings → Location | ☐ |
 | 2 | `TRACKING_ID` ⚠️ **PILOT BLOCKER** | CRM → Settings → Tracking / Developer | ☐ |
 | 3 | `VITE_TRACKING_ENDPOINT` | `https://backend.leadconnectorhq.com/external-tracking/events` | ☐ |
-| 4 | `VITE_PORTAL_LOGIN_URL` | Your published portal domain + `/auth` (e.g. `https://portal.northouse.co/auth`) | ☐ |
+| 4 | `VITE_PORTAL_LOGIN_URL` ⚠️ **PILOT BLOCKER** | Your published portal domain + `/auth` (e.g. `https://portal.northouse.co/auth`). Without it, CRM messages link to a relative `/auth` path that won't work from email/WhatsApp. | ☐ |
 | 5 | `VITE_COACHING_CALENDAR_ID` | CRM → Calendars → the team coaching calendar | ☐ |
 | 6 | `VITE_ROUND_ROBIN_CALENDAR_ID` | CRM → Calendars → the Week 1 round-robin calendar | ☐ |
 | 7 | `VITE_CSM_CALENDARS` ⚠️ **PILOT BLOCKER** | `csm-1=ID1,csm-2=ID2` (per-CSM calendars). Empty = CSM support calls book on the coaching calendar (collides with coaching). | ☐ |
-| 8 | `VITE_VIDEO_LINK_DOMAIN` | Your video domain (e.g. `meet.northouse.co`) | ☐ |
-| 9 | `VITE_RECORDING_PLATFORM` | `google` (auto-ingest) or `manual` (coach pastes) | ☐ |
-| 10 | `RECORDING_WEBHOOK_SECRET` | Generate a strong random secret; share with Google Workspace automation | ☐ |
-| 11 | `ONBOARDING_WEBHOOK_SECRET` | Generate a strong random secret; put in the CRM webhook header | ☐ |
-| 12 | `VITE_WHATSAPP_BUSINESS_NUMBER` | Your WhatsApp Business number (international format, no `+`) | ☐ |
-| 13 | `VITE_COMMUNITY_GROUP_LINK` | Real WhatsApp community group invite link | ☐ |
-| 14 | `VITE_PAYMENT_IBAN` | Bank transfer IBAN | ☐ |
-| 15 | `VITE_PAYMENT_IBAN_HOLDER` | Account holder name | ☐ |
-| 16 | `VITE_PAYMENT_BANK_NAME` | Bank name | ☐ |
-| 17 | `VITE_PAYMENT_ACCOUNT_NO` | Account number | ☐ |
-| 18 | `VITE_PAYMENT_SWIFT_CODE` | SWIFT/BIC code | ☐ |
-| 19 | `VITE_TAMARA_LINK` | Tamara checkout landing page (empty = hidden) | ☐ |
-| 20 | `VITE_PROGRAM_NAME` | `Khallek Msaytar` | ☐ |
-| 21 | `VITE_PAYMENT_BOOKING_GATE` | `false` for the pilot | ☐ |
-| 22 | `VITE_CHECKIN_FORM_ID` | CRM form ID (empty = OK for pilot) | ☐ |
-| 23 | `VITE_RESULTS_METRIC_1_LABEL` | e.g. "Leads or conversations started" | ☐ |
-| 24 | `VITE_RESULTS_METRIC_2_LABEL` | e.g. "Sales calls booked" | ☐ |
-| 25 | `VITE_ENROLLED_STAGE_ID` | CRM pipeline stage ID for "Enrolled – Ready for onboarding" | ☐ |
+| 8 | `VITE_RECORDING_PLATFORM` | `google` (auto-ingest) or `manual` (coach pastes) | ☐ |
+| 9 | `RECORDING_WEBHOOK_SECRET` | Generate a strong random secret; share with Google Workspace automation | ☐ |
+| 10 | `ONBOARDING_WEBHOOK_SECRET` | Generate a strong random secret; put in the CRM webhook header | ☐ |
+| 11 | `VITE_WHATSAPP_BUSINESS_NUMBER` ⚠️ **PILOT BLOCKER** | Your WhatsApp Business number (international format, no `+`). Replace the demo number before go-live. | ☐ |
+| 12 | `VITE_COMMUNITY_GROUP_LINK` ⚠️ **PILOT BLOCKER** | Real WhatsApp community group invite link. Joining the community group is mandatory for students. | ☐ |
+| 13 | `VITE_PAYMENT_IBAN` | Bank transfer IBAN | ☐ |
+| 14 | `VITE_PAYMENT_IBAN_HOLDER` | Account holder name | ☐ |
+| 15 | `VITE_PAYMENT_BANK_NAME` | Bank name | ☐ |
+| 16 | `VITE_PAYMENT_ACCOUNT_NO` | Account number | ☐ |
+| 17 | `VITE_PAYMENT_SWIFT_CODE` | SWIFT/BIC code | ☐ |
+| 18 | `VITE_TAMARA_LINK` | Tamara checkout landing page (empty = hidden) | ☐ |
+| 19 | `VITE_PROGRAM_NAME` | `Khallek Msaytar` | ☐ |
+| 20 | `VITE_PAYMENT_BOOKING_GATE` | `false` for the pilot | ☐ |
+| 21 | `VITE_CHECKIN_FORM_ID` | CRM form ID (empty = OK for pilot) | ☐ |
+| 22 | `VITE_RESULTS_METRIC_1_LABEL` | e.g. "Applications sent" | ☐ |
+| 23 | `VITE_RESULTS_METRIC_2_LABEL` | e.g. "Interviews" | ☐ |
+| 24 | `VITE_ENROLLED_STAGE_ID` | CRM pipeline stage ID for "Enrolled – Ready for onboarding" | ☐ |
 
 > **When the gate is ON later:** the payment booking gate should block
 > only after the Head of CSMs has approved a payment pause (status
@@ -56,12 +56,16 @@ the exact trigger, merge fields, and message for each.
 |---|-----------|---------------|-------|
 | 1 | `student_welcome` | Welcome email + WhatsApp with portal login link | ☐ |
 | 2 | `student_set_password` | Password set link (email + WhatsApp) | ☐ |
-| 3 | `feedback_ready` | "Your coach has feedback" (email + WhatsApp) | ☐ |
-| 4 | `homework_due_reminder` | Homework due reminder (scheduled for `due_date`) | ☐ |
+| 3 | `feedback_ready` | "Your coach has feedback" (email + WhatsApp) — links to the Week page | ☐ |
+| 4 | `homework_due_reminder` | Homework due reminder (scheduled for `due_date` — end of week) | ☐ |
 | 5 | `call_booked` | Booking confirmation only — NO duplicate reminder | ☐ |
-| 6 | `new_message_for_student` | "[Name] sent you a message" (WhatsApp + email) | ☐ |
+| 6 | `new_message_for_student` | "[Name] sent you a message" (WhatsApp + email) — links to Support page | ☐ |
 | 7 | `new_message_for_staff` | "[Student] sent a message" (internal to CSM) | ☐ |
 | 8 | `student_onboarded` | Pipeline stage update (internal) | ☐ |
+
+**WhatsApp templates:** Every WhatsApp message must use a
+Meta-approved template. Submit all templates for Meta approval early
+(24–48h lead time) in the language students prefer. See `SETUP-GUIDE.md`.
 
 **Calendar reminders:** Use the CRM's built-in calendar reminders. Do
 NOT create a duplicate reminder from `call_booked` — it's a
@@ -69,7 +73,7 @@ confirmation only.
 
 ---
 
-## 3. Switch to production mode
+## 3. Switch to production mode ⚠️ **PILOT BLOCKER**
 
 | # | Step | Status |
 |---|------|--------|
@@ -98,9 +102,10 @@ to the staff team in plain language:
   WhatsApp.
 
 ### Payments
-- Payments are tracked by CSMs in the CRM (the booking gate is **off**
-  for the pilot). The portal mirrors instalment status but does not
-  block booking.
+- **Instalment status is NOT synced from the CRM yet.** The Payments
+  page shows bank transfer details and Tamara (when set), but the
+  instalment schedule is shared by the CSM, not the portal. The booking
+  gate is **off** for the pilot — the portal does not block booking.
 - If a student has a payment issue, the CSM escalates it; the Head of
   CSMs approves a payment pause if needed.
 
@@ -119,6 +124,10 @@ to the staff team in plain language:
   **requested from the build team**. The content editor in the portal
   does not save to the database yet — it's a drafting interface only.
 
+### Sync log
+- The sync log is **not built yet** (coming later). Do not rely on it
+  for the pilot.
+
 ### Community group
 - The WhatsApp community group link is shown on the Support page when
   `VITE_COMMUNITY_GROUP_LINK` is set. Share the real invite link before
@@ -126,7 +135,17 @@ to the staff team in plain language:
 
 ---
 
-## 5. Sign-off
+## 5. Before sign-off
+
+| # | Check | Confirmed |
+|---|-------|-----------|
+| 1 | Finance confirms the bank details (IBAN, account holder, bank name, account number, SWIFT) | ☐ |
+| 2 | Meta has approved all WhatsApp templates (welcome, set-password, feedback-ready, homework-due, call-booked, new-message) | ☐ |
+| 3 | The rehearsal script passed — attach the results | ☐ |
+
+---
+
+## 6. Sign-off
 
 | Role | Name | Confirmed |
 |------|------|-----------|
@@ -134,12 +153,12 @@ to the staff team in plain language:
 | Head of CSMs (Farah) | | ☐ |
 | Head Coach (Hammad) | | ☐ |
 
-**The first real student can be invited only after all three sign off
-and every item above is checked.**
+**The first real student can be invited only after all three sign off,
+every item above is checked, and the rehearsal results are attached.**
 
 ---
 
-## 6. Quick reference: who does what
+## 7. Quick reference: who does what
 
 | Task | Who |
 |------|-----|
