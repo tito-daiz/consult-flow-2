@@ -30,24 +30,24 @@ export interface OnboardingStepDef {
 
 export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   {
-    key: "group_created",
-    label: "Private WhatsApp group created",
+    key: "account_created",
+    label: "Student account created",
     windowMinutes: 60,
     anchor: "start",
     dependsOnAnchor: false,
   },
   {
     key: "csm_welcome",
-    label: "CSM welcome sent (within 5 min)",
+    label: "CSM welcome in portal chat (within 5 min of account)",
     windowMinutes: 5,
-    anchor: "group_created",
+    anchor: "account_created",
     dependsOnAnchor: true,
   },
   {
     key: "form_completed",
     label: "Onboarding form completed",
     windowMinutes: 1440,
-    anchor: "group_created",
+    anchor: "account_created",
     dependsOnAnchor: false,
   },
   {

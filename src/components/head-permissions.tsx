@@ -121,17 +121,11 @@ export function HeadReassignPanel({
   );
 }
 
-/** Homework review panel — head can see the coach's feedback on submitted
- *  homework and edit / approve it. */
+/** Homework review panel — head can VIEW submitted homework and the
+ *  coach's feedback, and COMMENT, but cannot edit or approve. Feedback
+ *  belongs to the coach and must never wait for a head's approval (the
+ *  48-hour promise). */
 export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
-  const { editHomeworkReview } = useStore();
-  const { user } = useAuth();
-  const [editingWeek, setEditingWeek] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState("");
-  const [focusPoint, setFocusPoint] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [done, setDone] = useState<number | null>(null);
-
   const submitted = Object.values(student.homework)
     .filter((hw) => hw)
     .sort((a, b) => b.week - a.week) as HomeworkSubmission[];
@@ -140,31 +134,6 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
     return null;
   }
 
-  const startEdit = (hw: HomeworkSubmission) => {
-    setEditingWeek(hw.week);
-    setFeedback(hw.coachFeedback ?? "");
-    setFocusPoint(hw.feedbackFocusPoint ?? "");
-    setVideoUrl(hw.feedbackVideoUrl ?? "");
-  };
-
-  const handleSave = (e: React.FormEvent, week: number) => {
-    e.preventDefault();
-    void editHomeworkReview(
-      student.id,
-      week,
-      {
-        feedback: feedback.trim(),
-        focusPoint: focusPoint.trim() || undefined,
-        videoUrl: videoUrl.trim() || undefined,
-      },
-      user?.staffId ?? user?.id,
-      user?.name,
-    );
-    setEditingWeek(null);
-    setDone(week);
-    setTimeout(() => setDone(null), 2500);
-  };
-
   return (
     <div className="rounded-[14px] border border-border bg-card p-6">
       <div className="mb-4 flex items-center gap-2">
@@ -172,7 +141,7 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
         <div className="section-label">Homework reviews</div>
       </div>
       <p className="mb-4 text-[13px] text-muted-foreground">
-        Review, edit, or approve the coach's feedback on submitted homework.
+        View submitted homework and the coach's feedback. Add a comment if needed.
       </p>
       <div className="space-y-3">
         {submitted.map((hw) => {
@@ -201,7 +170,7 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
                       <span className="text-[12px] text-muted-foreground">Awaiting feedback</span>
                     )}
                   </div>
-                  {hw.coachFeedback && editingWeek !== hw.week && (
+                  {hw.coachFeedback && (
                     <>
                       <p className="mt-1.5 text-[13px] text-foreground">{hw.coachFeedback}</p>
                       {hw.feedbackEditedByName && (
@@ -211,82 +180,13 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
                       )}
                     </>
                   )}
-                  {hw.feedbackFocusPoint && editingWeek !== hw.week && (
+                  {hw.feedbackFocusPoint && (
                     <p className="mt-1 text-[12px] text-muted-foreground">
                       <span className="font-medium">Focus:</span> {hw.feedbackFocusPoint}
                     </p>
                   )}
                 </div>
-                {editingWeek !== hw.week && (
-                  <button
-                    onClick={() => startEdit(hw)}
-                    className="flex-none rounded-[6px] border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
-                  >
-                    {reviewed ? "Edit" : "Review"}
-                  </button>
-                )}
               </div>
-
-              {done === hw.week && (
-                <p className="mt-2 flex items-center gap-1.5 text-[13px] text-foreground">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: "var(--signal)" }}
-                    aria-hidden
-                  />
-                  Feedback saved & approved.
-                </p>
-              )}
-
-              {editingWeek === hw.week && (
-                <form onSubmit={(e) => handleSave(e, hw.week)} className="mt-3 space-y-3">
-                  <div>
-                    <label className="mb-1 block text-[13px] font-medium text-foreground">
-                      Coach feedback
-                    </label>
-                    <textarea
-                      value={feedback}
-                      onChange={(e) => setFeedback(e.target.value)}
-                      rows={3}
-                      className={cn(inputCls, "resize-none")}
-                      autoFocus
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[13px] font-medium text-foreground">
-                      One thing to focus on (optional)
-                    </label>
-                    <input
-                      value={focusPoint}
-                      onChange={(e) => setFocusPoint(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[13px] font-medium text-foreground">
-                      Video feedback URL (optional)
-                    </label>
-                    <input
-                      value={videoUrl}
-                      onChange={(e) => setVideoUrl(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <button type="submit" className="btn-primary" disabled={!feedback.trim()}>
-                      <CheckCircle2 className="h-[16px] w-[16px]" strokeWidth={1.75} />
-                      Save & approve
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingWeek(null)}
-                      className="rounded-[6px] border border-border px-4 py-2.5 text-[14px] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              )}
             </div>
           );
         })}

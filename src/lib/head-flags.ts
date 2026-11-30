@@ -26,6 +26,8 @@ export interface HeadFlag {
   resolutionNote?: string | undefined;
 }
 
+export type AlertPriority = "urgent" | "high" | "normal";
+
 export const HEAD_FLAG_REASONS = [
   "At-risk",
   "Unresponsive",
@@ -34,5 +36,27 @@ export const HEAD_FLAG_REASONS = [
   "Low evaluation score",
   "Payment concern",
   "Homework overdue",
+  "Wants to quit",
+  "Serious complaint",
   "Other",
 ] as const;
+
+/** Maps a flag reason to its default alert priority (Operations can override). */
+export const REASON_PRIORITY: Record<string, AlertPriority> = {
+  "Wants to quit": "urgent",
+  "Serious complaint": "urgent",
+  "Payment concern": "urgent",
+  Unresponsive: "high",
+  "Missed mandatory call": "high",
+  "Low evaluation score": "high",
+  "At-risk": "high",
+  "Homework overdue": "normal",
+  "Materials or content issue": "normal",
+  Other: "normal",
+};
+
+export const PRIORITY_LABELS: Record<AlertPriority, string> = {
+  urgent: "Urgent (act today)",
+  high: "High (within 48h)",
+  normal: "Normal (this week)",
+};

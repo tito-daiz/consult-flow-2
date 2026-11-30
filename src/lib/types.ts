@@ -7,7 +7,7 @@ export type OnboardingStatus =
 
 /** The six onboarding-tracker steps (guidebook section 03). */
 export type OnboardingStepKey =
-  | "group_created"
+  | "account_created"
   | "csm_welcome"
   | "form_completed"
   | "onboarding_call"
@@ -121,8 +121,8 @@ export const PROGRAM_STATUS_LABELS: Record<ProgramStatus, string> = {
 };
 
 export interface ProgramStatusEffect {
-  /** Whether the private WhatsApp group stays open. */
-  groupOpen: boolean;
+  /** Whether the in-portal chat stays open (replaces groupOpen). */
+  chatOpen: boolean;
   /** Whether the student keeps community group access. */
   communityAccess: boolean;
   /** Whether the student keeps portal access. */
@@ -133,44 +133,44 @@ export interface ProgramStatusEffect {
 
 export const PROGRAM_STATUS_EFFECTS: Record<ProgramStatus, ProgramStatusEffect> = {
   active: {
-    groupOpen: true,
+    chatOpen: true,
     communityAccess: true,
     portalAccess: true,
     description: "In the 12-week program.",
   },
   paused: {
-    groupOpen: true,
+    chatOpen: true,
     communityAccess: true,
     portalAccess: true,
-    description: "Paused by approved request. Portal and group stay open.",
+    description: "Paused by approved request. Portal and chat stay open.",
   },
   paused_payment: {
-    groupOpen: true,
+    chatOpen: true,
     communityAccess: false,
     portalAccess: true,
     description:
-      "Paused for payment. Private group stays open; community access removed by the VA.",
+      "Paused for payment. Portal chat stays open; community access removed by the VA.",
   },
   graduated: {
-    groupOpen: false,
+    chatOpen: false,
     communityAccess: true,
     portalAccess: false,
-    description: "Graduated. Private group closed; community access stays; portal closed.",
+    description: "Graduated. Portal chat read-only; community access stays; portal closed.",
   },
   additional_support: {
-    groupOpen: true,
+    chatOpen: true,
     communityAccess: true,
     portalAccess: true,
-    description: "3-month additional support. Group and portal stay open; progress continues.",
+    description: "3-month additional support. Chat and portal stay open; progress continues.",
   },
   cancelled_refunded: {
-    groupOpen: false,
+    chatOpen: false,
     communityAccess: false,
     portalAccess: false,
     description: "Cancelled or refunded. All access closed.",
   },
   complete: {
-    groupOpen: false,
+    chatOpen: false,
     communityAccess: true,
     portalAccess: false,
     description: "Program complete. Portal closed; community access stays.",
@@ -604,15 +604,15 @@ export interface Milestone {
   note?: string | undefined;
 }
 
-/** The kind of VA hand-off task (guidebook item 17). */
+/** The kind of VA hand-off task (guidebook item 17).
+ *  Private WhatsApp groups are retired — student conversations happen in
+ *  the in-portal chat now. Only community-group access tasks remain. */
 export type VaTaskType =
-  "create_group" | "remove_community_access" | "restore_community_access" | "close_group";
+  "remove_community_access" | "restore_community_access";
 
 export const VA_TASK_LABELS: Record<VaTaskType, string> = {
-  create_group: "Create private WhatsApp group",
   remove_community_access: "Remove community access",
   restore_community_access: "Restore community access",
-  close_group: "Close private WhatsApp group",
 };
 
 /** A VA hand-off task (guidebook item 17). Stored as JSONB on the student. */
