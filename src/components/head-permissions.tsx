@@ -204,9 +204,9 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
                   {hw.coachFeedback && editingWeek !== hw.week && (
                     <>
                       <p className="mt-1.5 text-[13px] text-foreground">{hw.coachFeedback}</p>
-                      {hw.feedbackEditedBy && (
+                      {hw.feedbackEditedByName && (
                         <p className="mt-1 text-[11px] italic text-muted-foreground">
-                          Edited by a head
+                          Edited by {hw.feedbackEditedByName}
                         </p>
                       )}
                     </>

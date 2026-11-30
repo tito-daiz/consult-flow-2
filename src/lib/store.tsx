@@ -494,7 +494,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resolveHeadFlag: StoreCtx["resolveHeadFlag"] = (id, flagId, resolvedBy, resolutionNote) =>
     runMutation(id, "resolveHeadFlag", { flagId, resolvedBy, resolutionNote });
-  const editHomeworkReview: StoreCtx["editHomeworkReview"] = (id, week, review, editedBy, editedByName) =>
+  const editHomeworkReview: StoreCtx["editHomeworkReview"] = (
+    id,
+    week,
+    review,
+    editedBy,
+    editedByName,
+  ) =>
     runMutation(id, "editHomeworkReview", {
       week,
       feedback: review.feedback,

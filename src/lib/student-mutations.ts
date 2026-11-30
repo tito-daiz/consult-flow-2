@@ -755,6 +755,7 @@ export function mutateEditHomeworkReview(
     videoUrl?: string | undefined;
   },
   editedBy?: string,
+  editedByName?: string | undefined,
 ): Student {
   const hw = s.homework[week];
   if (!hw) return s;
@@ -771,6 +772,7 @@ export function mutateEditHomeworkReview(
         reviewStatus: "Feedback ready",
         feedbackEditedBy: editedBy,
         feedbackEditedAt: new Date().toISOString(),
+        feedbackEditedByName: editedByName,
       },
     },
     lastActivityDate: new Date().toISOString(),

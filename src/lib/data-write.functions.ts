@@ -137,15 +137,11 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     if (m === "addCoachFeedback") {
       // Coach submitted feedback on homework → notify the student
       const week = (data.params as Record<string, unknown>)["week"] as number;
-      await trackEvent(
-        "feedback_ready",
-        contactWithId,
-        {
-          week: String(week),
-          student_name: newStudent.name,
-          portal_url: `${portalBase}/portal/week/${week}`,
-        },
-      );
+      await trackEvent("feedback_ready", contactWithId, {
+        week: String(week),
+        student_name: newStudent.name,
+        portal_url: `${portalBase}/portal/week/${week}`,
+      });
     }
 
     if (m === "editHomeworkReview") {
@@ -155,28 +151,20 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       // notice and a link.
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const editedByName = (data.params as Record<string, unknown>)["editedByName"] as string;
-      await trackEvent(
-        "feedback_ready",
-        contactWithId,
-        {
-          week: String(week),
-          student_name: newStudent.name,
-          portal_url: `${portalBase}/portal/week/${week}`,
-        },
-      );
+      await trackEvent("feedback_ready", contactWithId, {
+        week: String(week),
+        student_name: newStudent.name,
+        portal_url: `${portalBase}/portal/week/${week}`,
+      });
       // Notify the original coach (internal — the CRM routes to the coach
       // by the student's coach assignment, not the student's contact).
       if (newStudent.coachId) {
-        await trackEvent(
-          "feedback_edited_by_head",
-          contactWithId,
-          {
-            week: String(week),
-            student_name: newStudent.name,
-            edited_by: editedByName,
-            portal_url: `${portalBase}/portal/week/${week}`,
-          },
-        );
+        await trackEvent("feedback_edited_by_head", contactWithId, {
+          week: String(week),
+          student_name: newStudent.name,
+          edited_by: editedByName,
+          portal_url: `${portalBase}/portal/week/${week}`,
+        });
       }
     }
 
@@ -221,16 +209,12 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const call = newStudent.csmCalls?.[week];
       if (call) {
-        await trackEvent(
-          "call_booked",
-          contactWithId,
-          {
-            call_type: "csm",
-            week: String(week),
-            slot: call.slot ?? "",
-            student_name: newStudent.name,
-          },
-        );
+        await trackEvent("call_booked", contactWithId, {
+          call_type: "csm",
+          week: String(week),
+          slot: call.slot ?? "",
+          student_name: newStudent.name,
+        });
       }
     }
 
@@ -375,11 +359,15 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     const programKey = programEntry?.key ?? publicConfig.defaultProgramKey;
 
     const nowIso = new Date().toISOString();
+    // Trim spaces and lowercase the email so case differences never break
+    // CRM contact matching. The CRM identifies the right contact by email,
+    // so we normalize here and compare case-insensitively.
+    const normalizedEmail = input.email.trim().toLowerCase();
     const student: Student = {
       id: "",
-      name: input.name,
-      email: input.email,
-      phone: input.phone,
+      name: input.name.trim(),
+      email: normalizedEmail,
+      phone: input.phone.trim(),
       program: programName,
       programKey,
       startDate: input.startDate,
@@ -420,8 +408,8 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
     const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
       supabaseAdmin,
-      input.email,
-      input.name,
+      normalizedEmail,
+      input.name.trim(),
       redirectTo,
     );
     await supabaseAdmin
@@ -433,7 +421,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     const allStaff = await fetchStaff(supabaseAdmin);
     await trackEvent(
       "student_onboarded",
-      { email: input.email, name: input.name, phone: input.phone },
+      { email: normalizedEmail, name: input.name.trim(), phone: input.phone },
       { program: programKey, coachId: input.coachId, csmId: input.csmId, week: "1" },
     );
 
@@ -441,7 +429,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     // and WhatsApp with the recovery link (never the password itself).
     await trackEvent(
       "student_welcome",
-      { email: input.email, name: input.name, phone: input.phone },
+      { email: normalizedEmail, name: input.name.trim(), phone: input.phone },
       {
         portal_login_url: publicConfig.portalLoginUrl || "/auth",
         coach_name: allStaff.find((x) => x.id === input.coachId)?.name ?? "",
@@ -451,7 +439,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     if (resetLink) {
       await trackEvent(
         "student_set_password",
-        { email: input.email, name: input.name, phone: input.phone },
+        { email: normalizedEmail, name: input.name.trim(), phone: input.phone },
         { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
       );
     }

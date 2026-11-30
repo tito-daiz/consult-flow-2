@@ -43,8 +43,10 @@ export function SubmittedState({
           {hw?.coachFeedback && (
             <>
               <p className="mt-3 text-[15px] leading-relaxed text-foreground">{hw.coachFeedback}</p>
-              {hw.feedbackEditedBy && (
-                <p className="mt-1 text-[11px] italic text-muted-foreground">Edited by a head</p>
+              {hw.feedbackEditedByName && (
+                <p className="mt-1 text-[11px] italic text-muted-foreground">
+                  Edited by {hw.feedbackEditedByName}
+                </p>
               )}
             </>
           )}

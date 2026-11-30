@@ -82,6 +82,7 @@ export interface HomeworkSubmission {
   feedbackVideoUrl?: string | undefined;
   feedbackEditedBy?: string | undefined;
   feedbackEditedAt?: string | undefined;
+  feedbackEditedByName?: string | undefined;
 }
 
 /** Level 3: a student "win" — kept with full history for testimonials. */

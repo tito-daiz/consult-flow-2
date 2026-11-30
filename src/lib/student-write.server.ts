@@ -103,6 +103,7 @@ export async function persistStudentDiff(
         feedback_video_url: hw.feedbackVideoUrl ?? null,
         feedback_edited_by: hw.feedbackEditedBy ?? null,
         feedback_edited_at: hw.feedbackEditedAt ?? null,
+        feedback_edited_by_name: hw.feedbackEditedByName ?? null,
       },
       { onConflict: "student_id,week" },
     );

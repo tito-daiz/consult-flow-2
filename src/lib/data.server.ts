@@ -103,6 +103,7 @@ interface HomeworkRow {
   feedback_video_url: string | null;
   feedback_edited_by: string | null;
   feedback_edited_at: string | null;
+  feedback_edited_by_name: string | null;
 }
 
 interface SessionNoteRow {
@@ -208,6 +209,7 @@ function mapHomework(r: HomeworkRow): HomeworkSubmission {
   if (r.feedback_video_url) base.feedbackVideoUrl = r.feedback_video_url;
   if (r.feedback_edited_by) base.feedbackEditedBy = r.feedback_edited_by;
   if (r.feedback_edited_at) base.feedbackEditedAt = r.feedback_edited_at;
+  if (r.feedback_edited_by_name) base.feedbackEditedByName = r.feedback_edited_by_name;
   return base;
 }
 
@@ -503,38 +505,21 @@ export async function fetchStaff(supa: SupaClient): Promise<Staff[]> {
 }
 
 /** Look up a staff member by their staff record id. */
-export async function fetchStaffById(
-  supa: SupaClient,
-  staffId: string,
-): Promise<Staff | null> {
-  const { data, error } = await supa
-    .from("staff")
-    .select("*")
-    .eq("id", staffId)
-    .maybeSingle();
+export async function fetchStaffById(supa: SupaClient, staffId: string): Promise<Staff | null> {
+  const { data, error } = await supa.from("staff").select("*").eq("id", staffId).maybeSingle();
   if (error || !data) return null;
   return mapStaff(data as StaffRow);
 }
 
 /** Look up a staff member by their auth user_id. */
-export async function fetchStaffByUserId(
-  supa: SupaClient,
-  userId: string,
-): Promise<Staff | null> {
-  const { data, error } = await supa
-    .from("staff")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
+export async function fetchStaffByUserId(supa: SupaClient, userId: string): Promise<Staff | null> {
+  const { data, error } = await supa.from("staff").select("*").eq("user_id", userId).maybeSingle();
   if (error || !data) return null;
   return mapStaff(data as StaffRow);
 }
 
 /** Look up a staff member by email (case-insensitive). */
-export async function fetchStaffByEmail(
-  supa: SupaClient,
-  email: string,
-): Promise<Staff | null> {
+export async function fetchStaffByEmail(supa: SupaClient, email: string): Promise<Staff | null> {
   const { data, error } = await supa
     .from("staff")
     .select("*")
@@ -546,10 +531,7 @@ export async function fetchStaffByEmail(
 
 // ---------- Students (rosters) ----------
 
-export async function fetchStudentsForCoach(
-  supa: SupaClient,
-  coachId: string,
-): Promise<Student[]> {
+export async function fetchStudentsForCoach(supa: SupaClient, coachId: string): Promise<Student[]> {
   const { data, error } = await supa
     .from("students")
     .select("*")
@@ -559,15 +541,8 @@ export async function fetchStudentsForCoach(
   return Promise.all((data as StudentRow[]).map((r) => assembleStudent(supa, r)));
 }
 
-export async function fetchStudentsForCsm(
-  supa: SupaClient,
-  csmId: string,
-): Promise<Student[]> {
-  const { data, error } = await supa
-    .from("students")
-    .select("*")
-    .eq("csm_id", csmId)
-    .order("name");
+export async function fetchStudentsForCsm(supa: SupaClient, csmId: string): Promise<Student[]> {
+  const { data, error } = await supa.from("students").select("*").eq("csm_id", csmId).order("name");
   if (error || !data) return [];
   return Promise.all((data as StudentRow[]).map((r) => assembleStudent(supa, r)));
 }
@@ -694,10 +669,7 @@ export async function insertTimeRequest(
   await supa.from("time_requests").insert({ student_id: studentId, ...tr });
 }
 
-export async function resolveOpenTimeRequest(
-  supa: SupaClient,
-  studentId: string,
-): Promise<void> {
+export async function resolveOpenTimeRequest(supa: SupaClient, studentId: string): Promise<void> {
   await supa
     .from("time_requests")
     .update({ status: "resolved", resolved_at: new Date().toISOString() })
@@ -707,9 +679,9 @@ export async function resolveOpenTimeRequest(
 
 // ---------- Announcements ----------
 
-export async function fetchActiveAnnouncements(supa: SupaClient): Promise<
-  { id: string; text: string; activeUntil: string }[]
-> {
+export async function fetchActiveAnnouncements(
+  supa: SupaClient,
+): Promise<{ id: string; text: string; activeUntil: string }[]> {
   const { data, error } = await supa
     .from("announcements")
     .select("*")
