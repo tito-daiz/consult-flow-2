@@ -8,6 +8,7 @@
  */
 
 import type { Student, Instalment, PaymentEscalation } from "./types";
+import { applySetProgramStatus } from "./pause-store";
 import { isProgramPaused } from "./types";
 import { daysSince } from "./demo-store";
 
@@ -164,9 +165,10 @@ export function mutateReactivatePayment(
     lastActivityDate: new Date().toISOString(),
   };
 
-  // Only reactivate if currently paused for payment.
+  // Only reactivate if currently paused for payment. Use applySetProgramStatus
+  // so weekStartedDate shifts forward by the actual pause duration.
   if (s.programStatus === "paused_payment") {
-    updated = { ...updated, programStatus: "active", pausedUntil: undefined };
+    updated = applySetProgramStatus(updated, "active");
     // VA task to restore community access.
     const vaTasks = updated.vaTasks ?? [];
     updated = {

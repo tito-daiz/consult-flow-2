@@ -30,15 +30,13 @@ export function applyDecidePauseRequest(
   if (!s.pauseRequest) return s;
   const nowIso = new Date().toISOString();
   if (decision === "approved") {
-    const until = s.pauseRequest.resumeDate;
-    const pauseDays = Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
+    // Record when the pause starts, so reactivation can shift weekStartedDate
+    // by the actual number of days paused. Do NOT shift weekStartedDate here —
+    // the shift happens at reactivation time (when the student resumes).
     return {
       ...s,
       programStatus: "paused",
-      pausedUntil: until,
-      weekStartedDate: new Date(
-        new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
-      ).toISOString(),
+      pausedUntil: s.pauseRequest.resumeDate,
       pauseRequest: {
         ...s.pauseRequest,
         status: "approved",
@@ -62,4 +60,33 @@ export function applyDecidePauseRequest(
 
 export function applyCompleteOnboarding(s: Student): Student {
   return { ...s, onboarded: true };
+}
+
+/** Set program status with pause-aware weekStartedDate shifting.
+ *  When pausing, records when the pause starts (pausedAt). When resuming
+ *  to active, shifts weekStartedDate forward by the actual pause duration
+ *  so "days on current week" doesn't accumulate while paused. Applies to
+ *  both approved pauses and payment pauses. */
+export function applySetProgramStatus(
+  s: Student,
+  status: import("./types").ProgramStatus,
+  until?: string,
+): Student {
+  const isPause = status === "paused" || status === "paused_payment";
+  let weekStartedDate = s.weekStartedDate;
+  let pausedAt: string | undefined = s.pausedAt;
+  if (isPause && !s.pausedAt) {
+    pausedAt = new Date().toISOString();
+  } else if (!isPause && s.pausedAt) {
+    const pauseMs = Date.now() - new Date(s.pausedAt).getTime();
+    weekStartedDate = new Date(new Date(s.weekStartedDate).getTime() + pauseMs).toISOString();
+    pausedAt = undefined;
+  }
+  return {
+    ...s,
+    programStatus: status,
+    pausedUntil: isPause ? (until ?? undefined) : undefined,
+    weekStartedDate,
+    pausedAt,
+  };
 }

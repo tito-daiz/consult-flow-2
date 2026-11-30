@@ -288,6 +288,44 @@ export type Database = {
         }
         Relationships: []
       }
+      student_messages: {
+        Row: {
+          at: string
+          id: string
+          sender_id: string
+          sender_name: string
+          sender_role: string
+          student_id: string
+          text: string
+        }
+        Insert: {
+          at?: string
+          id?: string
+          sender_id: string
+          sender_name: string
+          sender_role: string
+          student_id: string
+          text: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          sender_id?: string
+          sender_name?: string
+          sender_role?: string
+          student_id?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_messages_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
           additional_support: Json | null
@@ -333,6 +371,7 @@ export type Database = {
           onboarding_steps: Json | null
           outcomes: Json | null
           pause_request: Json | null
+          paused_at: string | null
           paused_until: string | null
           payment_escalation: Json | null
           phone: string | null
@@ -396,6 +435,7 @@ export type Database = {
           onboarding_steps?: Json | null
           outcomes?: Json | null
           pause_request?: Json | null
+          paused_at?: string | null
           paused_until?: string | null
           payment_escalation?: Json | null
           phone?: string | null
@@ -459,6 +499,7 @@ export type Database = {
           onboarding_steps?: Json | null
           outcomes?: Json | null
           pause_request?: Json | null
+          paused_at?: string | null
           paused_until?: string | null
           payment_escalation?: Json | null
           phone?: string | null

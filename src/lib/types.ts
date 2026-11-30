@@ -333,6 +333,7 @@ export interface Student {
   /** Program lifecycle (Level 1: active / paused / complete). */
   programStatus: ProgramStatus;
   pausedUntil?: string | undefined;
+  pausedAt?: string | undefined;
   timeRequest?: TimeRequest | null;
   manualUnlock?: ManualUnlock | null;
   /** Open coach handoff flag for the CSM (null once resolved). */

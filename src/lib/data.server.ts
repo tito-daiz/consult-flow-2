@@ -59,6 +59,7 @@ interface StudentRow {
   pipeline_stage: string | null;
   program_status: string;
   paused_until: string | null;
+  paused_at: string | null;
   onboarded: boolean | null;
   ghl_contact_id: string | null;
   onboarding_status: string | null;
@@ -404,6 +405,7 @@ async function assembleStudent(supa: SupaClient, row: StudentRow): Promise<Stude
     pipelineStage: row.pipeline_stage ?? "",
     programStatus: row.program_status as ProgramStatus,
     pausedUntil: row.paused_until ?? undefined,
+    pausedAt: row.paused_at ?? undefined,
     timeRequest: mapTimeRequest(tr.data as TimeRequestRow | null),
     manualUnlock: mapManualUnlock(row.manual_unlock),
     coachFlag: mapCoachFlag(row.coach_flag),

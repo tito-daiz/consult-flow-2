@@ -12,7 +12,7 @@ import type {
 import { TOTAL_WEEKS } from "./program-data";
 import { makeVideoLink } from "./config";
 import { slotToIso } from "./demo-store";
-import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding } from "./pause-store";
+import { applyRequestPause, applyDecidePauseRequest, applyCompleteOnboarding, applySetProgramStatus } from "./pause-store";
 import { applyAddWin } from "./level3-store";
 
 /**
@@ -367,23 +367,11 @@ export function mutateResolveCoachFlag(s: Student, resolutionNote?: string): Stu
   };
 }
 
+/** Set program status with pause-aware weekStartedDate shifting.
+ *  When pausing, records when the pause starts. When resuming, shifts
+ *  weekStartedDate forward by the actual pause duration. */
 export function mutateSetProgramStatus(s: Student, status: ProgramStatus, until?: string): Student {
-  let weekStartedDate = s.weekStartedDate;
-  // Paused statuses shift the week-start forward by the pause duration so
-  // "days on current week" doesn't accumulate while paused.
-  if ((status === "paused" || status === "paused_payment") && until) {
-    const pauseDays = Math.max(0, (new Date(until).getTime() - Date.now()) / 86400000);
-    weekStartedDate = new Date(
-      new Date(s.weekStartedDate).getTime() + pauseDays * 86400000,
-    ).toISOString();
-  }
-  return {
-    ...s,
-    programStatus: status,
-    pausedUntil:
-      status === "paused" || status === "paused_payment" ? (until ?? undefined) : undefined,
-    weekStartedDate,
-  };
+  return applySetProgramStatus(s, status, until);
 }
 
 /** Set the student's time zone (auto-detected on first login or chosen in onboarding). */
