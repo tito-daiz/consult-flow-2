@@ -573,15 +573,19 @@ function CallCard({
             {formatCallTime(at)} · Week {week}
           </div>
         </button>
-        <a
-          href={videoLink}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
-        >
-          <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
-          Join
-        </a>
+        {videoLink ? (
+          <a
+            href={videoLink}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+          >
+            <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            Join
+          </a>
+        ) : (
+          <span className="text-[12px] text-muted-foreground">Link in calendar invite</span>
+        )}
       </div>
       <div className="mt-3 space-y-1 text-[13px] text-muted-foreground">
         {prep.lastCheckin && (

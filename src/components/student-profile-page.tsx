@@ -124,18 +124,23 @@ export function StudentProfilePage({
         <div className="mt-3">
           <WeekStatusInline status={student.weekStatus} />
         </div>
-        {student.bookedCall && (
-          <a
-            href={student.bookedCall.videoLink}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
-          >
-            <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            Join video call
-            <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
-          </a>
-        )}
+        {student.bookedCall &&
+          (student.bookedCall.videoLink ? (
+            <a
+              href={student.bookedCall.videoLink}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              Join video call
+              <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </a>
+          ) : (
+            <p className="mt-3 text-[13px] text-muted-foreground">
+              Join link is in the calendar invite.
+            </p>
+          ))}
       </div>
 
       <CoachMaterialsBlock content={coachWeekContent} week={student.currentWeek} />

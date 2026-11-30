@@ -195,16 +195,23 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                   <CheckCircle2 className="h-4 w-4 text-primary" strokeWidth={1.5} />
                   {t("week.callBooked")}
                 </div>
-                <a
-                  href={student.bookedCall.videoLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
-                >
-                  <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
-                  {t("sessions.joinVideoCall")}
-                  <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
-                </a>
+                {student.bookedCall.videoLink ? (
+                  <a
+                    href={student.bookedCall.videoLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                  >
+                    <Video className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                    {t("sessions.joinVideoCall")}
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-[13px] text-muted-foreground">
+                    <CalendarClock className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                    {t("week.joinInCalendarInvite")}
+                  </div>
+                )}
               </div>
             ) : timeRequested ? (
               <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-4 py-3 text-sm text-muted-foreground">

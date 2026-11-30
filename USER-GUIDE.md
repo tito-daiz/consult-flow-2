@@ -39,7 +39,11 @@ You will be sent to the right place based on your role:
 
 ### If you forgot your password
 
-Contact your operations lead. They can reset your account.
+1. Go to the portal login page.
+2. Click **"Forgot your password?"**
+3. Enter your email and click **Send reset link**.
+4. Check your email for a password-reset link and click it to set a new password.
+5. If you don't receive the email within a few minutes, ask your operations lead to resend it.
 
 ### The set-password link (new students)
 
@@ -98,7 +102,7 @@ This is your next-step guide. It tells you what to do right now, for example:
 Just click the button to go straight to what you need to do.
 
 **"Your Results" card:**
-Shows your weekly numbers (like leads or conversations started) as a trend over time, so you can see your progress.
+Shows your weekly numbers (like Applications sent) as a trend over time, so you can see your progress.
 
 **Right column — Your support:**
 - Your next coaching call (with a Join button if one is booked)

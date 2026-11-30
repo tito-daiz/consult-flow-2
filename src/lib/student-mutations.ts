@@ -10,7 +10,6 @@ import type {
   Milestone,
 } from "./types";
 import { TOTAL_WEEKS } from "./program-data";
-import { makeVideoLink } from "./config";
 import { slotToIso } from "./demo-store";
 import {
   applyRequestPause,
@@ -36,8 +35,10 @@ export function mutateBookCoachingCall(
   realVideoLink?: string,
 ): Student {
   if (s.weekStatus !== "Ready to Book") return s;
-  // Prefer the real video link from the booking response; fall back to makeVideoLink.
-  const videoLink = realVideoLink || makeVideoLink(s.id, week);
+  // Use the real video link from the booking response when available. When the
+  // booking response does not include one, store "" — never a synthetic link
+  // (it would open a non-existent room). The UI shows a calendar-invite notice.
+  const videoLink = realVideoLink || "";
   return {
     ...s,
     weekStatus: "Call Booked",

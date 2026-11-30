@@ -67,6 +67,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   "dash.csm": { en: "Customer Success Manager", ar: "مدير نجاح العميل" },
   "dash.coachingCallWeek": { en: "Coaching call — Week", ar: "جلسة تدريب — الأسبوع" },
   "dash.joinVideoCall": { en: "Join video call", ar: "انضم إلى مكالمة الفيديو" },
+  "dash.joinInCalendarInvite": {
+    en: "Your Join link is in your calendar invite.",
+    ar: "رابط الانضمام موجود في دعوة التقويم الخاصة بك.",
+  },
   "dash.noCallYet": {
     en: "No call booked yet. Book your Week",
     ar: "لا توجد مكالمات محجوزة بعد. احجز جلسة تدريب للأسبوع",
@@ -133,6 +137,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   "week.timeRequested": {
     en: "Time requested — your Customer Success Manager will get back to you within 1 business day.",
     ar: "تم طلب الوقت — سيعود إليك مدير نجاح العميل خلال يوم عمل واحد.",
+  },
+  "week.joinInCalendarInvite": {
+    en: "Your Join link is in your calendar invite.",
+    ar: "رابط الانضمام موجود في دعوة التقويم الخاصة بك.",
   },
   "week.fromYourCall": { en: "FROM YOUR CALL", ar: "من مكالمتك" },
   "week.fromCallWith": { en: "From your call with", ar: "من مكالمتك مع" },
@@ -216,6 +224,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   "sessions.bookWeek": { en: "Book Week", ar: "احجز الأسبوع" },
   "sessions.coachingCallShort": { en: "coaching call", ar: "جلسة تدريب" },
   "sessions.joinVideoCall": { en: "Join video call", ar: "انضم إلى مكالمة الفيديو" },
+  "sessions.joinInCalendarInvite": {
+    en: "Your Join link is in your calendar invite.",
+    ar: "رابط الانضمام موجود في دعوة التقويم الخاصة بك.",
+  },
 
   // Support
   "support.title": { en: "Support", ar: "الدعم" },

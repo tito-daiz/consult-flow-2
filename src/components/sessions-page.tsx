@@ -102,7 +102,7 @@ export function SessionsPage({ studentId }: { studentId: string }) {
                       </div>
                     </div>
                   </div>
-                  {call.videoLink && (
+                  {call.videoLink ? (
                     <a
                       href={call.videoLink}
                       target="_blank"
@@ -113,6 +113,10 @@ export function SessionsPage({ studentId }: { studentId: string }) {
                       {t("sessions.joinVideoCall")}
                       <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
                     </a>
+                  ) : (
+                    <p className="text-[13px] text-muted-foreground">
+                      {t("sessions.joinInCalendarInvite")}
+                    </p>
                   )}
                 </div>
               ))}
