@@ -78,11 +78,24 @@ export async function getOrCreateAuthUser(
 /** Generate a strong random password the user never sees. The account is
  *  created with this password so it exists, but nobody knows it — the user
  *  sets their own password via the recovery link. Safe on Cloudflare Workers
- *  (crypto.getRandomValues is a Web API). */
+ *  (crypto.getRandomValues is a Web API).
+ *
+ *  Cloud's auth password policy requires at least one lowercase, one
+ *  uppercase, and one digit, so we guarantee one of each and pad the rest
+ *  with random base-36 characters. */
 function randomPassword(): string {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("");
+  const lower = "abcdefghijklmnopqrstuvwxyz";
+  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const digit = "0123456789";
+  const rand = new Uint8Array(32);
+  crypto.getRandomValues(rand);
+  const guarantee = [
+    upper.charAt(rand[0]! % upper.length),
+    lower.charAt(rand[1]! % lower.length),
+    digit.charAt(rand[2]! % digit.length),
+  ].join("");
+  const body = Array.from(rand.slice(3), (b) => b.toString(36).padStart(2, "0")).join("");
+  return `${guarantee}${body}`;
 }
 
 /** Create (or find) an auth user with a random password nobody knows, and
