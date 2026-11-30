@@ -119,9 +119,7 @@ export function SupportPage({ studentId }: { studentId: string }) {
               <div className="text-[15px] font-semibold text-foreground">
                 {t("support.community")}
               </div>
-              <div className="text-[13px] text-muted-foreground">
-                {t("support.communityDesc")}
-              </div>
+              <div className="text-[13px] text-muted-foreground">{t("support.communityDesc")}</div>
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
           </a>

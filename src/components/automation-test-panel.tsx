@@ -26,12 +26,12 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
   const [dateDays, setDateDays] = useState(7);
   const advanceDate = useServerFn(advanceStudentDateFn);
 
-  const handleRun = async () => {
+  const handleRun = async (): Promise<void> => {
     const res = await simulateEnrollment();
     setResult(res);
   };
 
-  const handleAdvance = async () => {
+  const handleAdvance = async (): Promise<void> => {
     if (!dateStudentId) {
       toast.error("Pick a student first.");
       return;
@@ -51,7 +51,10 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <FlaskConical className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
+              <FlaskConical
+                className="h-[18px] w-[18px] text-muted-foreground"
+                strokeWidth={1.75}
+              />
               <span className="section-label">STAGING TOOLS</span>
             </div>
             <h2 className="mt-1 font-display text-[24px] font-extrabold leading-tight text-foreground">
@@ -84,7 +87,11 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
           {result && (
             <div className="mt-3 rounded-[8px] border border-border bg-card p-4">
               <div className="flex items-center gap-2">
-                <Check className="h-[18px] w-[18px]" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
+                <Check
+                  className="h-[18px] w-[18px]"
+                  strokeWidth={1.75}
+                  style={{ color: "var(--signal)" }}
+                />
                 <span className="text-[15px] font-semibold text-foreground">
                   {result.duplicate
                     ? "Student already exists (dedup — no action taken)"
@@ -94,8 +101,16 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
                 </span>
               </div>
               <div className="mt-2 space-y-1 text-[14px] text-muted-foreground">
-                {result.coachName && <div><span className="font-medium text-foreground">Coach:</span> {result.coachName}</div>}
-                {result.csmName && <div><span className="font-medium text-foreground">CSM:</span> {result.csmName}</div>}
+                {result.coachName && (
+                  <div>
+                    <span className="font-medium text-foreground">Coach:</span> {result.coachName}
+                  </div>
+                )}
+                {result.csmName && (
+                  <div>
+                    <span className="font-medium text-foreground">CSM:</span> {result.csmName}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -111,8 +126,9 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
           </div>
           <p className="mt-1.5 text-[14px] text-muted-foreground">
             Shift a student&apos;s week-start date by N days. Use +7 to simulate a week passing, +10
-            to trigger the &ldquo;behind&rdquo; message, or -3 to rewind. This drives the stalled-stage,
-            no-activity, and &ldquo;behind&rdquo; alerts without waiting in real time.
+            to trigger the &ldquo;behind&rdquo; message, or -3 to rewind. This drives the
+            stalled-stage, no-activity, and &ldquo;behind&rdquo; alerts without waiting in real
+            time.
           </p>
           <div className="mt-3 flex flex-col gap-2">
             <select
@@ -122,7 +138,9 @@ export function AutomationTestPanel({ onClose }: { onClose: () => void }) {
             >
               <option value="">Pick a student…</option>
               {state.students.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
               ))}
             </select>
             <div className="flex items-center gap-2">

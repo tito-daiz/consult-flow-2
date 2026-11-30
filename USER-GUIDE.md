@@ -11,6 +11,9 @@ A simple, plain-language guide for everyone using the portal: students, coaches,
 3. [Coach Guide](#3-coach-guide)
 4. [CSM Guide](#4-csm-guide)
 5. [Operations Lead Guide](#5-operations-lead-guide)
+   - [5b. Head of CSMs Guide](#5b-head-of-csms-guide)
+   - [5c. Head Coach Guide](#5c-head-coach-guide)
+   - [5d. VA (Virtual Assistant) Guide](#5d-va-virtual-assistant-guide)
 6. [Quick Reference: What Each Role Can and Cannot Do](#6-quick-reference-what-each-role-can-and-cannot-do)
 7. [Frequently Asked Questions](#7-frequently-asked-questions)
 
@@ -157,9 +160,10 @@ Click **Sessions** to book a support call with your CSM.
 ### The Support page
 
 Click **Support** to see:
+- Your coach's name and email
 - Your CSM's name and email
-- A **"Message your support team"** button (opens a 1:1 WhatsApp chat)
-- A **"Join the community group"** link (the general WhatsApp community)
+- An **in-portal message thread** — chat directly with your CSM and coach right inside the portal. Your operations team can see the thread to help you. You'll typically get a reply within 1 business day.
+- A **"Join the community group"** link — shown when your program has a community group set up. Joining is mandatory, so make sure you click it.
 - A link to book a support call
 
 ---
@@ -291,7 +295,7 @@ CSM name and email, plus any open coach flag and its status.
 
 ### Flagging a concern
 
-If a student is struggling, you can flag them for the CSM. The CSM sees this in their Today queue as a high-priority item. You cannot resolve your own flags — the CSM handles that.
+If a student is struggling, you can flag them for the CSM. The CSM sees this in their Today queue as a high-priority item. You cannot resolve your own flags — the CSM handles that. You can also flag a student to your Head Coach (Hammad) with a reason and a short note.
 
 ### Coach materials
 
@@ -453,31 +457,99 @@ A log showing what data was sent to the CRM, what failed, and what was retried. 
 
 ---
 
+## 5b. Head of CSMs Guide
+
+### Your workspace
+
+When you log in as a Head of CSMs (Farah or Ahmed), you land on the Head of CSMs dashboard. You see **your CSM team's students only** — you cannot see coach-specific data or coach evaluations.
+
+### What you see
+- **My Students** — all students assigned to the CSMs on your team.
+- **Weekly summary** — a roll-up of your team's activity this week.
+- **Automatic alerts** — students flagged by the system (stalled, unresponsive, overdue homework, low evaluation). Alert thresholds are set by Operations.
+- **Manual flags** — flags raised by your CSMs for your attention, each with a reason and a note.
+
+### What you can do (for your team only)
+- Reassign students between CSMs on your team.
+- Approve and edit homework reviews.
+- Add comments on team members' work and on student records (like commenting on tasks).
+- View all of your team's activity, notes, and student statuses.
+- Resolve flags your CSMs raised.
+
+### What you cannot see
+- Coach data, coach evaluations, or the Coach Evaluations tab.
+- Students on other teams.
+
+---
+
+## 5c. Head Coach Guide
+
+### Your workspace
+
+When you log in as the Head Coach (Hammad), you land on the Head Coach dashboard. It mirrors the Head of CSMs dashboard, but for the coaching team. You see **your coach team's students only**.
+
+### What you see
+- **My Students** — all students assigned to the coaches on your team (you can also carry your own caseload).
+- **Coach Evaluations** — student evaluations of coaches, visible to you and Operations only. Coaches and CSMs do not see this tab; you give them feedback.
+- **Automatic alerts** and **manual flags** from your coaches, same as the Head of CSMs dashboard.
+
+### What you can do (for your team only)
+- Reassign students between coaches on your team.
+- Approve and edit homework reviews.
+- Add comments on team members' work and on student records.
+- View all of your team's activity, notes, and student statuses.
+- Resolve flags your coaches raised.
+
+### What you cannot see
+- CSM data, CSM scorecards, or CSM productivity tabs.
+- Students on other teams.
+
+---
+
+## 5d. VA (Virtual Assistant) Guide
+
+### Your workspace
+
+When you log in as a VA, you land on the VA workspace — a focused task board, not the full operations command center. You see the tasks assigned to you and their status.
+
+### What you do
+- Work through your assigned VA tasks (e.g. create a private WhatsApp group, close a group, send a payment reminder).
+- Mark tasks complete when done.
+
+### What you cannot see
+- You do not see the full operations dashboard, student health, or staff management views. Your view is intentionally scoped to your task list.
+
+---
+
 ## 6. Quick Reference: What Each Role Can and Cannot Do
 
-| Action | Student | Coach | CSM | Ops Lead |
-|--------|---------|-------|-----|----------|
-| View their own portal | ✅ | — | — | — |
-| View the operations workspace | — | ✅ | ✅ | ✅ |
-| Book a coaching call | ✅ | — | — | — |
-| Book a support call | ✅ | — | — | — |
-| Submit homework | ✅ | — | — | — |
-| Give homework feedback | — | ✅ | — | — |
-| Log session notes | — | ✅ | — | — |
-| Write shared call summary | — | ✅ | — | — |
-| Flag a student (concern) | — | ✅ | — | — |
-| Resolve a coach flag | — | — | ✅ | ✅ |
-| See health status | — | ✅ (limited) | ✅ | ✅ |
-| See check-in scores | — | ✅ | ✅ | ✅ |
-| Create an intervention | — | — | ✅ | ✅ |
-| Approve a pause | — | — | ✅ | ✅ |
-| Manually unlock homework | — | — | ✅ | ✅ |
-| Pause a program | — | — | ✅ | ✅ |
-| Onboard a student | — | — | — | ✅ |
-| Assign/reassign coach or CSM | — | — | — | ✅ |
-| Edit curriculum content | — | — | — | ✅ |
-| View all students | — | own roster | own students | ✅ all |
-| View sync log | — | — | — | ✅ |
+| Action | Student | Coach | CSM | Head of CSMs | Head Coach | VA | Ops Lead |
+|--------|---------|-------|-----|---------------|------------|----|----------|
+| View their own portal | ✅ | — | — | — | — | — | — |
+| View the operations workspace | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Book a coaching call | ✅ | — | — | — | — | — | — |
+| Book a support call | ✅ | — | — | — | — | — | — |
+| Submit homework | ✅ | — | — | — | — | — | — |
+| Give homework feedback | — | ✅ | — | — | — | — | — |
+| Log session notes | — | ✅ | — | — | — | — | — |
+| Write shared call summary | — | ✅ | — | — | — | — | — |
+| Flag a student (concern) | — | ✅ | — | — | — | — | — |
+| Resolve a coach flag | — | — | ✅ | ✅ | ✅ | — | ✅ |
+| See health status | — | ✅ (limited) | ✅ | ✅ (CSM team) | ✅ (coach team) | — | ✅ |
+| See check-in scores | — | ✅ | ✅ | ✅ | ✅ | — | ✅ |
+| See coach evaluations | — | — | — | — | ✅ | — | ✅ |
+| Create an intervention | — | — | ✅ | — | — | — | ✅ |
+| Approve a pause | — | — | ✅ | ✅ | ✅ | — | ✅ |
+| Manually unlock homework | — | — | ✅ | ✅ | ✅ | — | ✅ |
+| Pause a program | — | — | ✅ | ✅ | ✅ | — | ✅ |
+| Reassign students (own team) | — | — | — | ✅ | ✅ | — | ✅ |
+| Add comments on work/records | — | — | — | ✅ | ✅ | — | ✅ |
+| Complete VA tasks | — | — | — | — | — | ✅ | — |
+| Onboard a student | — | — | — | — | — | — | ✅ |
+| Assign/reassign coach or CSM | — | — | — | — | — | — | ✅ |
+| Edit curriculum content | — | — | — | — | — | — | ✅ |
+| View all students | — | own roster | own students | CSM team | coach team | — | ✅ all |
+| View sync log | — | — | — | — | — | — | ✅ |
 
 ---
 
@@ -535,6 +607,25 @@ A: Open the student profile and use the reassign action. The change syncs to the
 
 **Q: A coach is full. What happens to new students?**
 A: If every coach is at capacity, new students go into "Waiting for coach" status. You'll be alerted to either increase a coach's capacity or hire a new coach.
+
+### For Head of CSMs / Head Coach
+
+**Q: Why can I only see some students?**
+A: You see only the students on your team — the CSMs (or coaches) you lead. Students on other teams are not visible to you. During the pilot, if there's only one CSM (or coach), you'll see all their students.
+
+**Q: Can I see what students think of my CSMs / coaches?**
+A: The Head Coach sees student evaluations of coaches. The Head of CSMs does not see CSM evaluations yet — that's parked for now. Coaches and CSMs never see their own evaluations; you give them feedback.
+
+**Q: A CSM / coach flagged a student. What do I do?**
+A: Read the flag (reason + note), open the student, decide on an action, and resolve the flag when handled.
+
+**Q: Can I carry my own students?**
+A: Yes. The "My Students" section on your dashboard shows students you're directly handling, alongside your team's.
+
+### For VAs
+
+**Q: Why don't I see the full dashboard?**
+A: Your workspace is intentionally scoped to your task board. You see your assigned tasks and their status — not the full operations command center.
 
 ---
 
