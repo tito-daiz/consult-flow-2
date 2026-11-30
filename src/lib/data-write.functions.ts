@@ -89,6 +89,7 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     //      re-apply + retry (max 3 attempts). This prevents two concurrent
     //      writes to the same student row from silently overwriting each
     //      other's JSONB changes.
+    let saved = false;
     for (let attempt = 0; attempt < 3; attempt++) {
       if (oldStudent.updatedAt) {
         const { data: curRow } = await context.supabase
@@ -107,7 +108,13 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         }
       }
       await persistStudentDiff(context.supabase, oldStudent, newStudent);
+      saved = true;
       break;
+    }
+    if (!saved) {
+      // Exhausted all 3 retries — the row kept changing under us. Tell the
+      // user clearly so it never fails silently.
+      throw new Error("Couldn't save — someone else just updated this student. Please try again.");
     }
 
     // ---- Fire CRM notification events for mutations that require
@@ -349,7 +356,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       atRiskSince: null,
       recoveredCount: 0,
       healthSignals: undefined,
-      whatsappLink: input.whatsappLink || "https://chat.whatsapp.com/demo-group-link",
+      whatsappLink: input.whatsappLink || `https://wa.me/${publicConfig.whatsappBusinessNumber}`,
       pipelineStage: "Week 1",
       bookedCall: null,
       homework: {},
