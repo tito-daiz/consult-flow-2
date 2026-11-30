@@ -400,11 +400,22 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
     const programName = programEntry?.name ?? input.program;
     const programKey = programEntry?.key ?? publicConfig.defaultProgramKey;
 
+    // Dedup: if a student with this email already exists, treat as a
+    // duplicate and return early — never insert a second row. Without this
+    // guard, re-onboarding the same email created duplicate student rows
+    // linked to one user_id, and fetchStudentByUserId (.maybeSingle) then
+    // failed to resolve the student → the portal stuck on "pending".
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const existing = await fetchAllStudents(supabaseAdmin);
+    const dup = existing.find((s) => s.email.trim().toLowerCase() === normalizedEmail);
+    if (dup) {
+      return { ok: true, duplicate: true, studentId: dup.id };
+    }
+
     const nowIso = new Date().toISOString();
     // Trim spaces and lowercase the email so case differences never break
     // CRM contact matching. The CRM identifies the right contact by email,
     // so we normalize here and compare case-insensitively.
-    const normalizedEmail = input.email.trim().toLowerCase();
     const student: Student = {
       id: "",
       name: input.name.trim(),
@@ -489,6 +500,7 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       .from("students")
       .update({ onboarding_status: "welcome_sent" })
       .eq("id", newId);
+    return { ok: true, duplicate: false, studentId: newId };
   });
 
 export const onboardStaffFn = createServerFn({ method: "POST" })

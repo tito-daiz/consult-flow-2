@@ -151,8 +151,15 @@ export function buildOnboardedStudent(
   csmId: string;
   reason: string | undefined;
 } {
-  // 1. Dedup
-  const existing = students.find((s) => s.ghlContactId === payload.contactId);
+  // 1. Dedup — by GHL contact id OR by email (case-insensitive). Manual
+  //    onboarding passes no contactId, so email is the only key; without
+  //    this check, re-running onboarding for the same email created a
+  //    duplicate student row, and fetchStudentByUserId (.maybeSingle)
+  //    then failed to resolve the student → the portal stuck on the
+  //    "pending onboarding" screen.
+  const existing =
+    students.find((s) => s.ghlContactId === payload.contactId) ??
+    students.find((s) => s.email.trim().toLowerCase() === payload.email.trim().toLowerCase());
   if (existing) {
     return {
       student: null,
