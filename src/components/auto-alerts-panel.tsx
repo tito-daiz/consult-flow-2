@@ -111,74 +111,72 @@ export function AutoAlertsPanel({ students }: { students: Student[] }) {
       </div>
 
       <div className="space-y-3">
-        {Array.from(byStudent.entries()).map(
-          ([studentId, { name, alerts: studentAlerts }]) => {
-            // Top priority for this student's card border.
-            const topPriority = studentAlerts.reduce(
-              (min, a) =>
-                (a.priority === "urgent" ? 0 : a.priority === "high" ? 1 : 2) <
-                (min === "urgent" ? 0 : min === "high" ? 1 : 2)
-                  ? a.priority
-                  : min,
-              studentAlerts[0]?.priority ?? "normal",
-            );
-            return (
-              <button
-                key={studentId}
-                onClick={() => navigate({ to: "/ops/student/$id", params: { id: studentId } })}
-                className="block w-full rounded-[10px] border bg-background px-4 py-3 text-left transition-colors hover:border-foreground"
-                style={{
-                  borderColor:
-                    topPriority === "urgent"
-                      ? `color-mix(in oklab, ${priorityColor.urgent} 40%, transparent)`
-                      : "var(--border)",
-                }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[14px] font-semibold text-foreground">{name}</span>
-                      {topPriority === "urgent" && (
-                        <span
-                          className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                          style={{
-                            backgroundColor: `color-mix(in oklab, ${priorityColor.urgent} 15%, transparent)`,
-                            color: priorityColor.urgent,
-                          }}
-                        >
-                          Urgent
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {studentAlerts.map((a, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
-                          style={{
-                            backgroundColor: `color-mix(in oklab, ${kindColor[a.kind]} 12%, transparent)`,
-                            color: kindColor[a.kind],
-                          }}
-                        >
-                          {ALERT_LABELS[a.kind]}
-                        </span>
-                      ))}
-                    </div>
-                    {studentAlerts.length > 0 && (
-                      <p className="mt-1.5 text-[12px] text-muted-foreground">
-                        {studentAlerts.map((a) => a.reason).join(" · ")}
-                      </p>
+        {Array.from(byStudent.entries()).map(([studentId, { name, alerts: studentAlerts }]) => {
+          // Top priority for this student's card border.
+          const topPriority = studentAlerts.reduce(
+            (min, a) =>
+              (a.priority === "urgent" ? 0 : a.priority === "high" ? 1 : 2) <
+              (min === "urgent" ? 0 : min === "high" ? 1 : 2)
+                ? a.priority
+                : min,
+            studentAlerts[0]?.priority ?? "normal",
+          );
+          return (
+            <button
+              key={studentId}
+              onClick={() => navigate({ to: "/ops/student/$id", params: { id: studentId } })}
+              className="block w-full rounded-[10px] border bg-background px-4 py-3 text-left transition-colors hover:border-foreground"
+              style={{
+                borderColor:
+                  topPriority === "urgent"
+                    ? `color-mix(in oklab, ${priorityColor.urgent} 40%, transparent)`
+                    : "var(--border)",
+              }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-semibold text-foreground">{name}</span>
+                    {topPriority === "urgent" && (
+                      <span
+                        className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                        style={{
+                          backgroundColor: `color-mix(in oklab, ${priorityColor.urgent} 15%, transparent)`,
+                          color: priorityColor.urgent,
+                        }}
+                      >
+                        Urgent
+                      </span>
                     )}
                   </div>
-                  <ChevronRight
-                    className="h-4 w-4 flex-none text-muted-foreground"
-                    strokeWidth={1.75}
-                  />
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {studentAlerts.map((a, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+                        style={{
+                          backgroundColor: `color-mix(in oklab, ${kindColor[a.kind]} 12%, transparent)`,
+                          color: kindColor[a.kind],
+                        }}
+                      >
+                        {ALERT_LABELS[a.kind]}
+                      </span>
+                    ))}
+                  </div>
+                  {studentAlerts.length > 0 && (
+                    <p className="mt-1.5 text-[12px] text-muted-foreground">
+                      {studentAlerts.map((a) => a.reason).join(" · ")}
+                    </p>
+                  )}
                 </div>
-              </button>
-            );
-          },
-        )}
+                <ChevronRight
+                  className="h-4 w-4 flex-none text-muted-foreground"
+                  strokeWidth={1.75}
+                />
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -94,12 +94,14 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     //      student diff. They can't get out of sync because both happen in
     //      the same server fn call.
     if (m === "sendFollowupInChat") {
-      const chatMsg = (data.params as Record<string, unknown>)["__chatMessage"] as {
-        text: string;
-        senderId: string;
-        senderRole: string;
-        senderName: string;
-      } | undefined;
+      const chatMsg = (data.params as Record<string, unknown>)["__chatMessage"] as
+        | {
+            text: string;
+            senderId: string;
+            senderRole: string;
+            senderName: string;
+          }
+        | undefined;
       if (chatMsg && chatMsg.text) {
         // Fill in sender details from the current user (the CSM).
         const senderId = chatMsg.senderId || (context.userId ?? "");

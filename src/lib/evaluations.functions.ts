@@ -58,9 +58,7 @@ export const importEvaluationsFn = createServerFn({ method: "POST" })
       .select("role")
       .eq("user_id", context.userId);
     const userRoles = (roles.data ?? []).map((r: { role: string }) => r.role);
-    const isAdmin = userRoles.some((r: string) =>
-      ["leadership", "admin"].includes(r),
-    );
+    const isAdmin = userRoles.some((r: string) => ["leadership", "admin"].includes(r));
     if (!isAdmin) throw new Error("Only Operations can import evaluations.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -82,7 +80,18 @@ export const importEvaluationsFn = createServerFn({ method: "POST" })
       csmByStudent.set(s.id, s.csmId);
     }
 
-    const toInsert: Record<string, unknown>[] = [];
+    type EvalInsert = {
+      comment?: string | null;
+      rating: number;
+      referral?: string | null;
+      student_email: string;
+      student_id?: string | null;
+      student_name?: string;
+      submitted_at?: string;
+      target: string;
+      target_staff_id?: string | null;
+    };
+    const toInsert: EvalInsert[] = [];
     let skipped = 0;
 
     for (const row of rows) {
@@ -93,8 +102,8 @@ export const importEvaluationsFn = createServerFn({ method: "POST" })
       }
       const student = studentByEmail.get(email);
       const studentId = student?.id ?? null;
-      const coachStaffId = studentId ? coachByStudent.get(studentId) ?? null : null;
-      const csmStaffId = studentId ? csmByStudent.get(studentId) ?? null : null;
+      const coachStaffId = studentId ? (coachByStudent.get(studentId) ?? null) : null;
+      const csmStaffId = studentId ? (csmByStudent.get(studentId) ?? null) : null;
 
       const expanded = expandCsvRow(row, studentId, coachStaffId, csmStaffId);
       for (const e of expanded) {

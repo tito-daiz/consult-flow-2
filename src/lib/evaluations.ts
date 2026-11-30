@@ -17,12 +17,7 @@
  * Responses are matched to students by email (case-insensitive).
  */
 
-export type EvaluationTarget =
-  | "coach"
-  | "csm"
-  | "program"
-  | "materials"
-  | "group_call";
+export type EvaluationTarget = "coach" | "csm" | "program" | "materials" | "group_call";
 
 export interface EvaluationResponse {
   id: string;
@@ -76,13 +71,13 @@ export interface EvaluationCsvRow {
 export function parseEvaluationCsv(csv: string): Record<string, string>[] {
   const lines = csv.trim().split(/\r?\n/);
   if (lines.length < 2) return [];
-  const headers = lines[0].split(",").map((h) => h.trim());
+  const headers = (lines[0] ?? "").split(",").map((h) => h.trim());
   const rows: Record<string, string>[] = [];
   for (let i = 1; i < lines.length; i++) {
-    const cells = lines[i].split(",");
+    const cells = (lines[i] ?? "").split(",");
     const row: Record<string, string> = {};
     for (let j = 0; j < headers.length; j++) {
-      row[headers[j]] = (cells[j] ?? "").trim();
+      row[headers[j] ?? ""] = (cells[j] ?? "").trim();
     }
     rows.push(row);
   }
@@ -103,11 +98,11 @@ export function expandCsvRow(
 
   const push = (
     target: EvaluationTarget,
-    ratingStr: string,
-    commentStr: string,
+    ratingStr: string | undefined,
+    commentStr: string | undefined,
     targetStaffId: string | null,
   ) => {
-    const rating = parseInt(ratingStr, 10);
+    const rating = parseInt(ratingStr ?? "", 10);
     if (isNaN(rating) || rating < 1 || rating > 5) return;
     out.push({
       id: `eval-${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${target}`,
