@@ -26,7 +26,7 @@ A simple, plain-language guide for everyone using the portal: students, coaches,
 
 You will be sent to the right place based on your role:
 - **Students** go to the student portal.
-- **Coaches, CSMs, and Ops Leads** go to the operations workspace.
+- **Coaches, CSMs, Head of CSMs, Head Coaches, VAs, and Ops Leads** go to the operations workspace.
 
 ### If you forgot your password
 
@@ -35,7 +35,7 @@ Contact your operations lead. They can reset your account.
 ### First time logging in
 
 - **Students** see a 3-step welcome screen the first time they log in (explained in the Student Guide below).
-- **Staff** (coaches, CSMs, ops leads) go straight to their workspace.
+- **Staff** (coaches, CSMs, Head of CSMs, Head Coaches, VAs, ops leads) go straight to their workspace.
 
 ---
 
@@ -89,7 +89,6 @@ Shows your weekly numbers (like leads or conversations started) as a trend over 
 - Your coach's name and email
 - Your CSM's name and email
 - A link to book a support call
-- Your WhatsApp support channel
 - A link to your playbook
 
 ---

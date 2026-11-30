@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, ChevronRight, FileText, Download, Settings } from "lucide-react";
+import { Mail, ChevronRight, FileText, Download, Settings, MessageCircle } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { WEEK_CONTENT } from "@/lib/program-data";
 import { weekLocked } from "@/lib/metrics";
 import { useI18n } from "@/lib/i18n";
+import { publicConfig } from "@/lib/config";
 import { MessageThread } from "@/components/message-thread";
 
 const initials = (name: string) =>
@@ -22,6 +23,14 @@ export function SupportPage({ studentId }: { studentId: string }) {
   const coach = state.staff.find((s) => s.id === student.coachId);
   const csm = state.staff.find((s) => s.id === student.csmId);
   const csmFirst = csm?.name.split(" ")[0] ?? t("common.yourCsm");
+
+  // Community group link — shown only when a real value is set, hidden while
+  // empty or a placeholder (so the pilot never shows a broken link).
+  const communityLink = publicConfig.communityGroupLink;
+  const isPlaceholderCommunity =
+    !communityLink ||
+    communityLink === "https://chat.whatsapp.com/demo-community-link" ||
+    communityLink === "https://chat.whatsapp.com/demo-group-link";
 
   // Resources library — derived from WEEK_CONTENT, grouped by week, unlocked weeks only
   const resources = WEEK_CONTENT.filter((w) => !weekLocked(student, w.week)).flatMap((w) => {
@@ -96,6 +105,27 @@ export function SupportPage({ studentId }: { studentId: string }) {
             <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
           </Link>
         </div>
+
+        {/* Community group — shown only when a real link is configured */}
+        {!isPlaceholderCommunity && (
+          <a
+            href={communityLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-6 transition-colors hover:border-foreground"
+          >
+            <MessageCircle className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+            <div className="flex-1">
+              <div className="text-[15px] font-semibold text-foreground">
+                {t("support.community")}
+              </div>
+              <div className="text-[13px] text-muted-foreground">
+                {t("support.communityDesc")}
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+          </a>
+        )}
 
         {/* In-portal message thread — the single communication channel */}
         <MessageThread studentId={studentId} variant="student" />

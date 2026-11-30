@@ -236,6 +236,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     ar: "محادثة فردية مع مدير نجاح العميل",
   },
   "support.community": { en: "Join the community group", ar: "انضم إلى مجموعة المجتمع" },
+  "support.communityDesc": {
+    en: "Connect with fellow students in the WhatsApp community.",
+    ar: "تواصل مع زملائك في مجموعة مجتمع واتساب.",
+  },
   "support.privateChannel": { en: "Your private support channel", ar: "قناة الدعم الخاصة بك" },
   "support.inbox": { en: "Messages", ar: "الرسائل" },
   "support.inboxDesc": {

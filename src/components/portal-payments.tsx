@@ -173,8 +173,8 @@ export function PortalPayments() {
                   })}
               </div>
 
-              {/* Card option — resolves the first unpaid instalment's link */}
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {/* Payment options — card + Tamara (Tamara hidden until a real link is set) */}
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <PaymentOptionCard
                   icon={<CreditCard className="h-5 w-5" strokeWidth={1.75} />}
                   title={t("pay.option.card")}
@@ -191,17 +191,18 @@ export function PortalPayments() {
                     else toast.info(t("pay.paymentLinksNote"));
                   }}
                 />
-                <PaymentOptionCard
-                  icon={<Smartphone className="h-5 w-5" strokeWidth={1.75} />}
-                  title={t("pay.option.tamara")}
-                  subtitle={t("pay.option.tamaraDesc")}
-                  actionLabel={t("pay.payNow")}
-                  actionIcon={<ExternalLink className="h-4 w-4" strokeWidth={1.75} />}
-                  onAction={() => {
-                    if (tamaraLink) window.open(tamaraLink, "_blank", "noopener");
-                    else toast.info(t("pay.paymentLinksNote"));
-                  }}
-                />
+                {tamaraLink && (
+                  <PaymentOptionCard
+                    icon={<Smartphone className="h-5 w-5" strokeWidth={1.75} />}
+                    title={t("pay.option.tamara")}
+                    subtitle={t("pay.option.tamaraDesc")}
+                    actionLabel={t("pay.payNow")}
+                    actionIcon={<ExternalLink className="h-4 w-4" strokeWidth={1.75} />}
+                    onAction={() => {
+                      if (tamaraLink) window.open(tamaraLink, "_blank", "noopener");
+                    }}
+                  />
+                )}
               </div>
 
               {/* IBAN with QR code */}

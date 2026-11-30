@@ -1,0 +1,158 @@
+# Khallek Msaytar — Go-Live Checklist
+
+> Everything that must be in place before the first real student is
+> invited. Work through this top to bottom. Each item has where to find
+> it and who signs off.
+
+---
+
+## 1. Settings & secrets
+
+Every item below needs a real value. Check the **Configuration Health**
+panel in the Ops dashboard (leadership only) — it shows set / missing /
+placeholder for each one.
+
+| # | Setting | Where to find it | Status |
+|---|---------|-------------------|--------|
+| 1 | `VITE_LOCATION_ID` | Your CRM sub-account → Settings → Location | ☐ |
+| 2 | `TRACKING_ID` | CRM → Settings → Tracking / Developer | ☐ |
+| 3 | `VITE_TRACKING_ENDPOINT` | `https://backend.leadconnectorhq.com/external-tracking/events` | ☐ |
+| 4 | `VITE_PORTAL_LOGIN_URL` | Your published portal domain + `/auth` (e.g. `https://portal.northouse.co/auth`) | ☐ |
+| 5 | `VITE_COACHING_CALENDAR_ID` | CRM → Calendars → the team coaching calendar | ☐ |
+| 6 | `VITE_ROUND_ROBIN_CALENDAR_ID` | CRM → Calendars → the Week 1 round-robin calendar | ☐ |
+| 7 | `VITE_CSM_CALENDARS` | `csm-1=ID1,csm-2=ID2` (per-CSM calendars) | ☐ |
+| 8 | `VITE_VIDEO_LINK_DOMAIN` | Your video domain (e.g. `meet.northouse.co`) | ☐ |
+| 9 | `VITE_RECORDING_PLATFORM` | `google` (auto-ingest) or `manual` (coach pastes) | ☐ |
+| 10 | `RECORDING_WEBHOOK_SECRET` | Generate a strong random secret; share with Google Workspace automation | ☐ |
+| 11 | `ONBOARDING_WEBHOOK_SECRET` | Generate a strong random secret; put in the CRM webhook header | ☐ |
+| 12 | `VITE_WHATSAPP_BUSINESS_NUMBER` | Your WhatsApp Business number (international format, no `+`) | ☐ |
+| 13 | `VITE_COMMUNITY_GROUP_LINK` | Real WhatsApp community group invite link | ☐ |
+| 14 | `VITE_PAYMENT_IBAN` | Bank transfer IBAN | ☐ |
+| 15 | `VITE_PAYMENT_IBAN_HOLDER` | Account holder name | ☐ |
+| 16 | `VITE_PAYMENT_BANK_NAME` | Bank name | ☐ |
+| 17 | `VITE_PAYMENT_ACCOUNT_NO` | Account number | ☐ |
+| 18 | `VITE_PAYMENT_SWIFT_CODE` | SWIFT/BIC code | ☐ |
+| 19 | `VITE_TAMARA_LINK` | Tamara checkout landing page (empty = hidden) | ☐ |
+| 20 | `VITE_PROGRAM_NAME` | `Khallek Msaytar` | ☐ |
+| 21 | `VITE_PAYMENT_BOOKING_GATE` | `false` for the pilot | ☐ |
+| 22 | `VITE_CHECKIN_FORM_ID` | CRM form ID (empty = OK for pilot) | ☐ |
+| 23 | `VITE_RESULTS_METRIC_1_LABEL` | e.g. "Leads or conversations started" | ☐ |
+| 24 | `VITE_RESULTS_METRIC_2_LABEL` | e.g. "Sales calls booked" | ☐ |
+| 25 | `VITE_ENROLLED_STAGE_ID` | CRM pipeline stage ID for "Enrolled – Ready for onboarding" | ☐ |
+
+> **When the gate is ON later:** the payment booking gate should block
+> only after the Head of CSMs has approved a payment pause (status
+> `paused_payment`), not automatically at Day 7. Note this for when you
+> enable the gate after the pilot.
+
+---
+
+## 2. CRM workflows
+
+Every workflow below must be live and tested. See `SETUP-GUIDE.md` for
+the exact trigger, merge fields, and message for each.
+
+| # | Event key | What it sends | Live? |
+|---|-----------|---------------|-------|
+| 1 | `student_welcome` | Welcome email + WhatsApp with portal login link | ☐ |
+| 2 | `student_set_password` | Password set link (email + WhatsApp) | ☐ |
+| 3 | `feedback_ready` | "Your coach has feedback" (email + WhatsApp) | ☐ |
+| 4 | `homework_due_reminder` | Homework due reminder (scheduled for `due_date`) | ☐ |
+| 5 | `call_booked` | Booking confirmation only — NO duplicate reminder | ☐ |
+| 6 | `new_message_for_student` | "[Name] sent you a message" (WhatsApp + email) | ☐ |
+| 7 | `new_message_for_staff` | "[Student] sent a message" (internal to CSM) | ☐ |
+| 8 | `student_onboarded` | Pipeline stage update (internal) | ☐ |
+
+**Calendar reminders:** Use the CRM's built-in calendar reminders. Do
+NOT create a duplicate reminder from `call_booked` — it's a
+confirmation only.
+
+---
+
+## 3. Switch to production mode
+
+| # | Step | Status |
+|---|------|--------|
+| 1 | Set `VITE_ENV=production` in `.env` | ☐ |
+| 2 | Confirm `VITE_IS_STAGING=false` (or `VITE_ENV=production` which implies it) | ☐ |
+| 3 | Reload the login page — confirm the demo-account seed panel is hidden | ☐ |
+| 4 | Confirm the "Automation test" button is hidden | ☐ |
+| 5 | Confirm `is_test` students are filtered out of every view | ☐ |
+| 6 | Publish the app | ☐ |
+
+---
+
+## 4. Manual workarounds for the pilot
+
+The pilot runs with some processes handled manually. Communicate these
+to the staff team in plain language:
+
+### Onboarding
+- Onboard students **manually from the Operations dashboard** (the
+  "Onboard student" button). Do not rely on the CRM automation webhook
+  yet — it's wired but the team should verify it end-to-end before
+  trusting it.
+- When you onboard a student, the portal creates their account, assigns
+  the coach and CSM, sets Week 1 to the next Monday, and fires the
+  welcome + set-password events to the CRM. The CRM sends the email and
+  WhatsApp.
+
+### Payments
+- Payments are tracked by CSMs in the CRM (the booking gate is **off**
+  for the pilot). The portal mirrors instalment status but does not
+  block booking.
+- If a student has a payment issue, the CSM escalates it; the Head of
+  CSMs approves a payment pause if needed.
+
+### Coaching recordings
+- If `VITE_RECORDING_PLATFORM` is `manual`, coaches paste the recording
+  link into the session notes after each call. If `google`, the
+  recording webhook ingests it automatically from Google Workspace.
+
+### File sharing (homework attachments)
+- Students share homework files as **Google Drive or Loom links** pasted
+  into the homework submission form. The portal does not host file
+  uploads for the pilot.
+
+### Content changes
+- Content changes (lesson text, homework prompts, materials) are
+  **requested from the build team**. The content editor in the portal
+  does not save to the database yet — it's a drafting interface only.
+
+### Community group
+- The WhatsApp community group link is shown on the Support page when
+  `VITE_COMMUNITY_GROUP_LINK` is set. Share the real invite link before
+  go-live.
+
+---
+
+## 5. Sign-off
+
+| Role | Name | Confirmed |
+|------|------|-----------|
+| Operations (Rana) | | ☐ |
+| Head of CSMs (Farah) | | ☐ |
+| Head Coach (Hammad) | | ☐ |
+
+**The first real student can be invited only after all three sign off
+and every item above is checked.**
+
+---
+
+## 6. Quick reference: who does what
+
+| Task | Who |
+|------|-----|
+| Onboard a student | Operations or CSM |
+| Assign coach + CSM | Operations |
+| Send welcome + set-password | CRM workflow (automatic) |
+| Book coaching call | Student |
+| Give homework feedback | Coach |
+| Log session notes | Coach |
+| Flag a struggling student | Coach → CSM, CSM → Head of CSMs |
+| Approve a pause | CSM or Head of CSMs |
+| Escalate a payment issue | CSM → Head of CSMs |
+| Reactivate after payment | Operations |
+| Graduate a student | CSM |
+| Edit curriculum content | Build team (requested via Operations) |
+| Check configuration health | Operations (Config Health panel) |

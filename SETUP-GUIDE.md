@@ -1,67 +1,216 @@
-# Pointing the app at a new sub-account
+# Khallek Msaytar — CRM Setup Guide
 
-This guide takes the app from one sub-account to another using config only —
-no code changes. The companion `.env.example` lists every variable; this is
-the step-by-step.
+> How to wire the portal's notification events to your CRM workflows.
+> The app fires tracking events to the CRM; the CRM listens for each
+> event key and sends the email / WhatsApp message. The app never sends
+> messages directly.
+
+---
+
+## How it works
+
+1. The app fires an event to the CRM external-tracking endpoint
+   (`eventKey` + `contact` + `fields`).
+2. A CRM workflow listens for that `eventKey`.
+3. The workflow sends an email and/or WhatsApp message using merge fields
+   from the event payload.
+4. The message includes a direct portal link so the student can click
+   through to the right page.
+
+**Never include message content in the event.** The event carries a
+notice and a link only — the CRM workflow writes the message body.
+
+---
 
 ## Prerequisites
 
-You need a sub-account with the Khallek Msaytar setup already in place
-(custom fields, pipelines, calendars, forms, tags). The fastest way to get
-there is a **Snapshot** — see SNAPSHOT-COMPATIBILITY.md for what a snapshot
-carries over and what you re-link by hand.
+| Setting | Where | Value |
+|---------|-------|-------|
+| `VITE_LOCATION_ID` | `.env` | Your CRM sub-account location ID |
+| `TRACKING_ID` | secrets | Your CRM publishable tracking ID |
+| `VITE_TRACKING_ENDPOINT` | `.env` | `https://backend.leadconnectorhq.com/external-tracking/events` |
+| `VITE_PORTAL_LOGIN_URL` | `.env` | Full portal URL (e.g. `https://portal.northouse.co/auth`) |
+| WhatsApp Business number | CRM | Connected and verified in the sub-account |
+| Community group link | CRM / `.env` | `VITE_COMMUNITY_GROUP_LINK` — real WhatsApp invite link |
 
-## Step 1 — Copy the env template
+If `TRACKING_ID` is empty, events are silently skipped (the app works
+without the CRM — it just won't send notifications).
 
-```
-cp .env.example .env
-```
+---
 
-## Step 2 — Fill in the public (browser-safe) values
+## Events to wire
 
-| Variable | Where to find it |
-|---|---|
-| `VITE_LOCATION_ID` | Sub-account → Settings → Business Profile → Location ID (also in the sub-account URL) |
-| `VITE_COACHING_CALENDAR_ID` | Sub-account → Calendars → open the coaching calendar → ID in settings/embed URL |
-| `VITE_CSM_CALENDARS` | For each CSM: Sub-account → Calendars → open their support calendar → ID. Format: `csm-1=ID1,csm-2=ID2`. Leave empty to fall back to the coaching calendar. |
-| `VITE_VIDEO_LINK_DOMAIN` | Your video-conference domain (default `meet.northouse.co`). |
-| `VITE_PROGRAM_NAME` | The display name (default `Khallek Msaytar`). |
-| `VITE_TRACKING_ENDPOINT` | Rarely changed; same for every sub-account. |
+### 1. `student_welcome` — Welcome message
 
-## Step 3 — Fill in the server-only values
+**When it fires:** A student is onboarded (manually or via the CRM
+onboarding webhook). Fires once per student.
 
-| Variable | Where to find it |
-|---|---|
-| `TRACKING_ID` | Sub-account → Integrations / Tracking → the ID beginning with `tk_`. Server-only — never bundled into the browser. |
-| `LOCATION_ID` | Mirror of `VITE_LOCATION_ID` for server-side use. |
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `portal_login_url` | Direct link to the portal login page |
+| `coach_name` | Assigned coach's name |
+| `csm_name` | Assigned CSM's name |
 
-## Step 4 — Add a new CSM later
+**Workflow:**
+- **Trigger:** Event key = `student_welcome`
+- **Channel:** Email + WhatsApp
+- **Message:** "Welcome to Khallek Msaytar! Your coach is [coach_name] and your Customer Success Manager is [csm_name]. Log in here: [portal_login_url]"
 
-No code change. Add one entry to `VITE_CSM_CALENDARS`:
+---
 
-```
-VITE_CSM_CALENDARS=csm-1=abc123,csm-2=def456,csm-3=ghi789
-```
+### 2. `student_set_password` — Set your password
 
-The app routes a student to their assigned CSM's calendar automatically.
+**When it fires:** A new student account is created. Fires once per
+student, alongside `student_welcome`.
 
-## Step 5 — Verify
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `set_password_url` | The CRM recovery link (pre-filled) |
+| `portal_login_url` | Direct link to the portal login page |
 
-1. Restart the dev server so it picks up the new `.env`.
-2. Sign in as a student and book a coaching call — confirm the booking routes
-   to the coaching calendar.
-3. Book a CSM support call — confirm it routes to that CSM's calendar (or the
-   coaching calendar if none is configured).
-4. Submit homework — confirm the `student_homework_submitted` event reaches
-   the new sub-account's tracking endpoint (check the tracking dashboard).
+**Workflow:**
+- **Trigger:** Event key = `student_set_password`
+- **Channel:** Email + WhatsApp
+- **Message:** "Set your password for the Khallek Msaytar portal: [set_password_url]. Once set, log in here: [portal_login_url]"
+- **Note:** Never send the password itself — only the recovery link.
 
-## Security split (why which prefix)
+---
 
-- `VITE_` variables are **bundled into the browser**. Only publishable values
-  live here: location ID, calendar IDs, the public tracking endpoint, the
-  video domain, the program name. None of these are secrets.
-- Unprefixed variables (`TRACKING_ID`, `LOCATION_ID`) are **server-only**.
-  The tracking ID is a publishable identifier, not a secret token, but it is
-  used solely server-side so it never ships to the client. No API key, OAuth
-  secret, or service-role credential ever uses a `VITE_` prefix or appears in
-  client code.
+### 3. `feedback_ready` — Coach feedback is ready
+
+**When it fires:** A coach submits feedback on a student's homework.
+Fires each time feedback is submitted.
+
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `week` | The week number (e.g. "3") |
+| `student_name` | Student's name |
+| `portal_url` | Direct link to the portal login page |
+
+**Workflow:**
+- **Trigger:** Event key = `feedback_ready`
+- **Channel:** Email + WhatsApp
+- **Message:** "Your coach has feedback ready for Week [week]. Log in to see it: [portal_url]"
+
+---
+
+### 4. `homework_due_reminder` — Homework is due tomorrow
+
+**When it fires:** A student books their coaching call. The app
+calculates the homework due date (the day before the call) and fires
+this event so the CRM can schedule a reminder for that date.
+
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `week` | The week number |
+| `next_week` | The next week number |
+| `student_name` | Student's name |
+| `portal_url` | Direct link to the portal login page |
+| `due_date` | ISO date the homework is due |
+
+**Workflow:**
+- **Trigger:** Event key = `homework_due_reminder`
+- **Channel:** Email + WhatsApp
+- **Timing:** Schedule to send on the `due_date` (the day before the call)
+- **Message:** "Your Week [week] homework is due [due_date]. Log in to submit it: [portal_url]"
+
+---
+
+### 5. `call_booked` — Coaching call booked (confirmation only)
+
+**When it fires:** A student books a coaching call or a CSM call. This
+is a **booking confirmation only** — calendar reminders are handled by
+the CRM's built-in calendar notifications, so do NOT send a duplicate
+reminder from this event.
+
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `call_type` | "coaching" or "csm" |
+| `week` | The week number |
+| `slot` | The booked time slot |
+| `video_link` | The video call link |
+| `student_name` | Student's name |
+
+**Workflow:**
+- **Trigger:** Event key = `call_booked`
+- **Channel:** Email (confirmation only)
+- **Message:** "Your [call_type] call for Week [week] is booked for [slot]. Join here: [video_link]"
+- **IMPORTANT:** Do not add a reminder schedule — the CRM calendar already sends reminders. This is a confirmation receipt only.
+
+---
+
+### 6. `new_message_for_student` — Staff replied in the portal chat
+
+**When it fires:** A coach or CSM sends a message in the in-portal chat
+thread. Fires for each message sent by staff.
+
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `student_name` | Student's name |
+| `from_name` | Name of the staff member who replied |
+| `portal_url` | Direct link to the portal login page |
+
+**Workflow:**
+- **Trigger:** Event key = `new_message_for_student`
+- **Channel:** WhatsApp (quick nudge) + Email (backup)
+- **Message:** "[from_name] sent you a message in the Khallek Msaytar portal. Read it: [portal_url]"
+- **Note:** Never include the message text — only the notice and the link.
+
+---
+
+### 7. `new_message_for_staff` — Student sent a message
+
+**When it fires:** A student sends a message in the in-portal chat
+thread. Fires for each message sent by the student.
+
+**Merge fields:**
+| Field | Description |
+|-------|-------------|
+| `student_name` | Student's name |
+| `portal_url` | Direct link to the portal login page |
+
+**Workflow:**
+- **Trigger:** Event key = `new_message_for_staff`
+- **Channel:** Internal notification (CRM task or email to the CSM)
+- **Message:** "[student_name] sent a message in the portal. Read it: [portal_url]"
+- **Note:** Never include the message text — only the notice and the link.
+
+---
+
+### 8. `student_onboarded` — Onboarding completed (internal)
+
+**When it fires:** A student record is created (manual or automated
+onboarding). Internal tracking event — no student-facing message.
+
+**Fields:** `program`, `coachId`, `csmId`, `week`
+
+**Use:** CRM smart list / pipeline update — move the contact to the
+"Week 1" pipeline stage.
+
+---
+
+## Calendar reminders
+
+The CRM's built-in calendar reminders handle call reminders
+automatically. The app fires `call_booked` as a **confirmation only**
+(not a reminder). Do not create a duplicate reminder workflow for
+`call_booked`.
+
+---
+
+## Testing events
+
+Use the **Automation test panel** (staging only, hidden in production)
+to simulate an enrolment and verify the events fire. Check the CRM
+event log to confirm each `eventKey` arrives with the correct merge
+fields.
+
+For date-based alerts (stalled stage, no-activity, "behind" message),
+use the **Advance date** tool in the same panel to shift a student's
+week-start date by N days without waiting in real time.

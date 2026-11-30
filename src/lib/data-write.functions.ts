@@ -467,3 +467,45 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
 
     return fetchStaff(supabaseAdmin) as Promise<Staff[]>;
   });
+
+// ---------- Staging date tool (rehearsal only) ----------
+// Advances or rewinds a student's weekStartedDate by a number of days,
+// so a rehearsal can simulate "a week has passed", a 48-hour gap, or a
+// 10-day stall — without waiting in real time. Staging only: hidden in
+// production (VITE_ENV=production) and requires leadership/admin role.
+
+export const advanceStudentDateFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    z.object({
+      studentId: z.string(),
+      days: z.number().int().min(-365).max(365),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    if (publicConfig.isStaging === false) {
+      throw new Error("This tool is only available in staging.");
+    }
+    const { data: roles } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    const isAdmin = roles?.some(
+      (r: { role: string }) => r.role === "admin" || r.role === "leadership",
+    );
+    if (!isAdmin) throw new Error("Unauthorized — admin or leadership only");
+
+    const student = await fetchStudent(context.supabase, data.studentId);
+    if (!student) throw new Error("Student not found");
+
+    const newDate = new Date(
+      new Date(student.weekStartedDate).getTime() + data.days * 86_400_000,
+    ).toISOString();
+    const updated: Student = {
+      ...student,
+      weekStartedDate: newDate,
+      lastActivityDate: new Date().toISOString(),
+    };
+    await persistStudentDiff(context.supabase, student, updated);
+    return { weekStartedDate: newDate };
+  });
