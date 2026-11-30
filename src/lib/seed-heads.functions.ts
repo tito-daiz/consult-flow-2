@@ -33,10 +33,7 @@ export const seedHeadRolesFn = createServerFn({ method: "POST" })
         if (h.additionalRoleOnly) {
           await admin
             .from("user_roles")
-            .upsert(
-              { user_id: existing.user_id, role: h.role },
-              { onConflict: "user_id,role" },
-            );
+            .upsert({ user_id: existing.user_id, role: h.role }, { onConflict: "user_id,role" });
           created.push({ name: h.name, email: h.email, role: h.role });
         } else {
           skipped.push({ name: h.name, email: h.email });

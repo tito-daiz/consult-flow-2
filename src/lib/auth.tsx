@@ -12,7 +12,7 @@ export interface AuthUser {
   studentId?: string | undefined;
   staffId?: string | undefined;
   /** All roles the user holds (for dual-role users who can switch dashboards). */
-  roles?: AuthRole[];
+  roles?: AuthRole[] | undefined;
 }
 
 // Kept as the bridge between a real Cloud login and the demo-data screens:

@@ -375,8 +375,8 @@ function AuthPage() {
                     </div>
                     <div className="border-t border-border pt-3">
                       <p className="text-[12px] text-muted-foreground">
-                        Add the Head of CSMs and Head Coach demo accounts (Farah, Ahmed) —
-                        safe to run more than once.
+                        Add the Head of CSMs and Head Coach demo accounts (Farah, Ahmed) — safe to
+                        run more than once.
                       </p>
                       <button
                         type="button"

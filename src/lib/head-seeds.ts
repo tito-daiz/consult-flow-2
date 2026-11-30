@@ -15,5 +15,11 @@ export interface HeadSeed {
 export const HEAD_SEEDS: HeadSeed[] = [
   { name: "Farah", email: "farah@northouse.co", role: "head_csm", appId: "head-csm-1" },
   { name: "Ahmed", email: "ahmed@northouse.co", role: "head_csm", appId: "head-csm-2" },
-  { name: "Ahmed", email: "ahmed@northouse.co", role: "head_coach", appId: "head-coach-1", additionalRoleOnly: true },
+  {
+    name: "Ahmed",
+    email: "ahmed@northouse.co",
+    role: "head_coach",
+    appId: "head-coach-1",
+    additionalRoleOnly: true,
+  },
 ];

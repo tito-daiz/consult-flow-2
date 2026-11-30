@@ -60,7 +60,6 @@ export interface Staff {
   role: "coach" | "head_coach" | "csm" | "head_csm" | "va" | "admin";
   color: string;
   appId?: string | undefined;
-  color: string;
   /** Max active students for capacity-based coach assignment (default 15). */
   maxStudents?: number | undefined;
   /** Phase 3: "I'm away" date ranges for availability. */
