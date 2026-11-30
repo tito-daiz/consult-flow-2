@@ -38,6 +38,63 @@ export type Database = {
         }
         Relationships: []
       }
+      evaluations: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          rating: number
+          referral: string | null
+          student_email: string
+          student_id: string | null
+          student_name: string
+          submitted_at: string
+          target: string
+          target_staff_id: string | null
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating: number
+          referral?: string | null
+          student_email: string
+          student_id?: string | null
+          student_name?: string
+          submitted_at?: string
+          target: string
+          target_staff_id?: string | null
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating?: number
+          referral?: string | null
+          student_email?: string
+          student_id?: string | null
+          student_name?: string
+          submitted_at?: string
+          target?: string
+          target_staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evaluations_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluations_target_staff_id_fkey"
+            columns: ["target_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedback_ratings: {
         Row: {
           at: string

@@ -269,6 +269,10 @@ const STRINGS: Record<string, Record<Lang, string>> = {
     en: "Your Customer Success Manager typically replies within 1 business day.",
     ar: "عادةً ما يرد مدير نجاح العميل خلال يوم عمل واحد.",
   },
+  "support.privacyNotice": {
+    en: "Your coach, Customer Success Manager and the program team can see this conversation.",
+    ar: "يمكن لمدربك ومدير نجاح العميل وفريق البرنامج رؤية هذه المحادثة.",
+  },
   "support.you": { en: "You", ar: "أنت" },
   "support.coachShort": { en: "Coach", ar: "المدرب" },
   "support.csmShort": { en: "CSM", ar: "مدير النجاح" },

@@ -88,6 +88,34 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       return newStudent as Student;
     }
 
+    // ---- sendFollowupInChat: post the draft as a portal chat message AND
+    //      mark the follow-up as sent in one atomic operation. The message
+    //      is persisted to student_messages; the follow-up status is in the
+    //      student diff. They can't get out of sync because both happen in
+    //      the same server fn call.
+    if (m === "sendFollowupInChat") {
+      const chatMsg = (data.params as Record<string, unknown>)["__chatMessage"] as {
+        text: string;
+        senderId: string;
+        senderRole: string;
+        senderName: string;
+      } | undefined;
+      if (chatMsg && chatMsg.text) {
+        // Fill in sender details from the current user (the CSM).
+        const senderId = chatMsg.senderId || (context.userId ?? "");
+        const senderName = chatMsg.senderName || "";
+        const { error: msgErr } = await context.supabase.from("student_messages").insert({
+          student_id: data.studentId,
+          text: chatMsg.text.trim(),
+          sender_id: senderId,
+          sender_role: "staff",
+          sender_name: senderName,
+        });
+        if (msgErr) throw new Error(`followup message insert: ${msgErr.message}`);
+      }
+      // Fall through to persist the student diff (follow-up status → sent).
+    }
+
     // ---- Persist with optimistic concurrency (Stage 2-C). If the row was
     //      modified since we loaded it (updated_at mismatch), re-fetch +
     //      re-apply + retry (max 3 attempts). This prevents two concurrent

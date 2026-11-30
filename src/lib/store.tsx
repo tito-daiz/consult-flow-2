@@ -87,6 +87,7 @@ interface StoreCtx {
     draft: string,
   ) => Promise<void>;
   sendFollowup: (studentId: string, followupId: string) => Promise<void>;
+  sendFollowupInChat: (studentId: string, followupId: string, draftText: string) => Promise<void>;
   recordReply: (
     studentId: string,
     followupId: string,
@@ -424,6 +425,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const sendFollowup: StoreCtx["sendFollowup"] = (id, followupId) =>
     runMutation(id, "sendFollowup", { followupId });
 
+  const sendFollowupInChat: StoreCtx["sendFollowupInChat"] = (id, followupId, draftText) =>
+    runMutation(id, "sendFollowupInChat", { followupId, draftText });
+
   const recordReply: StoreCtx["recordReply"] = (id, followupId, replied, note) =>
     runMutation(id, "recordReply", { followupId, replied, note });
 
@@ -711,6 +715,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         markCallFollowupSent,
         addFollowup,
         sendFollowup,
+        sendFollowupInChat,
         recordReply,
         submitHomework,
         submitCheckin,

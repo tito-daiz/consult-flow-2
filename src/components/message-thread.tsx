@@ -86,6 +86,11 @@ export function MessageThread({
         )}
       </div>
 
+      {/* Privacy notice */}
+      <p className="mb-3 rounded-[8px] border border-border bg-secondary/40 px-3.5 py-2 text-[11px] text-muted-foreground">
+        {t("support.privacyNotice")}
+      </p>
+
       {/* Compose */}
       <p className="mb-2 text-[12px] text-muted-foreground">{t("support.responseTime")}</p>
       <div className="flex items-end gap-2">

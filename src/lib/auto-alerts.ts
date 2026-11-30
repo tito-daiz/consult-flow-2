@@ -26,7 +26,11 @@ export type AlertKind =
   | "missed_call"
   | "low_evaluation"
   | "payment_escalation"
-  | "homework_overdue";
+  | "homework_overdue"
+  | "wants_to_quit"
+  | "serious_complaint";
+
+export type AlertPriority = "urgent" | "high" | "normal";
 
 export interface AutoAlert {
   kind: AlertKind;
@@ -35,7 +39,34 @@ export interface AutoAlert {
   reason: string;
   /** How many days/hours the condition has been true, for sorting. */
   severity: number;
+  /** Priority level (Urgent / High / Normal) — Operations can override. */
+  priority: AlertPriority;
 }
+
+/** Maps an alert kind to its default priority (Operations can override). */
+export const ALERT_KIND_PRIORITY: Record<AlertKind, AlertPriority> = {
+  payment_escalation: "urgent",
+  wants_to_quit: "urgent",
+  serious_complaint: "urgent",
+  unresponsive: "urgent",
+  red_health: "high",
+  missed_call: "high",
+  low_evaluation: "high",
+  stuck_stage: "normal",
+  homework_overdue: "high",
+};
+
+export const PRIORITY_ORDER: Record<AlertPriority, number> = {
+  urgent: 0,
+  high: 1,
+  normal: 2,
+};
+
+export const PRIORITY_LABELS: Record<AlertPriority, string> = {
+  urgent: "Urgent (act today)",
+  high: "High (within 48h)",
+  normal: "Normal (this week)",
+};
 
 const ALERT_LABELS: Record<AlertKind, string> = {
   red_health: "Marked Red",
@@ -45,6 +76,8 @@ const ALERT_LABELS: Record<AlertKind, string> = {
   low_evaluation: "Low evaluation score",
   payment_escalation: "Payment escalation",
   homework_overdue: "Homework unreviewed",
+  wants_to_quit: "Wants to quit",
+  serious_complaint: "Serious complaint",
 };
 
 export { ALERT_LABELS };
@@ -69,6 +102,7 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: health.reason || "At risk",
         severity: 100,
+        priority: ALERT_KIND_PRIORITY.red_health,
       });
     }
 
@@ -81,6 +115,7 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: `Stuck in Week ${s.currentWeek} for ${stuckDays}+ days`,
         severity: stuckDays,
+        priority: ALERT_KIND_PRIORITY.stuck_stage,
       });
     }
 
@@ -93,6 +128,7 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: `No activity for ${inactiveDays}+ days`,
         severity: inactiveDays,
+        priority: ALERT_KIND_PRIORITY.unresponsive,
       });
     }
 
@@ -104,6 +140,7 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: "A mandatory CSM call is overdue",
         severity: 50,
+        priority: ALERT_KIND_PRIORITY.missed_call,
       });
     }
 
@@ -116,6 +153,7 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: `Latest evaluation: ${lastRating}/5`,
         severity: 60 - lastRating * 10,
+        priority: ALERT_KIND_PRIORITY.low_evaluation,
       });
     }
 
@@ -127,6 +165,7 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: "Payment escalation awaiting approval",
         severity: 40,
+        priority: ALERT_KIND_PRIORITY.payment_escalation,
       });
     }
 
@@ -140,12 +179,15 @@ export function computeAutoAlerts(students: Student[]): AutoAlert[] {
         studentName: s.name,
         reason: `Homework unreviewed for ${Math.round(worst / 24)}+ days`,
         severity: worst,
+        priority: ALERT_KIND_PRIORITY.homework_overdue,
       });
     }
   }
 
-  // Sort by severity (highest first), then by name.
+  // Sort by priority (urgent first), then by severity (highest), then by name.
   return alerts.sort((a, b) => {
+    const pDiff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+    if (pDiff !== 0) return pDiff;
     if (b.severity !== a.severity) return b.severity - a.severity;
     return a.studentName.localeCompare(b.studentName);
   });

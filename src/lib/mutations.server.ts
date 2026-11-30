@@ -93,6 +93,7 @@ import {
   mutateCloseRefundCase,
 } from "./refund-cases";
 import { mutateSendMessage } from "./messages";
+import { mutateSendFollowupInChat } from "./followup-chat";
 import type { Message } from "./message-types";
 
 export function applyMutation(
@@ -270,6 +271,18 @@ export function applyMutation(
       });
     case "sendFollowup":
       return mutateSendFollowup(student, p["followupId"] as string);
+    case "sendFollowupInChat": {
+      const result = mutateSendFollowupInChat(
+        student,
+        p["followupId"] as string,
+        p["draftText"] as string,
+      );
+      // The caller (data-write.functions.ts) persists the message into
+      // student_messages and the student diff separately. We return the
+      // updated student; the message is passed via params for the caller.
+      (p as Record<string, unknown>)["__chatMessage"] = result.message;
+      return result.student;
+    }
     case "recordReply":
       return mutateRecordReply(
         student,
