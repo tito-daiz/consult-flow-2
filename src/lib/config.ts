@@ -79,6 +79,17 @@ export const publicConfig = {
    *  coaching calendar when a CSM has no dedicated calendar configured. */
   csmCalendars: parseCsmCalendarMap(optionalEnv("VITE_CSM_CALENDARS", "")),
 
+  /** Per-coach calendar mapping. Each coach has their own coaching calendar;
+   *  routing is by coach app_id (coach-1, coach-2, …). Adding a coach = one
+   *  config line. Falls back to the round-robin calendar when a coach has no
+   *  dedicated calendar configured.
+   *
+   *  Set via a single env var as `coach-1=ID1,coach-2=ID2`. PILOT BLOCKER when
+   *  there's more than one coach and this is empty — bookings would all land
+   *  on the round-robin calendar with whichever coach is free, not the
+   *  student's assigned coach. */
+  coachCalendars: parseCsmCalendarMap(optionalEnv("VITE_COACH_CALENDARS", "")),
+
   /** Domain used to generate per-appointment video links. Publishable. */
   videoLinkDomain: optionalEnv("VITE_VIDEO_LINK_DOMAIN", "meet.northouse.co"),
 
@@ -203,6 +214,11 @@ export function serverConfig() {
     trackingId: requireEnv("TRACKING_ID", ""),
     trackingEndpoint: publicConfig.trackingEndpoint,
   };
+}
+
+/** Resolve a coach's calendar id (per-coach, falls back to round-robin). */
+export function coachCalendarId(coachAppId: string): string {
+  return publicConfig.coachCalendars[coachAppId] ?? publicConfig.roundRobinCalendarId;
 }
 
 /** Resolve a CSM's calendar id, falling back to the coaching calendar. */

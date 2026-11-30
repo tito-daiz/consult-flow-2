@@ -29,8 +29,8 @@ export function OnboardingModal({
   onClose: () => void;
 }) {
   const { onboardStudent } = useStore();
-  const coaches = staff.filter((s) => s.role === "coach");
-  const csms = staff.filter((s) => s.role === "csm");
+  const coaches = staff.filter((s) => s.role === "coach" || s.role === "head_coach");
+  const csms = staff.filter((s) => s.role === "csm" || s.role === "head_csm");
   const today = new Date().toISOString().slice(0, 10);
   const lockedCsm = role === "csm" ? (staffId ?? "") : "";
 

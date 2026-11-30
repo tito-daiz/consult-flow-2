@@ -22,9 +22,9 @@ export interface SeedStudent {
 export const SEED_STAFF: SeedStaff[] = [
   { name: "Maya Chen", email: "maya@northouse.co", role: "coach", appId: "coach-1" },
   { name: "Priya Patel", email: "priya@northouse.co", role: "csm", appId: "csm-1" },
-  { name: "Hammad", email: "hammad@northouse.co", role: "head_coach", appId: "head-coach-1" },
   { name: "Farah", email: "farah@northouse.co", role: "head_csm", appId: "head-csm-1" },
   { name: "Ahmed", email: "ahmed@northouse.co", role: "head_csm", appId: "head-csm-2" },
+  { name: "Ahmed", email: "ahmed@northouse.co", role: "head_coach", appId: "head-coach-1" },
   { name: "Rana", email: "ops@northouse.co", role: "admin", appId: "leadership" },
 ];
 

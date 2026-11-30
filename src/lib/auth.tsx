@@ -11,6 +11,8 @@ export interface AuthUser {
   email: string;
   studentId?: string | undefined;
   staffId?: string | undefined;
+  /** All roles the user holds (for dual-role users who can switch dashboards). */
+  roles?: AuthRole[];
 }
 
 // Kept as the bridge between a real Cloud login and the demo-data screens:
@@ -67,14 +69,6 @@ export const DEMO_PERSONAS: {
     blurb: "CSM — monitors at-risk students",
   },
   {
-    id: "head-coach-1",
-    name: "Hammad",
-    email: "hammad@northouse.co",
-    role: "head_coach",
-    staffId: "head-coach-1",
-    blurb: "Head Coach — oversees the coaching team",
-  },
-  {
     id: "head-csm-1",
     name: "Farah",
     email: "farah@northouse.co",
@@ -89,6 +83,14 @@ export const DEMO_PERSONAS: {
     role: "head_csm",
     staffId: "head-csm-2",
     blurb: "Head of CSMs (systems & structure)",
+  },
+  {
+    id: "head-coach-1",
+    name: "Ahmed",
+    email: "ahmed@northouse.co",
+    role: "head_coach",
+    staffId: "head-coach-1",
+    blurb: "Head Coach — oversees the coaching team",
   },
   {
     id: "leadership",
@@ -113,6 +115,9 @@ interface AuthCtx {
   /** Set a new password after a recovery link is clicked. The recovery
    *  session is established by the URL hash/params Cloud appends on click. */
   updatePassword: (password: string) => Promise<{ error?: string }>;
+  /** Switch the active role for a dual-role user (e.g. Ahmed: head_csm ↔ head_coach).
+   *  Only switches to a role the user actually holds. */
+  switchRole: (role: AuthRole) => void;
 }
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -131,10 +136,34 @@ async function resolveUser(u: {
   const email = u.email ?? "";
   const persona = DEMO_PERSONAS.find((p) => p.email.toLowerCase() === email.toLowerCase());
   let role: AuthRole = persona?.role ?? "student";
-  // Authoritative role from Cloud (RLS lets a user read their own roles).
+  // Authoritative roles from Cloud (RLS lets a user read their own roles).
+  // A user may hold multiple roles (e.g. Ahmed is both head_csm and head_coach).
+  // Priority: leadership > head_csm > head_coach > csm > coach > va > student.
+  const rolePriority: Record<string, number> = {
+    admin: 0,
+    leadership: 1,
+    head_csm: 2,
+    head_coach: 3,
+    csm: 4,
+    coach: 5,
+    va: 6,
+    student: 7,
+  };
+  let allRoles: AuthRole[] = persona?.role ? [persona.role] : [];
   try {
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.id);
-    if (roles && roles.length > 0 && roles[0]) role = mapRole(roles[0].role);
+    if (roles && roles.length > 0) {
+      const mappedRoles = roles
+        .map((r) => mapRole(r.role as string))
+        .filter((r, i, arr) => arr.indexOf(r) === i); // dedupe
+      const best = mappedRoles
+        .slice()
+        .sort((a, b) => (rolePriority[a] ?? 99) - (rolePriority[b] ?? 99))[0];
+      if (best) {
+        role = best;
+        allRoles = mappedRoles;
+      }
+    }
   } catch {
     // fall back to persona role
   }
@@ -172,6 +201,7 @@ async function resolveUser(u: {
     name: persona?.name ?? metaName ?? fallbackName,
     email,
     role,
+    roles: allRoles.length > 1 ? allRoles : undefined,
     studentId,
     staffId,
   };
@@ -255,8 +285,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {};
   };
 
+  const switchRole: AuthCtx["switchRole"] = (newRole) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      // Only allow switching to a role the user actually holds.
+      if (!prev.roles?.includes(newRole)) return prev;
+      return { ...prev, role: newRole };
+    });
+  };
+
   return (
-    <Ctx.Provider value={{ user, ready, login, signup, logout, resetPassword, updatePassword }}>
+    <Ctx.Provider
+      value={{ user, ready, login, signup, logout, resetPassword, updatePassword, switchRole }}
+    >
       {children}
     </Ctx.Provider>
   );

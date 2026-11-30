@@ -22,12 +22,25 @@ export const seedHeadRolesFn = createServerFn({ method: "POST" })
       // Skip if a staff row with this email already exists.
       const { data: existing } = await admin
         .from("staff")
-        .select("id, email")
+        .select("id, email, user_id")
         .ilike("email", h.email)
         .maybeSingle();
 
       if (existing) {
-        skipped.push({ name: h.name, email: h.email });
+        // Staff row exists — but if this is an additional role (e.g. Ahmed
+        // already has a head_csm staff row and we're adding head_coach),
+        // ensure the user_roles entry exists.
+        if (h.additionalRoleOnly) {
+          await admin
+            .from("user_roles")
+            .upsert(
+              { user_id: existing.user_id, role: h.role },
+              { onConflict: "user_id,role" },
+            );
+          created.push({ name: h.name, email: h.email, role: h.role });
+        } else {
+          skipped.push({ name: h.name, email: h.email });
+        }
         continue;
       }
 
