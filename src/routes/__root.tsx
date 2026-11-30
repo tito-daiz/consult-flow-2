@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportVibeError } from "../lib/vibe-error-reporting";
 import { AuthProvider } from "../lib/auth";
 import { StoreProvider } from "../lib/store";
+import { useMessageRealtime } from "../lib/message-realtime";
 import { I18nProvider } from "../lib/i18n";
 import { AppShell } from "../components/app-shell";
 
@@ -138,6 +139,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StoreProvider>
+          <MessageRealtimeBridge queryClient={queryClient} />
           <I18nProvider>
             <AppShell>
               <Outlet />
@@ -147,4 +149,11 @@ function RootComponent() {
       </AuthProvider>
     </QueryClientProvider>
   );
+}
+
+/** Renders nothing — just holds the realtime subscription so new portal
+ *  chat messages appear without a refresh. RLS scopes it to the viewer. */
+function MessageRealtimeBridge({ queryClient }: { queryClient: QueryClient }) {
+  useMessageRealtime(queryClient);
+  return null;
 }

@@ -15,6 +15,7 @@ import {
 } from "./data.server";
 import { persistStudentDiff, insertStudentRow } from "./student-write.server";
 import { applyMutation } from "./mutations.server";
+import { mutateAutoMarkReplied } from "./followups";
 import { buildOnboardedStudent, OnboardingPayloadSchema, samplePayload } from "./onboarding";
 import { trackEvent } from "./crm.server";
 import { publicConfig } from "./config";
@@ -76,6 +77,17 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
             : `${publicConfig.portalLoginUrl || "/auth"}`,
         },
       );
+
+      // Auto-detect reply: a student message after a sent follow-up = replied.
+      // Marks all "sent" follow-ups as "replied" so the 48-hour tracker updates
+      // automatically (replaces the manual "Did they reply?" tap). Persisted
+      // before the last_activity_date update so it isn't overwritten.
+      if (isFromStudent) {
+        const afterReply = mutateAutoMarkReplied(oldStudent);
+        if (afterReply !== oldStudent) {
+          await persistStudentDiff(context.supabase, oldStudent, afterReply);
+        }
+      }
 
       // Update lastActivityDate (skip the full JSONB diff — messages are in
       // their own table and persistStudentDiff no longer writes the messages

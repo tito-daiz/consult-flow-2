@@ -1,5 +1,13 @@
 import { useMemo, useState } from "react";
-import { MessageSquare, Send, CheckCircle2, XCircle, Clock, Copy } from "lucide-react";
+import {
+  MessageSquare,
+  Send,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Copy,
+  MessagesSquare,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import {
@@ -19,7 +27,7 @@ import { cn } from "@/lib/utils";
  * awaiting a reply (48-hour prompt), and the reply-gap count.
  */
 export function FollowupQueue({ students }: { students: Student[] }) {
-  const { sendFollowup, recordReply, allStaff } = useStore();
+  const { sendFollowup, sendFollowupInChat, recordReply, allStaff } = useStore();
 
   const staffName = (id: string) => allStaff.find((s) => s.id === id)?.name ?? "";
 
@@ -65,6 +73,7 @@ export function FollowupQueue({ students }: { students: Student[] }) {
             followups={followups}
             coachName={staffName(student.coachId)}
             onSend={(fuId) => void sendFollowup(student.id, fuId)}
+            onSendInChat={(fuId, draft) => void sendFollowupInChat(student.id, fuId, draft)}
             onRecord={(fuId, replied, note) => void recordReply(student.id, fuId, replied, note)}
           />
         ))}
@@ -78,12 +87,14 @@ function StudentFollowupCard({
   followups,
   coachName,
   onSend,
+  onSendInChat,
   onRecord,
 }: {
   student: Student;
   followups: Followup[];
   coachName: string;
   onSend: (followupId: string) => void;
+  onSendInChat: (followupId: string, draft: string) => void;
   onRecord: (followupId: string, replied: boolean, note?: string) => void;
 }) {
   const gaps = replyGapCount(student);
@@ -119,6 +130,7 @@ function StudentFollowupCard({
             student={student}
             coachName={coachName}
             onSend={() => onSend(fu.id)}
+            onSendInChat={(draft) => onSendInChat(fu.id, draft)}
             onRecord={(replied, note) => onRecord(fu.id, replied, note)}
           />
         ))}
@@ -132,12 +144,14 @@ function FollowupRow({
   student,
   coachName,
   onSend,
+  onSendInChat,
   onRecord,
 }: {
   followup: Followup;
   student: Student;
   coachName: string;
   onSend: () => void;
+  onSendInChat: (draft: string) => void;
   onRecord: (replied: boolean, note?: string) => void;
 }) {
   const [showReply, setShowReply] = useState(false);
@@ -248,10 +262,22 @@ function FollowupRow({
                   onSend();
                   toast.success("Marked as sent");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-foreground bg-secondary px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary/70"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:border-foreground"
               >
                 <Send className="h-4 w-4" strokeWidth={1.75} />
                 Mark as sent
+              </button>
+            )}
+            {followup.status === "draft" && (
+              <button
+                onClick={() => {
+                  onSendInChat(draftText);
+                  toast.success("Sent in chat");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-foreground bg-foreground px-3 py-2 text-[13px] font-medium text-background transition-colors hover:bg-foreground/90"
+              >
+                <MessagesSquare className="h-4 w-4" strokeWidth={1.75} />
+                Send in chat
               </button>
             )}
           </div>

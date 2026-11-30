@@ -22,6 +22,22 @@ import type { Student, Followup } from "./types";
 import { isProgramActive, isProgramPaused } from "./types";
 import { daysSince } from "./demo-store";
 
+/** Auto-detect a student reply: when a student sends a portal chat message,
+ *  mark all "sent" follow-ups as "replied" — replacing the manual
+ *  "Did they reply?" tap. Returns the student unchanged if there are no
+ *  sent follow-ups to update. */
+export function mutateAutoMarkReplied(s: Student): Student {
+  const followups = s.followups ?? [];
+  if (!followups.some((f) => f.status === "sent")) return s;
+  const nowIso = new Date().toISOString();
+  return {
+    ...s,
+    followups: followups.map((f) =>
+      f.status === "sent" ? { ...f, status: "replied", repliedAt: nowIso } : f,
+    ),
+  };
+}
+
 export type FollowupKind = "after_session" | "before_next";
 
 export type FollowupStatus = "draft" | "sent" | "replied" | "no_reply";
