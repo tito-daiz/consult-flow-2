@@ -78,10 +78,10 @@ export interface HomeworkSubmission {
   coachFeedback?: string;
   feedbackAt?: string;
   feedbackViewedAt?: string;
-  /** Phase 4: "one thing to focus on" line. */
   feedbackFocusPoint?: string | undefined;
-  /** Phase 4: optional video feedback URL. */
   feedbackVideoUrl?: string | undefined;
+  feedbackEditedBy?: string | undefined;
+  feedbackEditedAt?: string | undefined;
 }
 
 /** Level 3: a student "win" — kept with full history for testimonials. */

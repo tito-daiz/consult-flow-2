@@ -149,11 +149,17 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
 
   const handleSave = (e: React.FormEvent, week: number) => {
     e.preventDefault();
-    void editHomeworkReview(student.id, week, {
-      feedback: feedback.trim(),
-      focusPoint: focusPoint.trim() || undefined,
-      videoUrl: videoUrl.trim() || undefined,
-    });
+    void editHomeworkReview(
+      student.id,
+      week,
+      {
+        feedback: feedback.trim(),
+        focusPoint: focusPoint.trim() || undefined,
+        videoUrl: videoUrl.trim() || undefined,
+      },
+      user?.staffId ?? user?.id,
+      user?.name,
+    );
     setEditingWeek(null);
     setDone(week);
     setTimeout(() => setDone(null), 2500);
@@ -196,7 +202,14 @@ export function HeadHomeworkReviewPanel({ student }: { student: Student }) {
                     )}
                   </div>
                   {hw.coachFeedback && editingWeek !== hw.week && (
-                    <p className="mt-1.5 text-[13px] text-foreground">{hw.coachFeedback}</p>
+                    <>
+                      <p className="mt-1.5 text-[13px] text-foreground">{hw.coachFeedback}</p>
+                      {hw.feedbackEditedBy && (
+                        <p className="mt-1 text-[11px] italic text-muted-foreground">
+                          Edited by a head
+                        </p>
+                      )}
+                    </>
                   )}
                   {hw.feedbackFocusPoint && editingWeek !== hw.week && (
                     <p className="mt-1 text-[12px] text-muted-foreground">

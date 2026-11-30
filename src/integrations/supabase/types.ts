@@ -83,6 +83,8 @@ export type Database = {
         Row: {
           coach_feedback: string | null
           feedback_at: string | null
+          feedback_edited_at: string | null
+          feedback_edited_by: string | null
           feedback_focus_point: string | null
           feedback_video_url: string | null
           feedback_viewed_at: string | null
@@ -100,6 +102,8 @@ export type Database = {
         Insert: {
           coach_feedback?: string | null
           feedback_at?: string | null
+          feedback_edited_at?: string | null
+          feedback_edited_by?: string | null
           feedback_focus_point?: string | null
           feedback_video_url?: string | null
           feedback_viewed_at?: string | null
@@ -117,6 +121,8 @@ export type Database = {
         Update: {
           coach_feedback?: string | null
           feedback_at?: string | null
+          feedback_edited_at?: string | null
+          feedback_edited_by?: string | null
           feedback_focus_point?: string | null
           feedback_video_url?: string | null
           feedback_viewed_at?: string | null

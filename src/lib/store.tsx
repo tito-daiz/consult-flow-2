@@ -169,6 +169,8 @@ interface StoreCtx {
     studentId: string,
     week: number,
     review: { feedback: string; focusPoint?: string | undefined; videoUrl?: string | undefined },
+    editedBy?: string,
+    editedByName?: string,
   ) => Promise<void>;
   addProfileComment: (
     studentId: string,
@@ -492,12 +494,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resolveHeadFlag: StoreCtx["resolveHeadFlag"] = (id, flagId, resolvedBy, resolutionNote) =>
     runMutation(id, "resolveHeadFlag", { flagId, resolvedBy, resolutionNote });
-  const editHomeworkReview: StoreCtx["editHomeworkReview"] = (id, week, review) =>
+  const editHomeworkReview: StoreCtx["editHomeworkReview"] = (id, week, review, editedBy, editedByName) =>
     runMutation(id, "editHomeworkReview", {
       week,
       feedback: review.feedback,
       focusPoint: review.focusPoint,
       videoUrl: review.videoUrl,
+      editedBy,
+      editedByName,
     });
 
   const addProfileComment: StoreCtx["addProfileComment"] = (id, text, by, byName, byRole, target) =>

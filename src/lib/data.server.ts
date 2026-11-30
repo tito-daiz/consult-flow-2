@@ -101,6 +101,8 @@ interface HomeworkRow {
   feedback_viewed_at: string | null;
   feedback_focus_point: string | null;
   feedback_video_url: string | null;
+  feedback_edited_by: string | null;
+  feedback_edited_at: string | null;
 }
 
 interface SessionNoteRow {
@@ -204,6 +206,8 @@ function mapHomework(r: HomeworkRow): HomeworkSubmission {
   if (r.feedback_viewed_at) base.feedbackViewedAt = r.feedback_viewed_at;
   if (r.feedback_focus_point) base.feedbackFocusPoint = r.feedback_focus_point;
   if (r.feedback_video_url) base.feedbackVideoUrl = r.feedback_video_url;
+  if (r.feedback_edited_by) base.feedbackEditedBy = r.feedback_edited_by;
+  if (r.feedback_edited_at) base.feedbackEditedAt = r.feedback_edited_at;
   return base;
 }
 
@@ -498,45 +502,97 @@ export async function fetchStaff(supa: SupaClient): Promise<Staff[]> {
   return (data as StaffRow[]).map(mapStaff);
 }
 
-export async function fetchStaffByUserId(supa: SupaClient, userId: string): Promise<Staff | null> {
-  const { data, error } = await supa.from("staff").select("*").eq("user_id", userId).maybeSingle();
+/** Look up a staff member by their staff record id. */
+export async function fetchStaffById(
+  supa: SupaClient,
+  staffId: string,
+): Promise<Staff | null> {
+  const { data, error } = await supa
+    .from("staff")
+    .select("*")
+    .eq("id", staffId)
+    .maybeSingle();
   if (error || !data) return null;
   return mapStaff(data as StaffRow);
 }
 
-// ---------- Student list (for coach / CSM / admin rosters) ----------
+/** Look up a staff member by their auth user_id. */
+export async function fetchStaffByUserId(
+  supa: SupaClient,
+  userId: string,
+): Promise<Staff | null> {
+  const { data, error } = await supa
+    .from("staff")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapStaff(data as StaffRow);
+}
+
+/** Look up a staff member by email (case-insensitive). */
+export async function fetchStaffByEmail(
+  supa: SupaClient,
+  email: string,
+): Promise<Staff | null> {
+  const { data, error } = await supa
+    .from("staff")
+    .select("*")
+    .ilike("email", email.trim().toLowerCase())
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapStaff(data as StaffRow);
+}
+
+// ---------- Students (rosters) ----------
 
 export async function fetchStudentsForCoach(
   supa: SupaClient,
-  coachStaffId: string,
+  coachId: string,
 ): Promise<Student[]> {
-  const { data, error } = await supa.from("students").select("id").eq("coach_id", coachStaffId);
+  const { data, error } = await supa
+    .from("students")
+    .select("*")
+    .eq("coach_id", coachId)
+    .order("name");
   if (error || !data) return [];
-  return Promise.all((data as { id: string }[]).map((r) => fetchStudent(supa, r.id))).then(
-    (xs) => xs.filter(Boolean) as Student[],
-  );
+  return Promise.all((data as StudentRow[]).map((r) => assembleStudent(supa, r)));
 }
 
 export async function fetchStudentsForCsm(
   supa: SupaClient,
-  csmStaffId: string,
+  csmId: string,
 ): Promise<Student[]> {
-  const { data, error } = await supa.from("students").select("id").eq("csm_id", csmStaffId);
+  const { data, error } = await supa
+    .from("students")
+    .select("*")
+    .eq("csm_id", csmId)
+    .order("name");
   if (error || !data) return [];
-  return Promise.all((data as { id: string }[]).map((r) => fetchStudent(supa, r.id))).then(
-    (xs) => xs.filter(Boolean) as Student[],
-  );
+  return Promise.all((data as StudentRow[]).map((r) => assembleStudent(supa, r)));
 }
 
 export async function fetchAllStudents(supa: SupaClient): Promise<Student[]> {
-  const { data, error } = await supa.from("students").select("id");
+  const { data, error } = await supa.from("students").select("*").order("name");
   if (error || !data) return [];
-  return Promise.all((data as { id: string }[]).map((r) => fetchStudent(supa, r.id))).then(
-    (xs) => xs.filter(Boolean) as Student[],
-  );
+  return Promise.all((data as StudentRow[]).map((r) => assembleStudent(supa, r)));
 }
 
-// ---------- Student core-field update ----------
+/** Look up a student by email (case-insensitive). */
+export async function fetchStudentByEmail(
+  supa: SupaClient,
+  email: string,
+): Promise<Student | null> {
+  const { data, error } = await supa
+    .from("students")
+    .select("*")
+    .ilike("email", email.trim().toLowerCase())
+    .maybeSingle();
+  if (error || !data) return null;
+  return assembleStudent(supa, data as StudentRow);
+}
+
+// ---------- Student scalar updates ----------
 
 export async function updateStudentFields(
   supa: SupaClient,
@@ -552,26 +608,11 @@ export async function upsertHomework(
   supa: SupaClient,
   studentId: string,
   week: number,
-  data: {
-    written: string;
-    link: string;
-    stuckOn: string;
-    fileName?: string;
-  },
+  data: Record<string, unknown>,
 ): Promise<void> {
-  await supa.from("homework").upsert(
-    {
-      student_id: studentId,
-      week,
-      written: data.written,
-      link: data.link,
-      stuck_on: data.stuckOn,
-      file_name: data.fileName ?? null,
-      submitted_at: new Date().toISOString(),
-      review_status: "Submitted",
-    },
-    { onConflict: "student_id,week" },
-  );
+  await supa
+    .from("homework")
+    .upsert({ student_id: studentId, week, ...data }, { onConflict: "student_id,week" });
 }
 
 export async function setCoachFeedback(
@@ -584,8 +625,8 @@ export async function setCoachFeedback(
     .from("homework")
     .update({
       coach_feedback: feedback,
-      feedback_at: new Date().toISOString(),
       review_status: "Feedback ready",
+      feedback_at: new Date().toISOString(),
     })
     .eq("student_id", studentId)
     .eq("week", week);
@@ -608,28 +649,9 @@ export async function markFeedbackViewed(
 export async function insertSessionNote(
   supa: SupaClient,
   studentId: string,
-  coachId: string,
-  data: {
-    week: number;
-    outcome: string;
-    progress: string;
-    notes: string;
-    sharedSummary?: string;
-    actionItems?: string[];
-    recordingUrl?: string;
-  },
+  note: Record<string, unknown>,
 ): Promise<void> {
-  await supa.from("session_notes").insert({
-    student_id: studentId,
-    coach_id: coachId,
-    week: data.week,
-    outcome: data.outcome,
-    progress: data.progress,
-    notes: data.notes,
-    shared_summary: data.sharedSummary ?? null,
-    action_items: data.actionItems ?? null,
-    recording_url: data.recordingUrl ?? null,
-  });
+  await supa.from("session_notes").insert({ student_id: studentId, ...note });
 }
 
 // ---------- Interventions ----------
@@ -637,24 +659,9 @@ export async function insertSessionNote(
 export async function insertIntervention(
   supa: SupaClient,
   studentId: string,
-  csmId: string,
-  data: {
-    reason: string;
-    action: string;
-    outcome: string;
-    followUp?: string;
-    shareWithCoach?: boolean;
-  },
+  intervention: Record<string, unknown>,
 ): Promise<void> {
-  await supa.from("interventions").insert({
-    student_id: studentId,
-    csm_id: csmId,
-    reason: data.reason,
-    action: data.action,
-    outcome: data.outcome,
-    follow_up_date: data.followUp ?? null,
-    share_with_coach: data.shareWithCoach ?? false,
-  });
+  await supa.from("interventions").insert({ student_id: studentId, ...intervention });
 }
 
 // ---------- Feedback ratings ----------
@@ -662,22 +669,9 @@ export async function insertIntervention(
 export async function insertFeedbackRating(
   supa: SupaClient,
   studentId: string,
-  data: {
-    week?: number;
-    rating: number;
-    source: string;
-    metric1?: number;
-    metric2?: number;
-  },
+  rating: Record<string, unknown>,
 ): Promise<void> {
-  await supa.from("feedback_ratings").insert({
-    student_id: studentId,
-    week: data.week ?? null,
-    rating: data.rating,
-    source: data.source,
-    metric1: data.metric1 ?? null,
-    metric2: data.metric2 ?? null,
-  });
+  await supa.from("feedback_ratings").insert({ student_id: studentId, ...rating });
 }
 
 // ---------- Wins ----------
@@ -685,10 +679,9 @@ export async function insertFeedbackRating(
 export async function insertWin(
   supa: SupaClient,
   studentId: string,
-  week: number,
-  text: string,
+  win: Record<string, unknown>,
 ): Promise<void> {
-  await supa.from("wins").insert({ student_id: studentId, week, text });
+  await supa.from("wins").insert({ student_id: studentId, ...win });
 }
 
 // ---------- Time requests ----------
@@ -696,20 +689,15 @@ export async function insertWin(
 export async function insertTimeRequest(
   supa: SupaClient,
   studentId: string,
-  week: number,
-  preferredTimes: string,
-  note: string,
+  tr: Record<string, unknown>,
 ): Promise<void> {
-  await supa.from("time_requests").insert({
-    student_id: studentId,
-    week,
-    preferred_times: preferredTimes,
-    note,
-    status: "open",
-  });
+  await supa.from("time_requests").insert({ student_id: studentId, ...tr });
 }
 
-export async function resolveOpenTimeRequest(supa: SupaClient, studentId: string): Promise<void> {
+export async function resolveOpenTimeRequest(
+  supa: SupaClient,
+  studentId: string,
+): Promise<void> {
   await supa
     .from("time_requests")
     .update({ status: "resolved", resolved_at: new Date().toISOString() })
@@ -719,13 +707,14 @@ export async function resolveOpenTimeRequest(supa: SupaClient, studentId: string
 
 // ---------- Announcements ----------
 
-export async function fetchActiveAnnouncements(
-  supa: SupaClient,
-): Promise<{ id: string; text: string; activeUntil: string }[]> {
+export async function fetchActiveAnnouncements(supa: SupaClient): Promise<
+  { id: string; text: string; activeUntil: string }[]
+> {
   const { data, error } = await supa
     .from("announcements")
-    .select("id,text,active_until")
-    .gte("active_until", new Date().toISOString());
+    .select("*")
+    .gte("active_until", new Date().toISOString())
+    .order("active_until", { ascending: false });
   if (error || !data) return [];
   return (data as { id: string; text: string; active_until: string }[]).map((r) => ({
     id: r.id,
@@ -739,12 +728,9 @@ export async function setAnnouncement(
   text: string,
   activeUntil: string,
 ): Promise<void> {
-  await supa.from("announcements").insert({
-    text,
-    active_until: new Date(activeUntil).toISOString(),
-  });
+  await supa.from("announcements").insert({ text, active_until: activeUntil });
 }
 
 export async function clearAnnouncements(supa: SupaClient): Promise<void> {
-  await supa.from("announcements").delete().gte("active_until", new Date().toISOString());
+  await supa.from("announcements").delete().lt("active_until", new Date().toISOString());
 }

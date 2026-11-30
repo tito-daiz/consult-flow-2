@@ -41,7 +41,12 @@ export function SubmittedState({
             <span className="text-[13px] font-semibold text-foreground">Feedback ready</span>
           </div>
           {hw?.coachFeedback && (
-            <p className="mt-3 text-[15px] leading-relaxed text-foreground">{hw.coachFeedback}</p>
+            <>
+              <p className="mt-3 text-[15px] leading-relaxed text-foreground">{hw.coachFeedback}</p>
+              {hw.feedbackEditedBy && (
+                <p className="mt-1 text-[11px] italic text-muted-foreground">Edited by a head</p>
+              )}
+            </>
           )}
         </div>
       ) : (

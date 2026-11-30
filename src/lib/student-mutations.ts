@@ -754,6 +754,7 @@ export function mutateEditHomeworkReview(
     focusPoint?: string | undefined;
     videoUrl?: string | undefined;
   },
+  editedBy?: string,
 ): Student {
   const hw = s.homework[week];
   if (!hw) return s;
@@ -768,6 +769,8 @@ export function mutateEditHomeworkReview(
         feedbackFocusPoint: review.focusPoint,
         feedbackVideoUrl: review.videoUrl,
         reviewStatus: "Feedback ready",
+        feedbackEditedBy: editedBy,
+        feedbackEditedAt: new Date().toISOString(),
       },
     },
     lastActivityDate: new Date().toISOString(),

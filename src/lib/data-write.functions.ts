@@ -128,22 +128,56 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     //      workflow can act on it.
 
     // Build a deep link to the student's week page (not the login page).
-    // The CRM message says "your feedback is ready" — the link should go
-    // straight to that week's page so the student sees it immediately.
     const portalBase = (publicConfig.portalLoginUrl || "/auth").replace(/\/auth$/, "");
+    const contactWithId = {
+      ...contact,
+      contactId: newStudent.ghlContactId ?? undefined,
+    };
 
     if (m === "addCoachFeedback") {
       // Coach submitted feedback on homework → notify the student
       const week = (data.params as Record<string, unknown>)["week"] as number;
       await trackEvent(
         "feedback_ready",
-        { ...contact, contactId: newStudent.ghlContactId ?? undefined },
+        contactWithId,
         {
           week: String(week),
           student_name: newStudent.name,
           portal_url: `${portalBase}/portal/week/${week}`,
         },
       );
+    }
+
+    if (m === "editHomeworkReview") {
+      // A head edited the coach's feedback → notify the student (new
+      // feedback is ready) and the original coach (their feedback was
+      // edited by a head). Never include the feedback text — only the
+      // notice and a link.
+      const week = (data.params as Record<string, unknown>)["week"] as number;
+      const editedByName = (data.params as Record<string, unknown>)["editedByName"] as string;
+      await trackEvent(
+        "feedback_ready",
+        contactWithId,
+        {
+          week: String(week),
+          student_name: newStudent.name,
+          portal_url: `${portalBase}/portal/week/${week}`,
+        },
+      );
+      // Notify the original coach (internal — the CRM routes to the coach
+      // by the student's coach assignment, not the student's contact).
+      if (newStudent.coachId) {
+        await trackEvent(
+          "feedback_edited_by_head",
+          contactWithId,
+          {
+            week: String(week),
+            student_name: newStudent.name,
+            edited_by: editedByName,
+            portal_url: `${portalBase}/portal/week/${week}`,
+          },
+        );
+      }
     }
 
     if (m === "bookCoachingCall") {
@@ -163,8 +197,6 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         const due = new Date(new Date(newStudent.weekStartedDate).getTime() + 7 * 86_400_000);
         dueDate = due.toISOString();
       }
-
-      const contactWithId = { ...contact, contactId: newStudent.ghlContactId ?? undefined };
 
       await trackEvent("homework_due_reminder", contactWithId, {
         week: String(week),
@@ -186,14 +218,12 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
 
     if (m === "bookCsmCall") {
       // CSM call booked → fire a booking confirmation.
-      // Calendar reminders are handled by the CRM's built-in calendar
-      // notifications — call_booked is a confirmation only (no duplicate).
       const week = (data.params as Record<string, unknown>)["week"] as number;
       const call = newStudent.csmCalls?.[week];
       if (call) {
         await trackEvent(
           "call_booked",
-          { ...contact, contactId: newStudent.ghlContactId ?? undefined },
+          contactWithId,
           {
             call_type: "csm",
             week: String(week),
