@@ -314,7 +314,6 @@ export const onboardFromGhlFn = createServerFn({ method: "POST" })
     return runOnboardFromGhl(supabaseAdmin, payload);
   });
 
-
 export const onboardStudentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(
@@ -507,4 +506,3 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
 
     return fetchStaff(supabaseAdmin) as Promise<Staff[]>;
   });
-

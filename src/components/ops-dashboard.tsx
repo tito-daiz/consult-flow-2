@@ -14,7 +14,6 @@ import {
 import { useStore } from "@/lib/store";
 import { OnboardingModal } from "@/components/onboarding-modal";
 import { TeamModal } from "@/components/team-modal";
-import { OnboardingModal } from "@/components/onboarding-modal";
 import { CoachWorkspace } from "@/components/coach-workspace";
 import { CsmWorkspace } from "@/components/csm-workspace";
 import { VaWorkspace } from "@/components/va-workspace";
