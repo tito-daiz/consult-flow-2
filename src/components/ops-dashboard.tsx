@@ -60,7 +60,8 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
       return state.students;
     })();
     // Filter out test/demo students in production views.
-    const noTest = publicConfig.isStaging ? all : all.filter((s) => !s.isTest);
+    // Never show test/demo students in production — always filter them out.
+    const noTest = all.filter((s) => !s.isTest);
     // Multi-program filter (audit item A23): scope to the selected program.
     if (programFilter === "all") return noTest;
     return noTest.filter((s) => (s.programKey ?? publicConfig.defaultProgramKey) === programFilter);
@@ -186,10 +187,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Automation test
             </button>
           )}
-          {(canManagePrograms || role === "csm") && publicConfig.isStaging && (
+          {(canManagePrograms || role === "csm") && (
             <button onClick={() => setShowOnboard(true)} className="btn-primary">
               <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
-              Onboard student (staging)
+              Onboard student
             </button>
           )}
         </div>

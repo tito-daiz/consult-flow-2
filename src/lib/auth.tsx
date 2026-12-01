@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAuthUserFn, checkLoginAllowedFn } from "./auth.functions";
+import { resolveAuthUserFn } from "./auth.functions";
 
 export type AuthRole =
   "student" | "coach" | "head_coach" | "csm" | "head_csm" | "va" | "leadership";
@@ -42,20 +42,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
   const resolveAuthUser = useServerFn(resolveAuthUserFn);
-  const checkLoginAllowed = useServerFn(checkLoginAllowedFn);
 
   useEffect(() => {
     let mounted = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       if (data.session?.user) {
-        void resolveAuthUser({
-          data: {
-            id: data.session.user.id,
-            email: data.session.user.email,
-            user_metadata: data.session.user.user_metadata as Record<string, unknown> | undefined,
-          },
-        }).then((u) => {
+        void resolveAuthUser({ data: undefined }).then((u) => {
           if (mounted) {
             setUser(u);
             setReady(true);
@@ -72,13 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
-        void resolveAuthUser({
-          data: {
-            id: session.user.id,
-            email: session.user.email,
-            user_metadata: session.user.user_metadata as Record<string, unknown> | undefined,
-          },
-        }).then((u) => setUser(u));
+        void resolveAuthUser({ data: undefined }).then((u) => setUser(u));
       }
     });
 
@@ -89,9 +76,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [resolveAuthUser]);
 
   const login: AuthCtx["login"] = async (email, password) => {
-    // In production, block demo/test accounts before attempting the login.
-    const check = await checkLoginAllowed({ data: { email: email.trim() } });
-    if (check.blocked) return { error: check.error };
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,

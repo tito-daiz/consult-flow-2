@@ -9,7 +9,6 @@
 // queries + the isTest mapping, leaving data.server.ts to own single-
 // student assembly and writes.
 
-import { publicConfig } from "./config";
 import type { Student } from "./types";
 import { fetchStudent } from "./data.server";
 
@@ -21,32 +20,37 @@ interface IdRow {
   is_test: boolean | null;
 }
 
-/** Fetch the full roster for a coach, excluding demo students in production. */
+/** Fetch the full roster for a coach, always excluding demo/test students. */
 export async function fetchRosterForCoach(
   supa: SupaClient,
   coachStaffId: string,
 ): Promise<Student[]> {
-  let q = supa.from("students").select("id,is_test").eq("coach_id", coachStaffId);
-  if (!publicConfig.isStaging) q = q.neq("is_test", true);
-  const { data, error } = await q;
+  const { data, error } = await supa
+    .from("students")
+    .select("id,is_test")
+    .eq("coach_id", coachStaffId)
+    .neq("is_test", true);
   if (error || !data) return [];
   return assembleRoster(supa, data as IdRow[]);
 }
 
-/** Fetch the full roster for a CSM, excluding demo students in production. */
+/** Fetch the full roster for a CSM, always excluding demo/test students. */
 export async function fetchRosterForCsm(supa: SupaClient, csmStaffId: string): Promise<Student[]> {
-  let q = supa.from("students").select("id,is_test").eq("csm_id", csmStaffId);
-  if (!publicConfig.isStaging) q = q.neq("is_test", true);
-  const { data, error } = await q;
+  const { data, error } = await supa
+    .from("students")
+    .select("id,is_test")
+    .eq("csm_id", csmStaffId)
+    .neq("is_test", true);
   if (error || !data) return [];
   return assembleRoster(supa, data as IdRow[]);
 }
 
-/** Fetch every student (admin/leadership), excluding demo students in production. */
+/** Fetch every student (admin/leadership), always excluding demo/test students. */
 export async function fetchAllRosterStudents(supa: SupaClient): Promise<Student[]> {
-  let q = supa.from("students").select("id,is_test");
-  if (!publicConfig.isStaging) q = q.neq("is_test", true);
-  const { data, error } = await q;
+  const { data, error } = await supa
+    .from("students")
+    .select("id,is_test")
+    .neq("is_test", true);
   if (error || !data) return [];
   return assembleRoster(supa, data as IdRow[]);
 }

@@ -1,12 +1,12 @@
 // Server function for resolving the signed-in user's role + record ids.
-// The demo persona lookup happens here (server-only) so the demo emails and
-// ids never ship to the browser bundle.
+// SECURITY: takes NO input from the client. The verified Supabase session
+// (requireSupabaseAuth middleware) supplies the user id; the role, student
+// id, and staff id are all loaded from the database — never trusted from
+// the request body.
 
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
-import { DEMO_PERSONAS, DEMO_EMAILS } from "./demo-personas.server";
-import { publicConfig } from "./config";
 import type { AuthRole } from "./auth";
 
 export interface ResolvedAuthUser {
@@ -16,124 +16,118 @@ export interface ResolvedAuthUser {
   email: string;
   studentId?: string | undefined;
   staffId?: string | undefined;
+  /** All roles the user holds (for dual-role users who can switch dashboards). */
   roles?: AuthRole[] | undefined;
 }
 
 function mapRole(r: string): AuthRole {
   if (r === "admin") return "leadership";
-  if (r === "head_csm" || r === "head_coach" || r === "va") return r as AuthRole;
-  return r as AuthRole;
+  if (
+    r === "head_csm" ||
+    r === "head_coach" ||
+    r === "va" ||
+    r === "csm" ||
+    r === "coach" ||
+    r === "student" ||
+    r === "leadership"
+  )
+    return r as AuthRole;
+  return "student";
 }
 
-export const resolveAuthUserFn = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      id: z.string(),
-      email: z.string().optional(),
-      user_metadata: z.record(z.string(), z.unknown()).optional(),
-    }),
-  )
-  .handler(async ({ data: u }) => {
-    const email = u.email ?? "";
-    const persona = DEMO_PERSONAS.find((p) => p.email.toLowerCase() === email.toLowerCase());
-    let role: AuthRole = persona?.role ?? "student";
-    // Authoritative roles from Cloud (RLS lets a user read their own roles).
-    // A user may hold multiple roles (e.g. Ahmed is both head_csm and head_coach).
-    // Priority: leadership > head_csm > head_coach > csm > coach > va > student.
-    const rolePriority: Record<string, number> = {
-      admin: 0,
-      leadership: 1,
-      head_csm: 2,
-      head_coach: 3,
-      csm: 4,
-      coach: 5,
-      va: 6,
-      student: 7,
-    };
-    let allRoles: AuthRole[] = persona?.role ? [persona.role] : [];
+// Priority: leadership > head_csm > head_coach > csm > coach > va > student.
+const rolePriority: Record<string, number> = {
+  admin: 0,
+  leadership: 1,
+  head_csm: 2,
+  head_coach: 3,
+  csm: 4,
+  coach: 5,
+  va: 6,
+  student: 7,
+};
+
+/** Resolve the signed-in user's role + record ids from the verified session.
+ *  Takes NO input — the user id comes from the Supabase JWT via
+ *  requireSupabaseAuth. The client must never supply id, email, or role. */
+export const resolveAuthUserFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const userId = context.userId;
+
+    // Load all roles for this user from user_roles (RLS lets a user read their
+    // own roles).
+    let role: AuthRole = "student";
+    let allRoles: AuthRole[] = [];
     try {
-      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.id);
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId);
       if (roles && roles.length > 0) {
-        const mappedRoles = roles
+        const mapped = roles
           .map((r) => mapRole(r.role as string))
           .filter((r, i, arr) => arr.indexOf(r) === i); // dedupe
-        const best = mappedRoles
+        const best = mapped
           .slice()
           .sort((a, b) => (rolePriority[a] ?? 99) - (rolePriority[b] ?? 99))[0];
         if (best) {
           role = best;
-          allRoles = mappedRoles;
+          allRoles = mapped;
         }
       }
     } catch {
-      // fall back to persona role
+      // fall back to student
     }
 
-    // Resolve the student/staff record id from the database by user_id.
+    // Resolve the student record id from the database by user_id.
     let studentId: string | undefined;
-    let staffId: string | undefined;
+    let studentEmail = "";
+    let studentName = "Student";
     try {
       const { data: studentRow } = await supabase
         .from("students")
-        .select("id")
-        .eq("user_id", u.id)
+        .select("id, email, name")
+        .eq("user_id", userId)
         .maybeSingle();
-      if (studentRow) studentId = studentRow.id as string;
+      if (studentRow) {
+        studentId = studentRow.id as string;
+        studentEmail = (studentRow.email as string) ?? "";
+        studentName = (studentRow.name as string) ?? "Student";
+      }
     } catch {
       // not a student
     }
+
+    // Resolve the staff record id from the database by user_id.
+    let staffId: string | undefined;
+    let staffName = "";
+    let staffEmail = "";
     try {
       const { data: staffRow } = await supabase
         .from("staff")
-        .select("id")
-        .eq("user_id", u.id)
+        .select("id, email, name")
+        .eq("user_id", userId)
         .maybeSingle();
-      if (staffRow) staffId = staffRow.id as string;
+      if (staffRow) {
+        staffId = staffRow.id as string;
+        staffEmail = (staffRow.email as string) ?? "";
+        staffName = (staffRow.name as string) ?? "";
+      }
     } catch {
       // not staff
     }
 
-    const metaName = u.user_metadata ? (u.user_metadata["name"] as string | undefined) : undefined;
-    const fallbackName = email.split("@")[0] ?? "Student";
+    const email = studentEmail || staffEmail || "";
+    const name = staffName || studentName || email.split("@")[0] || "User";
+
     return {
-      id: u.id,
-      name: persona?.name ?? metaName ?? fallbackName,
+      id: userId,
+      name,
       email,
       role,
       roles: allRoles.length > 1 ? allRoles : undefined,
       studentId,
       staffId,
     } satisfies ResolvedAuthUser;
-  });
-
-/** Block demo/test accounts from signing in when VITE_ENV=production.
- *  Returns an error message if the login should be blocked, or null. */
-export const checkLoginAllowedFn = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string() }))
-  .handler(async ({ data }) => {
-    if (publicConfig.isStaging) return { blocked: false as const };
-    // Production mode — block demo persona emails.
-    if (DEMO_EMAILS.has(data.email.trim().toLowerCase())) {
-      return {
-        blocked: true as const,
-        error: "Demo accounts are disabled in production.",
-      };
-    }
-    // Also block any student/staff row flagged is_test.
-    try {
-      const { data: studentRow } = await supabase
-        .from("students")
-        .select("is_test")
-        .eq("email", data.email.trim().toLowerCase())
-        .maybeSingle();
-      if (studentRow?.is_test) {
-        return {
-          blocked: true as const,
-          error: "Test accounts are disabled in production.",
-        };
-      }
-    } catch {
-      // ignore — table may not be readable; allow the login attempt
-    }
-    return { blocked: false as const };
   });

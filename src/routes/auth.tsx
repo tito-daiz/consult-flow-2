@@ -1,11 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Compass, ArrowRight, ChevronDown, Lock, CheckCircle2, KeyRound } from "lucide-react";
+import { Compass, ArrowRight, Lock, CheckCircle2, KeyRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useServerFn } from "@tanstack/react-start";
-import { bootstrapDemoAccounts, checkSeedStatus } from "@/lib/seed.functions";
-import { seedHeadRolesFn } from "@/lib/seed-heads.functions";
-import { publicConfig } from "@/lib/config";
 
 /** Detect whether the current URL is a Cloud recovery callback (the user
  *  clicked their "set your password" link). Cloud appends a token to the
@@ -43,33 +39,21 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user, ready, login, signup, resetPassword, updatePassword } = useAuth();
+  const { user, ready, login, resetPassword, updatePassword } = useAuth();
   const navigate = useNavigate();
 
   const [recovery, setRecovery] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showSeed, setShowSeed] = useState(false);
-  const [seeded, setSeeded] = useState<boolean | null>(null);
-  const [headResult, setHeadResult] = useState<string | null>(null);
-
-  const runSeed = useServerFn(bootstrapDemoAccounts);
-  const runStatus = useServerFn(checkSeedStatus);
-  const runHeadSeed = useServerFn(seedHeadRolesFn);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   useEffect(() => {
     setRecovery(isRecoveryMode());
   }, []);
-
-  useEffect(() => {
-    void runStatus({ data: undefined }).then((s) => setSeeded(s.seeded));
-  }, [runStatus]);
 
   useEffect(() => {
     if (!ready || !user) return;
@@ -98,90 +82,39 @@ function AuthPage() {
       return;
     }
     setInfo("Your password is set. Signing you in…");
-    // The recovery session is now authenticated — the onAuthStateChange
-    // listener will fire and drive the redirect.
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
     setBusy(true);
-    if (mode === "signin") {
-      const res = await login(email, password);
-      setBusy(false);
-      if (res.error) {
-        setError(res.error);
-        return;
-      }
-      // onAuthStateChange drives the redirect
-    } else {
-      const res = await signup(name, email, password);
-      setBusy(false);
-      if (res.error) {
-        setError(res.error);
-        return;
-      }
-      if (res.needsConfirm) {
-        setInfo("Check your email for a confirmation link, then sign in.");
-      }
-      // else: auto-signed in, redirect follows
-    }
-  };
-
-  const handleReset = async () => {
-    if (!email) {
-      setError("Enter your email above first, then tap 'Forgot password?'.");
-      return;
-    }
-    const res = await resetPassword(email);
-    if (res.error) setError(res.error);
-    else setInfo("Password reset link sent. Check your email.");
-  };
-
-  const handleSeed = async () => {
-    setError(null);
-    setBusy(true);
-    const res = await runSeed({ data: undefined });
+    const res = await login(email, password);
     setBusy(false);
-    if ("error" in res && res.error) {
+    if (res.error) {
       setError(res.error);
       return;
     }
-    if ("alreadySeeded" in res && res.alreadySeeded) {
-      setInfo("Demo accounts already exist. Sign in with any of them.");
-      setSeeded(true);
-      return;
-    }
-    if ("seeded" in res && res.seeded) {
-      setInfo(`Demo accounts created. Sign in with any demo email and password DemoAcc2026.`);
-      setSeeded(true);
-    }
+    // onAuthStateChange drives the redirect
   };
 
-  const handleSeedHeads = async () => {
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
-    setHeadResult(null);
-    setBusy(true);
-    try {
-      const res = await runHeadSeed({ data: { confirm: "yes" } });
-      setBusy(false);
-      if (!res.ok) {
-        setError(res.error || "Unknown error creating head accounts.");
-        return;
-      }
-      const parts: string[] = [];
-      if (res.created.length > 0) {
-        parts.push(`Created: ${res.created.map((c) => c.name).join(", ")}`);
-      }
-      if (res.skipped.length > 0) {
-        parts.push(`Already existed: ${res.skipped.map((s) => s.name).join(", ")}`);
-      }
-      setHeadResult(parts.join(" · ") || "No changes — all head accounts already exist.");
-    } catch (e) {
-      setBusy(false);
-      setError(e instanceof Error ? e.message : "Something went wrong creating head accounts.");
+    setInfo(null);
+    if (!email) {
+      setError("Enter your email above first.");
+      return;
     }
+    setBusy(true);
+    const res = await resetPassword(email);
+    setBusy(false);
+    // Show the same message whether or not the email exists, so this
+    // form never reveals whether an email is registered.
+    setInfo(
+      "If an account exists for that email, a password reset link is on its way. Check your inbox (and spam folder).",
+    );
+    setForgotOpen(false);
   };
 
   return (
@@ -215,35 +148,62 @@ function AuthPage() {
             busy={busy}
             onSubmit={handleSetPassword}
           />
+        ) : forgotOpen ? (
+          <div className="card-shadow rounded-[14px] border border-border bg-card p-6 sm:p-8">
+            <div className="section-label">Reset your password</div>
+            <p className="mt-2 text-[15px] text-foreground">
+              Enter your email and we'll send you a link to set a new password.
+            </p>
+            <form onSubmit={handleReset} className="mt-6 space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="reset-email"
+                  className="mb-1.5 block text-[13px] font-medium text-foreground"
+                >
+                  Email
+                </label>
+                <input
+                  id="reset-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+                />
+              </div>
+              {error && (
+                <p role="alert" className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                  {error}
+                </p>
+              )}
+              {info && (
+                <p role="alert" className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
+                  <span>{info}</span>
+                </p>
+              )}
+              <button type="submit" disabled={busy} className="btn-primary w-full">
+                  Send reset link
+                <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => { setForgotOpen(false); setError(null); setInfo(null); }}
+                className="w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Back to sign in
+              </button>
+            </form>
+          </div>
         ) : (
           <div className="card-shadow rounded-[14px] border border-border bg-card p-6 sm:p-8">
-            <div className="section-label">{mode === "signin" ? "Sign in" : "Create account"}</div>
+            <div className="section-label">Sign in</div>
             <p className="mt-2 text-[15px] text-foreground">
-              {mode === "signin"
-                ? "Welcome back. Pick up where you left off."
-                : "Join the program. Your coach will be in touch."}
+              Welcome back. Pick up where you left off.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-              {mode === "signup" && (
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="mb-1.5 block text-[13px] font-medium text-foreground"
-                  >
-                    Full name
-                  </label>
-                  <input
-                    id="name"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
-                  />
-                </div>
-              )}
+            <form onSubmit={handleSignIn} className="mt-6 space-y-4" noValidate>
               <div>
                 <label
                   htmlFor="email"
@@ -269,20 +229,18 @@ function AuthPage() {
                   >
                     Password
                   </label>
-                  {mode === "signin" && (
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Forgot password?
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => { setForgotOpen(true); setError(null); setInfo(null); }}
+                    className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Forgot password?
+                  </button>
                 </div>
                 <input
                   id="password"
                   type="password"
-                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -291,109 +249,27 @@ function AuthPage() {
               </div>
 
               {error && (
-                <p className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                <p role="alert" className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
                   {error}
                 </p>
               )}
               {info && (
-                <p className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
-                  <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                    strokeWidth={1.75}
-                    style={{ color: "var(--signal)" }}
-                  />
+                <p role="alert" className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
                   <span>{info}</span>
                 </p>
               )}
 
               <button type="submit" disabled={busy} className="btn-primary w-full">
-                {mode === "signin" ? "Sign in" : "Create account"}
+                {busy ? "Signing in…" : "Sign in"}
                 <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
             </form>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === "signin" ? "signup" : "signin");
-                setError(null);
-                setInfo(null);
-              }}
-              className="mt-4 w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {mode === "signin"
-                ? "New to the program? Create an account"
-                : "Already have an account? Sign in"}
-            </button>
-
             <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
               <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Your progress is private to you and your coach.
+              Your progress is visible to your coach, your Customer Success Manager, and the operations team.
             </p>
-
-            {/* One-time demo seeding (pilot/staging only — hidden in production) */}
-            {publicConfig.isStaging && (
-              <div className="mt-6 border-t border-border pt-5">
-                <button
-                  type="button"
-                  onClick={() => setShowSeed((v) => !v)}
-                  className="flex w-full items-center justify-between text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-                  aria-expanded={showSeed}
-                >
-                  <span>Pilot demo accounts</span>
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${showSeed ? "rotate-180" : ""}`}
-                    strokeWidth={1.75}
-                  />
-                </button>
-                {showSeed && (
-                  <>
-                    <div className="mt-3 space-y-3">
-                      <p className="text-[12px] text-muted-foreground">
-                        One-time setup: creates the pilot demo accounts (Alex, Taylor, Casey, Maya,
-                        Priya, Ops Lead) in the real database so you can sign in and test. Password
-                        for all demo accounts is{" "}
-                        <span className="font-semibold text-foreground">DemoAcc2026</span>.
-                      </p>
-                      {seeded === false ? (
-                        <button
-                          type="button"
-                          onClick={handleSeed}
-                          disabled={busy}
-                          className="btn-secondary w-full"
-                        >
-                          Create demo accounts
-                        </button>
-                      ) : seeded === true ? (
-                        <p className="text-[12px] text-foreground">
-                          Demo accounts are ready. Sign in with any demo email and password
-                          DemoAcc2026.
-                        </p>
-                      ) : (
-                        <p className="text-[12px] text-muted-foreground">Checking…</p>
-                      )}
-                    </div>
-                    <div className="border-t border-border pt-3">
-                      <p className="text-[12px] text-muted-foreground">
-                        Add the Head of CSMs and Head Coach demo accounts (Farah, Ahmed) — safe to
-                        run more than once.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={handleSeedHeads}
-                        disabled={busy}
-                        className="btn-secondary mt-2 w-full"
-                      >
-                        Add head roles
-                      </button>
-                      {headResult && (
-                        <p className="mt-2 text-[12px] text-foreground">{headResult}</p>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
           </div>
         )}
         <p className="mt-6 text-center text-[13px] text-muted-foreground">© 2026 Khallek Msaytar</p>
@@ -465,17 +341,13 @@ function SetPasswordCard({
         </div>
 
         {error && (
-          <p className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+          <p role="alert" className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
             {error}
           </p>
         )}
         {info && (
-          <p className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
-            <CheckCircle2
-              className="mt-0.5 h-3.5 w-3.5 shrink-0"
-              strokeWidth={1.75}
-              style={{ color: "var(--signal)" }}
-            />
+          <p role="alert" className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
             <span>{info}</span>
           </p>
         )}

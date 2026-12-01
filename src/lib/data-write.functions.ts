@@ -15,6 +15,7 @@ import {
 } from "./data.server";
 import { persistStudentDiff, insertStudentRow } from "./student-write.server";
 import { applyMutation } from "./mutations.server";
+import { loadCallerIdentity, authorizeMutation } from "./authz.server";
 import { mutateAutoMarkReplied } from "./followups";
 import { buildOnboardedStudent, OnboardingPayloadSchema, samplePayload } from "./onboarding";
 import { trackEvent } from "./crm.server";
@@ -33,8 +34,16 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ context, data }) => {
+    // ---- Server-side authorization: verify the caller is allowed to act
+    //      on this student + mutation. The client's studentId is used only
+    //      to locate the record; the server decides whether the caller may
+    //      touch it.
+    const identity = await loadCallerIdentity(context.supabase, context.userId);
+
     let oldStudent = await fetchStudent(context.supabase, data.studentId);
     if (!oldStudent) throw new Error("Student not found");
+    authorizeMutation(identity, oldStudent, data.mutation);
+
     let newStudent = applyMutation(oldStudent, data.mutation, data.params);
 
     const contact = {

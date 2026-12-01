@@ -148,13 +148,12 @@ export const publicConfig = {
   defaultMaxStudents: Number(optionalEnv("VITE_DEFAULT_MAX_STUDENTS", "15")),
 
   /** Whether the app is running in a staging/preview environment (not production).
-   *  Controls visibility of pilot-only tooling: the demo-account seeding panel
-   *  on the login page and the automation test panel. Defaults to true so the
-   *  pilot tooling stays visible in preview; set VITE_IS_STAGING=false (or
-   *  VITE_ENV=production) to hide it in production. */
+   *  Controls visibility of pilot-only tooling: the automation test panel.
+   *  Defaults to FALSE so the pilot tooling stays hidden in production; set
+   *  VITE_IS_STAGING=true (and VITE_ENV != production) to show it in preview. */
   isStaging:
-    optionalEnv("VITE_ENV", "staging") !== "production" &&
-    optionalEnv("VITE_IS_STAGING", "true") === "true",
+    optionalEnv("VITE_ENV", "") === "staging" &&
+    optionalEnv("VITE_IS_STAGING", "false") === "true",
 
   /** Whether the 80% attendance threshold counts group sessions alongside
    *  individual coaching. "individual" (default) or "individual_and_group".
