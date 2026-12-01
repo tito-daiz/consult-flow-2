@@ -118,26 +118,27 @@ export const publicConfig = {
 
   /** WhatsApp community group invite link (sent in the CRM welcome message
    *  and shown on the Support page). Publishable (group invite links are
-   *  public). */
-  communityGroupLink: optionalEnv(
-    "VITE_COMMUNITY_GROUP_LINK",
-    "https://chat.whatsapp.com/demo-community-link",
-  ),
+   *  public). Empty by default so unset values aren't shipped as real-looking
+   *  demo links — the UI hides the link until a real one is configured. */
+  communityGroupLink: optionalEnv("VITE_COMMUNITY_GROUP_LINK", ""),
 
-  /** WhatsApp Business number for 1:1 support (wa.me deep links). */
-  whatsappBusinessNumber: optionalEnv("VITE_WHATSAPP_BUSINESS_NUMBER", "15550000000"),
+  /** WhatsApp Business number for 1:1 support (wa.me deep links). Empty by
+   *  default so the UI hides the WhatsApp button until a real number is set. */
+  whatsappBusinessNumber: optionalEnv("VITE_WHATSAPP_BUSINESS_NUMBER", ""),
 
   /** Bank transfer details for the student Payments page (audit item A5).
    *  The IBAN and account holder are shown alongside a QR code the student
    *  can scan from their bank app. Publishable — these are on every invoice.
-   *  Defaults are the official SNB business account (IBAN certificate). */
-  paymentIban: optionalEnv("VITE_PAYMENT_IBAN", "SA4310000067700000668505"),
-  paymentIbanHolder: optionalEnv("VITE_PAYMENT_IBAN_HOLDER", "BROC Company"),
-  paymentBankName: optionalEnv("VITE_PAYMENT_BANK_NAME", "Saudi National Bank (SNB)"),
-  paymentAccountNo: optionalEnv("VITE_PAYMENT_ACCOUNT_NO", "67700000668505"),
-  paymentSwiftCode: optionalEnv("VITE_PAYMENT_SWIFT_CODE", "NCBKSAJE"),
+   *  Empty by default so unset values aren't shipped as real-looking demo
+   *  bank details; the UI hides the bank-transfer section until they're set. */
+  paymentIban: optionalEnv("VITE_PAYMENT_IBAN", ""),
+  paymentIbanHolder: optionalEnv("VITE_PAYMENT_IBAN_HOLDER", ""),
+  paymentBankName: optionalEnv("VITE_PAYMENT_BANK_NAME", ""),
+  paymentAccountNo: optionalEnv("VITE_PAYMENT_ACCOUNT_NO", ""),
+  paymentSwiftCode: optionalEnv("VITE_PAYMENT_SWIFT_CODE", ""),
   /** Tamara checkout link (per-student links come from the CRM; this is the
-   *  generic landing page shown when no per-student link is available). */
+   *  generic landing page shown when no per-student link is available). Empty
+   *  by default; the UI hides the Tamara option until a real link is set. */
   tamaraLink: optionalEnv("VITE_TAMARA_LINK", ""),
 
   /** Portal login page URL — the full URL used in the CRM welcome email so

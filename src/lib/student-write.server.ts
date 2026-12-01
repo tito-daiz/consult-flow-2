@@ -22,10 +22,16 @@ export async function persistStudentDiff(
   supa: SupaClient,
   oldStudent: Student,
   newStudent: Student,
-): Promise<void> {
+): Promise<{ conflict: boolean }> {
   const id = newStudent.id;
 
-  // 1. Update the students row (scalar + JSONB fields).
+  // 1. Update the students row (scalar + JSONB fields) — with an ATOMIC
+  //    version check. When oldStudent.updatedAt is present, add it to the
+  //    WHERE clause so the update only lands if the row hasn't changed
+  //    since we loaded it. If 0 rows are returned, another write changed
+  //    the row in the gap — signal a conflict so the caller retries.
+  //    This closes the TOCTOU race: the check IS the save, not a separate
+  //    read-then-write.
   const studentFields: Record<string, unknown> = {
     current_week: newStudent.currentWeek,
     week_status: newStudent.weekStatus,
@@ -78,7 +84,22 @@ export async function persistStudentDiff(
   if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
   if (newStudent.csmId !== oldStudent.csmId) studentFields["csm_id"] = newStudent.csmId;
-  await supa.from("students").update(studentFields).eq("id", id);
+  // Atomic optimistic-concurrency check: when we have a previous
+  // updated_at, only apply the update if the row still matches it. If
+  // the row count is 0, the row changed since we loaded it — signal a
+  // conflict so the caller re-fetches and retries. This makes the check
+  // part of the save itself (no separate read-then-write race).
+  if (oldStudent.updatedAt) {
+    const { count } = await supa
+      .from("students")
+      .update(studentFields)
+      .eq("id", id)
+      .eq("updated_at", oldStudent.updatedAt)
+      .select({ count: "exact" });
+    if (count === 0) return { conflict: true };
+  } else {
+    await supa.from("students").update(studentFields).eq("id", id);
+  }
 
   // 2. Homework — upsert every week that changed.
   for (const week of Object.keys(newStudent.homework).map(Number)) {
@@ -184,6 +205,8 @@ export async function persistStudentDiff(
       .eq("student_id", id)
       .eq("status", "open");
   }
+
+  return { conflict: false };
 }
 
 /**

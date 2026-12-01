@@ -15,6 +15,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { OnboardingPayloadSchema } from "@/lib/onboarding";
+import { constantTimeEqual } from "@/lib/webhook.server";
 
 export const Route = createFileRoute("/api/onboard")({
   server: {
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/api/onboard")({
           );
         }
         const provided = request.headers.get("x-webhook-secret");
-        if (!provided || provided !== secret) {
+        if (!provided || !constantTimeEqual(provided, secret)) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },

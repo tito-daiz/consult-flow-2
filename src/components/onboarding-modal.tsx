@@ -66,7 +66,11 @@ export function OnboardingModal({
         goal: goal.trim(),
         coachId,
         csmId,
-        whatsappLink: whatsappLink.trim() || `https://wa.me/${publicConfig.whatsappBusinessNumber}`,
+        whatsappLink:
+          whatsappLink.trim() ||
+          (publicConfig.whatsappBusinessNumber
+            ? `https://wa.me/${publicConfig.whatsappBusinessNumber}`
+            : ""),
       });
       setDone(true);
     } catch (err) {

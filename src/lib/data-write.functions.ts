@@ -85,6 +85,8 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       if (isFromStudent) {
         const afterReply = mutateAutoMarkReplied(oldStudent);
         if (afterReply !== oldStudent) {
+          // Best-effort persist; if the row changed, the follow-up status
+          // will be re-derived on the next load. No retry needed here.
           await persistStudentDiff(context.supabase, oldStudent, afterReply);
         }
       }
@@ -137,23 +139,19 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     //      other's JSONB changes.
     let saved = false;
     for (let attempt = 0; attempt < 3; attempt++) {
-      if (oldStudent.updatedAt) {
-        const { data: curRow } = await context.supabase
-          .from("students")
-          .select("updated_at")
-          .eq("id", data.studentId)
-          .maybeSingle();
-        const curUpdatedAt = (curRow as { updated_at?: string } | null)?.updated_at;
-        if (curUpdatedAt && curUpdatedAt !== oldStudent.updatedAt) {
-          // Concurrent modification — re-fetch and re-apply the mutation.
-          const fresh = await fetchStudent(context.supabase, data.studentId);
-          if (!fresh) throw new Error("Student not found on retry");
-          oldStudent = fresh;
-          newStudent = applyMutation(fresh, data.mutation, data.params);
-          continue; // retry the version check
-        }
+      // The conflict check is now part of the save itself: persistStudentDiff
+      // adds the previous updated_at to the UPDATE WHERE clause and returns
+      // { conflict: true } when 0 rows matched (another write changed the
+      // row in the gap). Re-fetch + re-apply + retry.
+      const result = await persistStudentDiff(context.supabase, oldStudent, newStudent);
+      if (result.conflict) {
+        // Concurrent modification — re-fetch and re-apply the mutation.
+        const fresh = await fetchStudent(context.supabase, data.studentId);
+        if (!fresh) throw new Error("Student not found on retry");
+        oldStudent = fresh;
+        newStudent = applyMutation(fresh, data.mutation, data.params);
+        continue; // retry the save
       }
-      await persistStudentDiff(context.supabase, oldStudent, newStudent);
       saved = true;
       break;
     }
@@ -593,6 +591,9 @@ export const advanceStudentDateFn = createServerFn({ method: "POST" })
       weekStartedDate: newDate,
       lastActivityDate: new Date().toISOString(),
     };
-    await persistStudentDiff(context.supabase, student, updated);
+    const result2 = await persistStudentDiff(context.supabase, student, updated);
+    if (result2.conflict) {
+      throw new Error("Couldn't save — this student was just updated. Please try again.");
+    }
     return { weekStartedDate: newDate };
   });

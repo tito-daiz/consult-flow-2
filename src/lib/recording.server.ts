@@ -1,6 +1,7 @@
 // Server-only recording-ingest helpers. Imported by the /api/recording route
 // and never shipped to the client bundle.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { constantTimeEqual } from "./webhook.server";
 import type { SupaClient } from "./data.server";
 
 /** A recording-ready payload as posted by the ingest webhook. */
@@ -24,10 +25,7 @@ export function verifyRecordingSignature(
   if (!signature || !secret) return false;
   // Signature format: "sha256=<hex>"
   const computed = createHmac("sha256", secret).update(rawBody).digest("hex");
-  const a = Buffer.from(`sha256=${computed}`);
-  const b = Buffer.from(signature);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+  return constantTimeEqual(`sha256=${computed}`, signature);
 }
 
 /**

@@ -22,6 +22,11 @@ export async function trackEvent(
     return;
   }
   try {
+    // Fire-and-forget with a 5-second timeout. A slow or down CRM endpoint
+    // must never block or slow down the student-facing action that
+    // triggered the event. Abort after 5s, log the failure, and move on.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
     await fetch(trackingEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -33,7 +38,9 @@ export async function trackEvent(
         fields,
         timestamp: new Date().toISOString(),
       }),
+      signal: controller.signal,
     });
+    clearTimeout(timeout);
   } catch (err) {
     console.error(`[crm-bridge] track failed for "${eventKey}"`, err);
   }
