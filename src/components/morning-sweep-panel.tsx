@@ -16,9 +16,22 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { buildMorningSweep } from "@/lib/morning-sweep";
 import { cn } from "@/lib/utils";
+
+function StudentLink({ id, name }: { id: string; name: string }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      onClick={() => void navigate({ to: "/ops/student/$id", params: { id } })}
+      className="font-medium text-foreground transition-colors hover:text-primary hover:underline"
+    >
+      {name}
+    </button>
+  );
+}
 
 export function MorningSweepPanel({
   students,
@@ -103,7 +116,9 @@ export function MorningSweepPanel({
               <li key={q.id} className="flex items-center gap-3 py-2.5">
                 <PriorityDot priority={q.priority} />
                 <span className="flex-1 text-[14px] text-foreground">{q.reason}</span>
-                <span className="text-[12px] text-muted-foreground">{q.studentName}</span>
+                <span className="text-[12px] text-muted-foreground">
+                  <StudentLink id={q.studentId} name={q.studentName} />
+                </span>
               </li>
             ))}
           </ul>
@@ -124,7 +139,9 @@ export function MorningSweepPanel({
                 >
                   <PriorityDot priority={u.priority} />
                   <div className="flex-1">
-                    <div className="text-[14px] font-medium text-foreground">{u.studentName}</div>
+                    <div className="text-[14px] font-medium text-foreground">
+                      <StudentLink id={u.studentId} name={u.studentName} />
+                    </div>
                     <div className="text-[12px] text-muted-foreground">{u.reason}</div>
                   </div>
                 </li>
@@ -173,7 +190,7 @@ export function MorningSweepPanel({
                   <EscIcon type={e.type} />
                   <div className="flex-1">
                     <div className="text-[14px] font-medium text-foreground">
-                      {e.studentName}{" "}
+                      <StudentLink id={e.studentId} name={e.studentName} />{" "}
                       <span className="text-[12px] font-normal text-muted-foreground">
                         · {e.type}
                       </span>
