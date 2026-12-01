@@ -39,17 +39,19 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user, ready, login, resetPassword, updatePassword } = useAuth();
+  const { user, ready, login, signup, resetPassword, updatePassword } = useAuth();
   const navigate = useNavigate();
 
   const [recovery, setRecovery] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
+  const [signupOpen, setSignupOpen] = useState(false);
 
   useEffect(() => {
     setRecovery(isRecoveryMode());
@@ -61,6 +63,38 @@ function AuthPage() {
     if (user.role === "student" || user.role === "pending") void navigate({ to: "/portal" });
     else void navigate({ to: "/ops" });
   }, [user, ready, navigate, recovery]);
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    if (!name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords don't match.");
+      return;
+    }
+    setBusy(true);
+    const res = await signup(name.trim(), email, password);
+    setBusy(false);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    if (res.needsConfirm) {
+      setInfo("Check your email for a confirmation link to activate your account.");
+      return;
+    }
+    setInfo(
+      "Account created. If your access isn't set up yet, you'll see a pending screen — contact your program team.",
+    );
+  };
 
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,6 +244,119 @@ function AuthPage() {
               </button>
             </form>
           </div>
+        ) : signupOpen ? (
+          <div className="card-shadow rounded-[14px] border border-border bg-card p-6 sm:p-8">
+            <div className="section-label">Create your account</div>
+            <p className="mt-2 text-[15px] text-foreground">
+              New here? Create an account to get started.
+            </p>
+            <form onSubmit={handleSignUp} className="mt-6 space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="signup-name"
+                  className="mb-1.5 block text-[13px] font-medium text-foreground"
+                >
+                  Full name
+                </label>
+                <input
+                  id="signup-name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="signup-email"
+                  className="mb-1.5 block text-[13px] font-medium text-foreground"
+                >
+                  Email
+                </label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="signup-password"
+                  className="mb-1.5 block text-[13px] font-medium text-foreground"
+                >
+                  Password
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="signup-confirm"
+                  className="mb-1.5 block text-[13px] font-medium text-foreground"
+                >
+                  Confirm password
+                </label>
+                <input
+                  id="signup-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
+                  className="block w-full rounded-[6px] border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+                />
+              </div>
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+                >
+                  {error}
+                </p>
+              )}
+              {info && (
+                <p
+                  role="alert"
+                  className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--signal)" }}
+                  />
+                  <span>{info}</span>
+                </p>
+              )}
+              <button type="submit" disabled={busy} className="btn-primary w-full">
+                {busy ? "Creating…" : "Create account"}
+                <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSignupOpen(false);
+                  setError(null);
+                  setInfo(null);
+                }}
+                className="w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Back to sign in
+              </button>
+            </form>
+          </div>
         ) : (
           <div className="card-shadow rounded-[14px] border border-border bg-card p-6 sm:p-8">
             <div className="section-label">Sign in</div>
@@ -293,6 +440,18 @@ function AuthPage() {
                 <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
             </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSignupOpen(true);
+                setError(null);
+                setInfo(null);
+              }}
+              className="mt-4 w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              New here? Create an account
+            </button>
 
             <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
               <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
