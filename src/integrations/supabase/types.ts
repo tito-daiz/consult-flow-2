@@ -22,6 +22,7 @@ export type Database = {
           id: string
           text: string
         }
+        ComputedFields: never
         Insert: {
           active_until: string
           created_at?: string
@@ -52,6 +53,7 @@ export type Database = {
           target: string
           target_staff_id: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -106,6 +108,7 @@ export type Database = {
           student_id: string
           week: number | null
         }
+        ComputedFields: never
         Insert: {
           at?: string
           id?: string
@@ -157,6 +160,7 @@ export type Database = {
           week: number
           written: string | null
         }
+        ComputedFields: never
         Insert: {
           coach_feedback?: string | null
           feedback_at?: string | null
@@ -219,6 +223,7 @@ export type Database = {
           share_with_coach: boolean | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           at?: string
@@ -272,6 +277,7 @@ export type Database = {
           student_id: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           action_items?: string[] | null
           at?: string
@@ -328,6 +334,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           app_id?: string | null
           color?: string | null
@@ -364,6 +371,7 @@ export type Database = {
           student_id: string
           text: string
         }
+        ComputedFields: never
         Insert: {
           at?: string
           id?: string
@@ -457,6 +465,7 @@ export type Database = {
           weeks_completed: number | null
           whatsapp_link: string | null
         }
+        ComputedFields: never
         Insert: {
           additional_support?: Json | null
           approvals?: Json | null
@@ -613,6 +622,7 @@ export type Database = {
           student_id: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           note?: string | null
@@ -649,6 +659,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -669,6 +680,7 @@ export type Database = {
           text: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           at?: string
           id?: string
