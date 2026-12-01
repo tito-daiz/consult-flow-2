@@ -7,6 +7,14 @@ import type { Student } from "./types";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SupaClient = any;
 
+/** Throw if a Supabase call returned an error, so failed writes are never
+ *  silently treated as saved. */
+function ensureOk(res: { error?: { message?: string } | null }, label: string): void {
+  if (res?.error) {
+    throw new Error(`Save failed (${label}): ${res.error.message ?? "unknown database error"}`);
+  }
+}
+
 /**
  * Persist the difference between an old and new Student to the database.
  * Updates the students row (scalar + JSONB fields), upserts homework rows,
@@ -104,16 +112,37 @@ export async function persistStudentDiff(
   // the row count is 0, the row changed since we loaded it — signal a
   // conflict so the caller re-fetches and retries. This makes the check
   // part of the save itself (no separate read-then-write race).
+  //
+  //  Every write below is checked: if the database rejects it (permissions,
+  //  bad value, network), we throw so the caller and the UI know the save
+  //  failed, instead of showing a change that never reached the database.
+  const hasStudentFields = Object.keys(studentFields).length > 0;
   if (oldStudent.updatedAt) {
-    const { count } = await supa
-      .from("students")
-      .update(studentFields)
-      .eq("id", id)
-      .eq("updated_at", oldStudent.updatedAt)
-      .select({ count: "exact" });
-    if (count === 0) return { conflict: true };
-  } else {
-    await supa.from("students").update(studentFields).eq("id", id);
+    if (hasStudentFields) {
+      // .select("id") returns the updated rows; an empty array means the
+      // version check failed (another write changed the row) → conflict.
+      const res = await supa
+        .from("students")
+        .update(studentFields)
+        .eq("id", id)
+        .eq("updated_at", oldStudent.updatedAt)
+        .select("id");
+      ensureOk(res, "student update");
+      if (!res.data || res.data.length === 0) return { conflict: true };
+    } else {
+      // Nothing changed on the students row itself (e.g. only homework or a
+      // new session note). Still confirm the row hasn't moved since we
+      // loaded it, so child-table writes are based on current data.
+      const res = await supa
+        .from("students")
+        .select("id")
+        .eq("id", id)
+        .eq("updated_at", oldStudent.updatedAt);
+      ensureOk(res, "student version check");
+      if (!res.data || res.data.length === 0) return { conflict: true };
+    }
+  } else if (hasStudentFields) {
+    ensureOk(await supa.from("students").update(studentFields).eq("id", id), "student update");
   }
 
   // 2. Homework — upsert every week that changed.
@@ -122,7 +151,7 @@ export async function persistStudentDiff(
     if (!hw) continue;
     const oldHw = oldStudent.homework[week];
     if (oldHw && JSON.stringify(oldHw) === JSON.stringify(hw)) continue;
-    await supa.from("homework").upsert(
+    const hwRes = await supa.from("homework").upsert(
       {
         student_id: id,
         week,
@@ -143,82 +172,101 @@ export async function persistStudentDiff(
       },
       { onConflict: "student_id,week" },
     );
+    ensureOk(hwRes, `homework week ${week}`);
   }
 
   // 3. Session notes — insert any new ones (compare by id).
   const oldNoteIds = new Set(oldStudent.sessionNotes.map((n) => n.id));
   for (const note of newStudent.sessionNotes) {
     if (oldNoteIds.has(note.id)) continue;
-    await supa.from("session_notes").insert({
-      student_id: id,
-      coach_id: note.coachId || null,
-      week: note.week,
-      outcome: note.outcome,
-      progress: note.progress,
-      notes: note.notes,
-      shared_summary: note.sharedSummary ?? null,
-      action_items: note.actionItems ?? null,
-      recording_url: note.recordingUrl ?? null,
-      at: note.at,
-    });
+    ensureOk(
+      await supa.from("session_notes").insert({
+        student_id: id,
+        coach_id: note.coachId || null,
+        week: note.week,
+        outcome: note.outcome,
+        progress: note.progress,
+        notes: note.notes,
+        shared_summary: note.sharedSummary ?? null,
+        action_items: note.actionItems ?? null,
+        recording_url: note.recordingUrl ?? null,
+        at: note.at,
+      }),
+      "session note",
+    );
   }
 
   // 4. Interventions — insert any new ones.
   const oldIntIds = new Set(oldStudent.interventions.map((i) => i.id));
   for (const intv of newStudent.interventions) {
     if (oldIntIds.has(intv.id)) continue;
-    await supa.from("interventions").insert({
-      student_id: id,
-      csm_id: intv.csmId || null,
-      reason: intv.reason,
-      action: intv.action,
-      outcome: intv.outcome,
-      follow_up_date: intv.followUpDate ?? null,
-      share_with_coach: intv.shareWithCoach ?? false,
-      at: intv.at,
-    });
+    ensureOk(
+      await supa.from("interventions").insert({
+        student_id: id,
+        csm_id: intv.csmId || null,
+        reason: intv.reason,
+        action: intv.action,
+        outcome: intv.outcome,
+        follow_up_date: intv.followUpDate ?? null,
+        share_with_coach: intv.shareWithCoach ?? false,
+        at: intv.at,
+      }),
+      "intervention",
+    );
   }
 
   // 5. Feedback ratings — insert any new ones (compare by at timestamp).
   const oldRatingAts = new Set(oldStudent.feedbackRatings.map((r) => r.at));
   for (const r of newStudent.feedbackRatings) {
     if (oldRatingAts.has(r.at)) continue;
-    await supa.from("feedback_ratings").insert({
-      student_id: id,
-      week: r.week ?? null,
-      rating: r.rating,
-      source: r.source,
-      metric1: r.metric1 ?? null,
-      metric2: r.metric2 ?? null,
-      at: r.at,
-    });
+    ensureOk(
+      await supa.from("feedback_ratings").insert({
+        student_id: id,
+        week: r.week ?? null,
+        rating: r.rating,
+        source: r.source,
+        metric1: r.metric1 ?? null,
+        metric2: r.metric2 ?? null,
+        at: r.at,
+      }),
+      "feedback rating",
+    );
   }
 
   // 6. Wins — insert any new ones.
   const oldWinIds = new Set((oldStudent.wins ?? []).map((w) => w.id));
   for (const w of newStudent.wins ?? []) {
     if (oldWinIds.has(w.id)) continue;
-    await supa.from("wins").insert({ student_id: id, week: w.week, text: w.text, at: w.at });
+    ensureOk(
+      await supa.from("wins").insert({ student_id: id, week: w.week, text: w.text, at: w.at }),
+      "win",
+    );
   }
 
   // 7. Time request — insert if new, resolve if it gained resolvedAt.
   const oldTr = oldStudent.timeRequest;
   const newTr = newStudent.timeRequest;
   if (newTr && !oldTr) {
-    await supa.from("time_requests").insert({
-      student_id: id,
-      week: newTr.week,
-      preferred_times: newTr.preferredTimes,
-      note: newTr.note,
-      status: "open",
-      requested_at: newTr.requestedAt,
-    });
+    ensureOk(
+      await supa.from("time_requests").insert({
+        student_id: id,
+        week: newTr.week,
+        preferred_times: newTr.preferredTimes,
+        note: newTr.note,
+        status: "open",
+        requested_at: newTr.requestedAt,
+      }),
+      "time request",
+    );
   } else if (newTr && oldTr && !oldTr.resolvedAt && newTr.resolvedAt) {
-    await supa
-      .from("time_requests")
-      .update({ status: "resolved", resolved_at: newTr.resolvedAt })
-      .eq("student_id", id)
-      .eq("status", "open");
+    ensureOk(
+      await supa
+        .from("time_requests")
+        .update({ status: "resolved", resolved_at: newTr.resolvedAt })
+        .eq("student_id", id)
+        .eq("status", "open"),
+      "time request resolve",
+    );
   }
 
   return { conflict: false };

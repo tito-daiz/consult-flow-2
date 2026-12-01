@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   getMyStudent,
   getMyStaff,
@@ -382,7 +383,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Run a mutation against the real DB, then invalidate so reads refresh.
   const runMutation = useCallback(
     async (studentId: string, mutation: string, params: Record<string, unknown>) => {
-      await mutate({ data: { studentId, mutation, params } });
+      try {
+        await mutate({ data: { studentId, mutation, params } });
+      } catch (err) {
+        // Never fail silently: tell the user the change was NOT saved, then
+        // refresh so the screen shows what's really in the database.
+        const msg = err instanceof Error ? err.message : String(err);
+        toast.error("Your change was not saved", { description: msg });
+        invalidateAll();
+        throw err;
+      }
       invalidateAll();
     },
     [mutate, invalidateAll],

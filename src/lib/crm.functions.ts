@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { serverConfig } from "./config";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { loadCallerIdentity } from "./authz.server";
 
 const CrmEventSchema = z.object({
   eventKey: z.string().min(1),
@@ -11,8 +13,17 @@ const CrmEventSchema = z.object({
 });
 
 export const trackCrmEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator((data) => CrmEventSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    // This fires CRM workflows (email/WhatsApp sends) to any contact, so it
+    // is restricted to signed-in leadership/heads. Students and the public
+    // can never trigger it. (Server code should use trackEvent in
+    // crm.server.ts directly instead of this client-callable function.)
+    const caller = await loadCallerIdentity(context.supabase, context.userId);
+    if (!caller.isLeadership && !caller.isHead) {
+      throw new Error("Forbidden: CRM events are leadership-only.");
+    }
     // Read config inside the handler — env is injected at call time.
     const { locationId, trackingId, trackingEndpoint } = serverConfig();
     try {

@@ -96,7 +96,13 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         if (afterReply !== oldStudent) {
           // Best-effort persist; if the row changed, the follow-up status
           // will be re-derived on the next load. No retry needed here.
-          await persistStudentDiff(context.supabase, oldStudent, afterReply);
+          // The message itself is already saved, so a failure here must not
+          // fail the send (the user would retry and post a duplicate). Log it.
+          try {
+            await persistStudentDiff(context.supabase, oldStudent, afterReply);
+          } catch (err) {
+            console.error("[sendMessage] auto-mark-replied save failed", err);
+          }
         }
       }
 
@@ -106,10 +112,14 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       // conflict (another write already changed the row; the next load will
       // re-derive the correct state).
       const nowIso = new Date().toISOString();
-      await persistStudentDiff(context.supabase, oldStudent, {
-        ...newStudent,
-        lastActivityDate: nowIso,
-      });
+      try {
+        await persistStudentDiff(context.supabase, oldStudent, {
+          ...newStudent,
+          lastActivityDate: nowIso,
+        });
+      } catch (err) {
+        console.error("[sendMessage] last_activity_date save failed", err);
+      }
 
       return newStudent as Student;
     }
@@ -302,13 +312,18 @@ export const clearAnnouncementsFn = createServerFn({ method: "POST" })
 // ---------- Onboarding (webhook + manual) ----------
 
 export const onboardFromGhlFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator(OnboardingPayloadSchema)
-  .handler(async ({ data: payload }) => {
-    // This is a CRM webhook entry point. It is NOT authenticated by a user
-    // session (requireSupabaseAuth) — the CRM fires it server-to-server.
-    // Authenticate with a shared secret header checked server-side instead.
-    // The raw HTTP route at /api/onboard does the secret check; this server
-    // function is the internal call path and is restricted to leadership.
+  .handler(async ({ context, data: payload }) => {
+    // Internal call path used by the ops Automation test panel. The real CRM
+    // webhook goes through /api/onboard (shared-secret check) and calls
+    // runOnboardFromGhl directly — it never uses this function.
+    // This function creates real accounts with admin privileges, so it MUST
+    // require a signed-in leadership/head user, verified from the database.
+    const id = await loadCallerIdentity(context.supabase, context.userId);
+    if (!id.isLeadership && !id.isHead) {
+      throw new Error("Forbidden: onboarding is leadership-only.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { runOnboardFromGhl } = await import("./onboarding.server");
     return runOnboardFromGhl(supabaseAdmin, payload);
