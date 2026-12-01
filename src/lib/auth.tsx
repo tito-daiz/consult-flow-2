@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveAuthUserFn } from "./auth.functions";
 
 export type AuthRole =
-  "student" | "coach" | "head_coach" | "csm" | "head_csm" | "va" | "leadership";
+  "student" | "coach" | "head_coach" | "csm" | "head_csm" | "va" | "leadership" | "pending";
 
 export interface AuthUser {
   id: string;

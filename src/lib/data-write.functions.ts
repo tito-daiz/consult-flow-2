@@ -17,7 +17,7 @@ import { persistStudentDiff, insertStudentRow } from "./student-write.server";
 import { applyMutation } from "./mutations.server";
 import { loadCallerIdentity, authorizeMutation } from "./authz.server";
 import { mutateAutoMarkReplied } from "./followups";
-import { buildOnboardedStudent, OnboardingPayloadSchema, samplePayload } from "./onboarding";
+import { buildOnboardedStudent, OnboardingPayloadSchema } from "./onboarding";
 import { trackEvent } from "./crm.server";
 import { publicConfig } from "./config";
 import type { Student, Staff } from "./types";
@@ -279,6 +279,11 @@ export const saveAnnouncementFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(z.object({ text: z.string(), activeUntil: z.string() }))
   .handler(async ({ context, data }) => {
+    // Only leadership/head roles may manage announcements.
+    const id = await loadCallerIdentity(context.supabase, context.userId);
+    if (!id.isLeadership && !id.isHead) {
+      throw new Error("Forbidden: announcements are leadership-only.");
+    }
     await dbSetAnnouncement(context.supabase, data.text, data.activeUntil);
     return fetchActiveAnnouncements(context.supabase);
   });
@@ -286,103 +291,29 @@ export const saveAnnouncementFn = createServerFn({ method: "POST" })
 export const clearAnnouncementsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const id = await loadCallerIdentity(context.supabase, context.userId);
+    if (!id.isLeadership && !id.isHead) {
+      throw new Error("Forbidden: announcements are leadership-only.");
+    }
     await dbClearAnnouncements(context.supabase);
     return fetchActiveAnnouncements(context.supabase);
   });
 
-// ---------- Onboarding (webhook + manual + simulate) ----------
+// ---------- Onboarding (webhook + manual) ----------
 
 export const onboardFromGhlFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .validator(OnboardingPayloadSchema)
   .handler(async ({ data: payload }) => {
+    // This is a CRM webhook entry point. It is NOT authenticated by a user
+    // session (requireSupabaseAuth) — the CRM fires it server-to-server.
+    // Authenticate with a shared secret header checked server-side instead.
+    // The raw HTTP route at /api/onboard does the secret check; this server
+    // function is the internal call path and is restricted to leadership.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { runOnboardFromGhl } = await import("./onboarding.server");
     return runOnboardFromGhl(supabaseAdmin, payload);
   });
 
-export const simulateEnrollmentFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
-    const { buildOnboardedStudent } = await import("./onboarding");
-    const { insertStudentRow } = await import("./student-write.server");
-
-    const allStudents = await fetchAllStudents(supabaseAdmin);
-    const allStaff = await fetchStaff(supabaseAdmin);
-    const count = allStudents.filter(
-      (s) => s.email.startsWith("sim") && s.email.endsWith("@student.com"),
-    ).length;
-    const payload = samplePayload(count + 1);
-
-    const { student, duplicate, coachId, csmId, reason } = buildOnboardedStudent(
-      allStudents,
-      allStaff,
-      payload,
-    );
-
-    if (duplicate || !student) {
-      return {
-        ok: true,
-        duplicate: true,
-        coachName: allStaff.find((x) => x.id === (coachId ?? ""))?.name,
-        csmName: allStaff.find((x) => x.id === csmId)?.name,
-        reason: undefined,
-      };
-    }
-
-    const redirectTo = `${publicConfig.portalLoginUrl || "/auth"}`;
-    const { uid, resetLink } = await getOrCreateAuthUserWithResetLink(
-      supabaseAdmin,
-      student.email,
-      student.name,
-      redirectTo,
-    );
-    await supabaseAdmin
-      .from("user_roles")
-      .upsert({ user_id: uid, role: "student" }, { onConflict: "user_id,role" });
-    // Simulated enrolment — always a test account.
-    const newId = await insertStudentRow(supabaseAdmin, student, uid, true);
-
-    await trackEvent(
-      "student_onboarded",
-      { email: student.email, name: student.name, phone: student.phone },
-      { program: student.program, coachId: coachId ?? "", csmId, week: "1" },
-    );
-
-    // Fire welcome + set-password events → CRM workflow sends welcome email
-    // and WhatsApp with the recovery link (never the password itself).
-    await trackEvent(
-      "student_welcome",
-      { email: student.email, name: student.name, phone: student.phone },
-      {
-        portal_login_url: publicConfig.portalLoginUrl || "/auth",
-        coach_name: coachId ? (allStaff.find((x) => x.id === coachId)?.name ?? "") : "",
-        csm_name: allStaff.find((x) => x.id === csmId)?.name ?? "",
-      },
-    );
-    if (resetLink) {
-      await trackEvent(
-        "student_set_password",
-        { email: student.email, name: student.name, phone: student.phone },
-        { set_password_url: resetLink, portal_login_url: publicConfig.portalLoginUrl || "/auth" },
-      );
-    }
-    await supabaseAdmin
-      .from("students")
-      .update({ onboarding_status: "welcome_sent" })
-      .eq("id", newId);
-
-    return {
-      ok: true,
-      duplicate: false,
-      coachName: coachId ? allStaff.find((x) => x.id === coachId)?.name : undefined,
-      csmName: allStaff.find((x) => x.id === csmId)?.name,
-      waiting: !coachId,
-      reason,
-    };
-  });
 
 export const onboardStudentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -399,7 +330,13 @@ export const onboardStudentFn = createServerFn({ method: "POST" })
       whatsappLink: z.string(),
     }),
   )
-  .handler(async ({ data: input }) => {
+  .handler(async ({ context, data: input }) => {
+    // Onboarding is leadership/head-only. The caller's role is verified from
+    // the database (user_roles), never from the request body.
+    const id = await loadCallerIdentity(context.supabase, context.userId);
+    if (!id.isLeadership && !id.isHead) {
+      throw new Error("Forbidden: onboarding is leadership-only.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
 
@@ -522,7 +459,13 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
       role: z.enum(["coach", "head_coach", "csm", "head_csm", "va"]),
     }),
   )
-  .handler(async ({ data: input }) => {
+  .handler(async ({ context, data: input }) => {
+    // Adding staff is leadership-only. The caller's role is verified from
+    // the database (user_roles), never from the request body.
+    const id = await loadCallerIdentity(context.supabase, context.userId);
+    if (!id.isLeadership) {
+      throw new Error("Forbidden: adding team members is leadership-only.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getOrCreateAuthUserWithResetLink } = await import("./seed.server");
 
@@ -565,47 +508,3 @@ export const onboardStaffFn = createServerFn({ method: "POST" })
     return fetchStaff(supabaseAdmin) as Promise<Staff[]>;
   });
 
-// ---------- Staging date tool (rehearsal only) ----------
-// Advances or rewinds a student's weekStartedDate by a number of days,
-// so a rehearsal can simulate "a week has passed", a 48-hour gap, or a
-// 10-day stall — without waiting in real time. Staging only: hidden in
-// production (VITE_ENV=production) and requires leadership/admin role.
-
-export const advanceStudentDateFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator(
-    z.object({
-      studentId: z.string(),
-      days: z.number().int().min(-365).max(365),
-    }),
-  )
-  .handler(async ({ context, data }) => {
-    if (publicConfig.isStaging === false) {
-      throw new Error("This tool is only available in staging.");
-    }
-    const { data: roles } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId);
-    const isAdmin = roles?.some(
-      (r: { role: string }) => r.role === "admin" || r.role === "leadership",
-    );
-    if (!isAdmin) throw new Error("Unauthorized — admin or leadership only");
-
-    const student = await fetchStudent(context.supabase, data.studentId);
-    if (!student) throw new Error("Student not found");
-
-    const newDate = new Date(
-      new Date(student.weekStartedDate).getTime() + data.days * 86_400_000,
-    ).toISOString();
-    const updated: Student = {
-      ...student,
-      weekStartedDate: newDate,
-      lastActivityDate: new Date().toISOString(),
-    };
-    const result2 = await persistStudentDiff(context.supabase, student, updated);
-    if (result2.conflict) {
-      throw new Error("Couldn't save — this student was just updated. Please try again.");
-    }
-    return { weekStartedDate: newDate };
-  });

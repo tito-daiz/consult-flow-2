@@ -48,7 +48,7 @@ function PortalIndex() {
   }
 
   // Staff signed in here by mistake → send to ops.
-  if (user.role !== "student") {
+  if (user.role !== "student" && user.role !== "pending") {
     void navigate({ to: "/ops" });
     return null;
   }

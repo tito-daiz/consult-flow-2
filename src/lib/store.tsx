@@ -16,7 +16,6 @@ import {
   clearAnnouncementsFn,
   onboardStudentFn,
   onboardFromGhlFn,
-  simulateEnrollmentFn,
   onboardStaffFn,
 } from "./data-write.functions";
 import type {
@@ -207,7 +206,6 @@ interface StoreCtx {
     whatsappLink: string;
   }) => Promise<void>;
   onboardFromGhl: (payload: OnboardingPayload) => Promise<OnboardingResult>;
-  simulateEnrollment: () => Promise<OnboardingResult>;
   reassignStaff: (studentId: string, role: "coach" | "csm", staffId: string) => Promise<void>;
   setOnboardingStatus: (studentId: string, status: OnboardingStatus) => Promise<void>;
   onboardStaff: (input: {
@@ -633,7 +631,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // ---------- Onboarding ----------
   const onboardStudentSrv = useServerFn(onboardStudentFn);
   const onboardFromGhlSrv = useServerFn(onboardFromGhlFn);
-  const simulateEnrollmentSrv = useServerFn(simulateEnrollmentFn);
   const onboardStaffSrv = useServerFn(onboardStaffFn);
 
   const onboardStudent: StoreCtx["onboardStudent"] = async (input) => {
@@ -643,12 +640,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const onboardFromGhl: StoreCtx["onboardFromGhl"] = async (payload) => {
     const res = await onboardFromGhlSrv({ data: payload });
-    invalidateAll();
-    return res;
-  };
-
-  const simulateEnrollment: StoreCtx["simulateEnrollment"] = async () => {
-    const res = await simulateEnrollmentSrv({ data: undefined });
     invalidateAll();
     return res;
   };
@@ -746,7 +737,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         addWin,
         onboardStudent,
         onboardFromGhl,
-        simulateEnrollment,
         reassignStaff,
         setOnboardingStatus,
         onboardStaff,

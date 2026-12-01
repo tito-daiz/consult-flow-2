@@ -58,7 +58,7 @@ function AuthPage() {
   useEffect(() => {
     if (!ready || !user) return;
     if (recovery) return; // don't redirect while setting a password
-    if (user.role === "student") void navigate({ to: "/portal" });
+    if (user.role === "student" || user.role === "pending") void navigate({ to: "/portal" });
     else void navigate({ to: "/ops" });
   }, [user, ready, navigate, recovery]);
 

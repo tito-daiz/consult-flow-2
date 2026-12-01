@@ -32,7 +32,10 @@ function mapRole(r: string): AuthRole {
     r === "leadership"
   )
     return r as AuthRole;
-  return "student";
+  // Unknown / no row in user_roles: never default to student. Returns a
+  // sentinel that the auth redirect treats as "pending" → account-pending
+  // screen. Only onboarding/invite creates students.
+  return "pending" as AuthRole;
 }
 
 // Priority: leadership > head_csm > head_coach > csm > coach > va > student.
@@ -45,6 +48,7 @@ const rolePriority: Record<string, number> = {
   coach: 5,
   va: 6,
   student: 7,
+  pending: 8,
 };
 
 /** Resolve the signed-in user's role + record ids from the verified session.
@@ -57,7 +61,9 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
 
     // Load all roles for this user from user_roles (RLS lets a user read their
     // own roles).
-    let role: AuthRole = "student";
+    // No row in user_roles → pending (never default to student). Students
+    // are created only by onboarding/invite, which inserts user_roles.
+    let role: AuthRole = "pending";
     let allRoles: AuthRole[] = [];
     try {
       const { data: roles } = await supabase
