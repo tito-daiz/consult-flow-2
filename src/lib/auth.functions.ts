@@ -6,7 +6,6 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabase } from "@/integrations/supabase/client";
 import type { AuthRole } from "./auth";
 
 export interface ResolvedAuthUser {
@@ -58,6 +57,10 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const userId = context.userId;
+    // Use the session-scoped client (RLS-enforced as the caller) — NOT the
+    // browser client, which has no auth context on the server and would be
+    // blocked by RLS from reading user_roles/staff/students.
+    const db = context.supabase;
 
     // Load all roles for this user from user_roles (RLS lets a user read their
     // own roles).
@@ -66,10 +69,7 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
     let role: AuthRole = "pending";
     let allRoles: AuthRole[] = [];
     try {
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId);
+      const { data: roles } = await db.from("user_roles").select("role").eq("user_id", userId);
       if (roles && roles.length > 0) {
         const mapped = roles
           .map((r) => mapRole(r.role as string))
@@ -83,7 +83,7 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
         }
       }
     } catch {
-      // fall back to student
+      // fall back to pending
     }
 
     // Resolve the student record id from the database by user_id.
@@ -91,7 +91,7 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
     let studentEmail = "";
     let studentName = "Student";
     try {
-      const { data: studentRow } = await supabase
+      const { data: studentRow } = await db
         .from("students")
         .select("id, email, name")
         .eq("user_id", userId)
@@ -110,7 +110,7 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
     let staffName = "";
     let staffEmail = "";
     try {
-      const { data: staffRow } = await supabase
+      const { data: staffRow } = await db
         .from("staff")
         .select("id, email, name")
         .eq("user_id", userId)
@@ -124,7 +124,7 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
       // not staff
     }
 
-    const email = studentEmail || staffEmail || "";
+    const email = (staffEmail || studentEmail || context.claims?.email) ?? "";
     const name = staffName || studentName || email.split("@")[0] || "User";
 
     return {
