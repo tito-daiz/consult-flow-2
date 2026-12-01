@@ -8,7 +8,10 @@ export const PROGRAM_NAME = "Khallek Msaytar";
  *  program, which is 12 weeks). */
 export const TOTAL_WEEKS = 12;
 
-const YT = "https://www.youtube.com/embed/M7lc1UVf-VE";
+// Placeholder lesson video — set to "" so the week page shows "Video coming
+// soon" instead of embedding a dead YouTube placeholder. Replace with real
+// lesson video URLs per week before go-live.
+const YT = "";
 
 /** The official weekly program PDFs (stored in cloud storage). */
 const WEEK_PDFS: string[] = [
@@ -57,8 +60,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Write your new headline (up to 220 characters) using the formula: role + vertical specialization + a measurable signal. Choose a photo that meets the five criteria, design a cover that carries your value statement, and update your location.",
     },
     materials: [
-      { label: "Headline Formula Worksheet", url: "#" },
-      { label: "Photo Criteria Checklist", url: "#" },
+      { label: "Headline Formula Worksheet", url: "" },
+      { label: "Photo Criteria Checklist", url: "" },
     ],
     homeworkPrompt:
       "Submit your front trio: a new headline (max 220 characters), a photo meeting the five criteria, a cover with your value statement, and an updated location.",
@@ -78,8 +81,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Write your About section (up to 2,000 characters) in Hook · Story · Results · CTA format. Rewrite every role in STAR with numerical results. Organize 11 skills (3×3×3×2), request 3 recommendations, and add 2 accredited certifications.",
     },
     materials: [
-      { label: "About Section Template", url: "#" },
-      { label: "STAR Experience Guide", url: "#" },
+      { label: "About Section Template", url: "" },
+      { label: "STAR Experience Guide", url: "" },
     ],
     homeworkPrompt:
       "Submit your new About section (max 2,000 characters), every role rewritten in STAR with numbers, 11 skills, 3 recommendations requested, and 2 accredited certifications.",
@@ -99,8 +102,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Build a two-page CV in one font. Condense your summary from your About section, write every experience line in STAR, and save it as a PDF named FirstName_LastName_Role_CV.pdf.",
     },
     materials: [
-      { label: "CV Template (ATS-safe)", url: "#" },
-      { label: "45-Second Test Checklist", url: "#" },
+      { label: "CV Template (ATS-safe)", url: "" },
+      { label: "45-Second Test Checklist", url: "" },
     ],
     homeworkPrompt:
       "Submit your two-page CV: one font, condensed summary from your About section, STAR experience, saved as FirstName_LastName_Role_CV.pdf.",
@@ -120,8 +123,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Build your ranked list: 5 Stretch + 5 Target + 5 Safe companies. For each, note why you chose it, what you offer it, and a recruiter's name. Then blacklist 3–5 toxic companies you will not apply to.",
     },
     materials: [
-      { label: "Company Map Template (5/5/5)", url: "#" },
-      { label: "Market Layers Guide", url: "#" },
+      { label: "Company Map Template (5/5/5)", url: "" },
+      { label: "Market Layers Guide", url: "" },
     ],
     homeworkPrompt:
       "Submit your list of 15 companies (5 Stretch / 5 Target / 5 Safe), a blacklist of 3–5 companies, and a recruiter's name for each.",
@@ -141,8 +144,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Draft 20 messages: 10 to recruiters, 5 to hiring managers, 5 to former colleagues. Zero CVs in the first message. Build a follow-up table so no conversation goes cold.",
     },
     materials: [
-      { label: "Outreach Message Scripts", url: "#" },
-      { label: "Follow-Up Table", url: "#" },
+      { label: "Outreach Message Scripts", url: "" },
+      { label: "Follow-Up Table", url: "" },
     ],
     homeworkPrompt:
       "Submit 20 outreach messages (10 recruiters / 5 hiring managers / 5 alumni) plus your follow-up table — with zero CVs in the first message.",
@@ -162,8 +165,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Build a classified network inventory (strong / medium / superficial). Reopen 10 conversations, then ask clearly for 3 internal introductions — with a ready introduction message for each.",
     },
     materials: [
-      { label: "Network Inventory Template", url: "#" },
-      { label: "Introduction Message Scripts", url: "#" },
+      { label: "Network Inventory Template", url: "" },
+      { label: "Introduction Message Scripts", url: "" },
     ],
     homeworkPrompt:
       "Submit your classified network inventory, 10 reopened conversations, and 3 internal introductions requested — each with a ready introduction message.",
@@ -183,8 +186,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Write your positioning sentence. Publish 3 posts this week using the 4 post types. Book 2 of 3 conferences you'll attend, and commit to a rhythm of one post every 14 days.",
     },
     materials: [
-      { label: "Positioning Worksheet", url: "#" },
-      { label: "4 Post Types Guide", url: "#" },
+      { label: "Positioning Worksheet", url: "" },
+      { label: "4 Post Types Guide", url: "" },
     ],
     homeworkPrompt:
       "Submit your positioning sentence, 3 posts published this week, your 3-conference plan (2 tickets booked), and your one-post-every-14-days rhythm.",
@@ -204,8 +207,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: 'Write 5 STAR answers and record 3 voice recordings of each. Prepare a "Why this company" sheet and the 3 questions you\'ll ask at the end of any interview.',
     },
     materials: [
-      { label: "STAR Answer Builder", url: "#" },
-      { label: "10 Classic Questions", url: "#" },
+      { label: "STAR Answer Builder", url: "" },
+      { label: "10 Classic Questions", url: "" },
     ],
     homeworkPrompt:
       'Submit 5 written STAR answers, 3 voice recordings of each, your "Why this company" sheet, and the 3 questions you\'ll ask.',
@@ -225,8 +228,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Book your mock interview with your coach. After the 45-minute session and 6-dimension evaluation, identify your 3 weaknesses and write a fix plan before any real interview.",
     },
     materials: [
-      { label: "Mock Interview Booking", url: "#" },
-      { label: "6-Dimension Evaluation Sheet", url: "#" },
+      { label: "Mock Interview Booking", url: "" },
+      { label: "6-Dimension Evaluation Sheet", url: "" },
     ],
     homeworkPrompt:
       "Complete your mock interview, then submit the 6-dimension evaluation sheet, your 3 weaknesses, and a written fix plan.",
@@ -246,8 +249,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Write your negotiation document: your current salary in detail, the market salary, your golden number, and 5 scenarios for responding to offers. Remember the 25% rule for government entities.",
     },
     materials: [
-      { label: "Negotiation Document Template", url: "#" },
-      { label: "Salary Grid (Max/Mid/Min)", url: "#" },
+      { label: "Negotiation Document Template", url: "" },
+      { label: "Salary Grid (Max/Mid/Min)", url: "" },
     ],
     homeworkPrompt:
       "Submit your negotiation document: current salary in detail, market salary, your golden number, and 5 scenarios for responding to offers.",
@@ -267,8 +270,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: 'Complete the 8-dimension table. Prepare 20 questions to ask when any offer arrives, and draft 3 replies: accept, smart decline, and further negotiation. Always answer: "Thank you — I\'ll get back to you in detail within 24 hours."',
     },
     materials: [
-      { label: "8-Dimension Offer Table", url: "#" },
-      { label: "20 Offer Questions", url: "#" },
+      { label: "8-Dimension Offer Table", url: "" },
+      { label: "20 Offer Questions", url: "" },
     ],
     homeworkPrompt:
       "Submit your completed 8-dimension table, 20 questions for when an offer arrives, and 3 reply drafts (accept / smart decline / further negotiation).",
@@ -288,8 +291,8 @@ const RAW_WEEKS: Omit<WeekContent, "week">[] = [
       body: "Three moves: (1) A clean exit — written resignation, 30 days' notice, an orderly handover. (2) A smart entry — your first 30 days: observe, ask, listen; don't propose changes in week one. (3) Building impact — days 31–60, a short visible project; days 61–90, a results presentation, two proposed projects, and a 90-day report.",
     },
     materials: [
-      { label: "Handover Document Template", url: "#" },
-      { label: "30/60/90 Plan Template", url: "#" },
+      { label: "Handover Document Template", url: "" },
+      { label: "30/60/90 Plan Template", url: "" },
     ],
     homeworkPrompt:
       "Submit your handover document, your written 30/60/90 plan, and your two-year map (expected promotion, target roles, competencies you'll build).",

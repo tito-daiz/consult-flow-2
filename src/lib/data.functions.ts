@@ -36,6 +36,17 @@ export const getMyStaff = createServerFn({ method: "GET" })
 export const getAllStaff = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Students see only their own assigned coach + CSM (by name), not the
+    // full staff list. Staff/leadership see everyone.
+    const { loadCallerIdentity } = await import("./authz.server");
+    const identity = await loadCallerIdentity(context.supabase, context.userId);
+    if (!identity.staffId && !identity.isLeadership && !identity.isHead) {
+      // Student — return only their assigned coach + CSM (if any).
+      const student = await fetchStudentByUserId(context.supabase, context.userId);
+      if (!student) return [] as Staff[];
+      const all = await fetchStaff(context.supabase);
+      return all.filter((s) => s.id === student.coachId || s.id === student.csmId) as Staff[];
+    }
     return fetchStaff(context.supabase) as Promise<Staff[]>;
   });
 
@@ -64,6 +75,13 @@ export const getCsmRoster = createServerFn({ method: "GET" })
 export const getAllStudents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Only staff (coach/csm/head/leadership) may call this. Students are
+    // never given the full student list — they see only their own record.
+    const { loadCallerIdentity } = await import("./authz.server");
+    const identity = await loadCallerIdentity(context.supabase, context.userId);
+    if (!identity.staffId && !identity.isLeadership && !identity.isHead) {
+      return [] as Student[];
+    }
     return fetchAllRosterStudents(context.supabase) as Promise<Student[]>;
   });
 

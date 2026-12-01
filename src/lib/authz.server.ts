@@ -102,9 +102,7 @@ export async function loadCallerIdentity(
   const staffId = (staffRow.data as { id?: string } | null)?.id ?? undefined;
   const staffRole = (staffRow.data as { role?: string } | null)?.role ?? undefined;
   const myStudentId = (myStudentRow.data as { id?: string } | null)?.id ?? undefined;
-  const userRoles = ((rolesRows.data as { role: string }[] | null) ?? []).map(
-    (r) => r.role,
-  );
+  const userRoles = ((rolesRows.data as { role: string }[] | null) ?? []).map((r) => r.role);
   const isLeadership =
     userRoles.includes("admin") ||
     userRoles.includes("leadership") ||

@@ -47,10 +47,7 @@ export async function fetchRosterForCsm(supa: SupaClient, csmStaffId: string): P
 
 /** Fetch every student (admin/leadership), always excluding demo/test students. */
 export async function fetchAllRosterStudents(supa: SupaClient): Promise<Student[]> {
-  const { data, error } = await supa
-    .from("students")
-    .select("id,is_test")
-    .neq("is_test", true);
+  const { data, error } = await supa.from("students").select("id,is_test").neq("is_test", true);
   if (error || !data) return [];
   return assembleRoster(supa, data as IdRow[]);
 }

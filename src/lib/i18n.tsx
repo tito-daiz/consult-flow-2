@@ -120,6 +120,8 @@ const STRINGS: Record<string, Record<Lang, string>> = {
   "week.backToProgram": { en: "Back to program", ar: "العودة للبرنامج" },
   "week.lessonLabel": { en: "LESSON", ar: "الدرس" },
   "week.materialsLabel": { en: "MATERIALS", ar: "المواد" },
+  "week.videoComingSoon": { en: "Video coming soon", ar: "الفيديو قادم قريباً" },
+  "week.comingSoon": { en: "Coming soon", ar: "قريباً" },
   "week.bookCallLabel": { en: "BOOK YOUR COACHING CALL", ar: "احجز جلسة التدريب" },
   "week.bookWithCoach": {
     en: "Book this week's coaching call with",

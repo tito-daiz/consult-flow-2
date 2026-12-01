@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Compass, ArrowRight, Lock, CheckCircle2, KeyRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -173,23 +173,37 @@ function AuthPage() {
                 />
               </div>
               {error && (
-                <p role="alert" className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                <p
+                  role="alert"
+                  className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+                >
                   {error}
                 </p>
               )}
               {info && (
-                <p role="alert" className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
+                <p
+                  role="alert"
+                  className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--signal)" }}
+                  />
                   <span>{info}</span>
                 </p>
               )}
               <button type="submit" disabled={busy} className="btn-primary w-full">
-                  Send reset link
+                Send reset link
                 <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
               <button
                 type="button"
-                onClick={() => { setForgotOpen(false); setError(null); setInfo(null); }}
+                onClick={() => {
+                  setForgotOpen(false);
+                  setError(null);
+                  setInfo(null);
+                }}
                 className="w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 Back to sign in
@@ -231,7 +245,11 @@ function AuthPage() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => { setForgotOpen(true); setError(null); setInfo(null); }}
+                    onClick={() => {
+                      setForgotOpen(true);
+                      setError(null);
+                      setInfo(null);
+                    }}
                     className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     Forgot password?
@@ -249,13 +267,23 @@ function AuthPage() {
               </div>
 
               {error && (
-                <p role="alert" className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+                <p
+                  role="alert"
+                  className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+                >
                   {error}
                 </p>
               )}
               {info && (
-                <p role="alert" className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
+                <p
+                  role="alert"
+                  className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.75}
+                    style={{ color: "var(--signal)" }}
+                  />
                   <span>{info}</span>
                 </p>
               )}
@@ -268,11 +296,21 @@ function AuthPage() {
 
             <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
               <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Your progress is visible to your coach, your Customer Success Manager, and the operations team.
+              Your progress is visible to your coach, your Customer Success Manager, and the
+              operations team.
             </p>
           </div>
         )}
-        <p className="mt-6 text-center text-[13px] text-muted-foreground">© 2026 Khallek Msaytar</p>
+        <div className="mt-6 flex items-center justify-center gap-3 text-center text-[13px] text-muted-foreground">
+          <Link to="/legal/privacy" className="transition-colors hover:text-foreground">
+            Privacy Policy
+          </Link>
+          <span>·</span>
+          <Link to="/legal/terms" className="transition-colors hover:text-foreground">
+            Terms of Service
+          </Link>
+        </div>
+        <p className="mt-4 text-center text-[13px] text-muted-foreground">© 2026 Khallek Msaytar</p>
       </div>
     </div>
   );
@@ -341,13 +379,23 @@ function SetPasswordCard({
         </div>
 
         {error && (
-          <p role="alert" className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
+          <p
+            role="alert"
+            className="rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+          >
             {error}
           </p>
         )}
         {info && (
-          <p role="alert" className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} style={{ color: "var(--signal)" }} />
+          <p
+            role="alert"
+            className="flex items-start gap-1.5 rounded-[6px] border border-border bg-secondary px-3.5 py-2.5 text-[13px] text-foreground"
+          >
+            <CheckCircle2
+              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+              strokeWidth={1.75}
+              style={{ color: "var(--signal)" }}
+            />
             <span>{info}</span>
           </p>
         )}

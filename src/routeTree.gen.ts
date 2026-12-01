@@ -16,6 +16,8 @@ import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as ApiOnboardRouteImport } from './routes/api/onboard'
 import { Route as ApiRecordingRouteImport } from './routes/api/recording'
+import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
+import { Route as LegalTermsRouteImport } from './routes/legal/terms'
 import { Route as OpsIndexRouteImport } from './routes/ops.index'
 import { Route as OpsContentRouteImport } from './routes/ops/content'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
@@ -62,6 +64,16 @@ const ApiOnboardRoute = ApiOnboardRouteImport.update({
 const ApiRecordingRoute = ApiRecordingRouteImport.update({
   id: '/api/recording',
   path: '/api/recording',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpsIndexRoute = OpsIndexRouteImport.update({
@@ -133,6 +145,8 @@ export interface FileRoutesByFullPath {
   '/portal': typeof PortalRouteWithChildren
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/ops/content': typeof OpsContentRoute
   '/portal/account': typeof PortalAccountRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -152,6 +166,8 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/ops/content': typeof OpsContentRoute
   '/portal/account': typeof PortalAccountRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -174,6 +190,8 @@ export interface FileRoutesById {
   '/portal': typeof PortalRouteWithChildren
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/ops/content': typeof OpsContentRoute
   '/portal/account': typeof PortalAccountRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -197,6 +215,8 @@ export interface FileRouteTypes {
     | '/portal'
     | '/api/onboard'
     | '/api/recording'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/ops/content'
     | '/portal/account'
     | '/portal/payments'
@@ -216,6 +236,8 @@ export interface FileRouteTypes {
     | '/map'
     | '/api/onboard'
     | '/api/recording'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/ops/content'
     | '/portal/account'
     | '/portal/payments'
@@ -237,6 +259,8 @@ export interface FileRouteTypes {
     | '/portal'
     | '/api/onboard'
     | '/api/recording'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/ops/content'
     | '/portal/account'
     | '/portal/payments'
@@ -259,6 +283,8 @@ export interface RootRouteChildren {
   PortalRoute: typeof PortalRouteWithChildren
   ApiOnboardRoute: typeof ApiOnboardRoute
   ApiRecordingRoute: typeof ApiRecordingRoute
+  LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalTermsRoute: typeof LegalTermsRoute
   ApiWeekPdfWeekRoute: typeof ApiWeekPdfWeekRoute
 }
 
@@ -311,6 +337,20 @@ declare module '@tanstack/react-router' {
       path: '/api/recording'
       fullPath: '/api/recording'
       preLoaderRoute: typeof ApiRecordingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ops/': {
@@ -447,6 +487,8 @@ const rootRouteChildren: RootRouteChildren = {
   PortalRoute: PortalRouteWithChildren,
   ApiOnboardRoute: ApiOnboardRoute,
   ApiRecordingRoute: ApiRecordingRoute,
+  LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalTermsRoute: LegalTermsRoute,
   ApiWeekPdfWeekRoute: ApiWeekPdfWeekRoute,
 }
 export const routeTree = rootRouteImport

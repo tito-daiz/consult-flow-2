@@ -152,8 +152,7 @@ export const publicConfig = {
    *  Defaults to FALSE so the pilot tooling stays hidden in production; set
    *  VITE_IS_STAGING=true (and VITE_ENV != production) to show it in preview. */
   isStaging:
-    optionalEnv("VITE_ENV", "") === "staging" &&
-    optionalEnv("VITE_IS_STAGING", "false") === "true",
+    optionalEnv("VITE_ENV", "") === "staging" && optionalEnv("VITE_IS_STAGING", "false") === "true",
 
   /** Whether the 80% attendance threshold counts group sessions alongside
    *  individual coaching. "individual" (default) or "individual_and_group".

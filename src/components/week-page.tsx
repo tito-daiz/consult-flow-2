@@ -137,7 +137,12 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
                     />
                   </div>
                 </div>
-              ) : null}
+              ) : (
+                <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-border bg-background px-4 py-3 text-[14px] text-muted-foreground">
+                  <Video className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  {t("week.videoComingSoon")}
+                </div>
+              )}
               {content.lesson.body && (
                 <p className="mt-4 text-[16px] leading-relaxed text-foreground">
                   {content.lesson.body}
@@ -151,21 +156,34 @@ export function WeekPage({ studentId, week }: { studentId: string; week: number 
             <div className="rounded-[14px] border border-border bg-card p-6">
               <div className="section-label">{t("week.materialsLabel")}</div>
               <div className="mt-4 flex flex-wrap gap-2">
-                {content.materials?.map((m) => (
-                  <a
-                    key={m.label}
-                    href={m.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
-                  >
-                    <Download
-                      className="h-[18px] w-[18px] text-muted-foreground"
-                      strokeWidth={1.75}
-                    />
-                    {m.label}
-                  </a>
-                ))}
+                {content.materials
+                  ?.filter((m) => m.url)
+                  .map((m) => (
+                    <a
+                      key={m.label}
+                      href={m.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-4 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:border-foreground"
+                    >
+                      <Download
+                        className="h-[18px] w-[18px] text-muted-foreground"
+                        strokeWidth={1.75}
+                      />
+                      {m.label}
+                    </a>
+                  ))}
+                {content.materials
+                  ?.filter((m) => !m.url)
+                  .map((m) => (
+                    <span
+                      key={m.label}
+                      className="inline-flex items-center gap-2 rounded-[6px] border border-dashed border-border bg-background px-4 py-2.5 text-[15px] font-medium text-muted-foreground"
+                    >
+                      <Clock className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                      {m.label} · {t("week.comingSoon")}
+                    </span>
+                  ))}
                 {content.resources.map((r) => (
                   <span
                     key={r.label}
