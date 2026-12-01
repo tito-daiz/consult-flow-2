@@ -186,10 +186,10 @@ export function OpsDashboard({ role, staffId }: { role: AuthRole; staffId?: stri
               Automation test
             </button>
           )}
-          {(canManagePrograms || role === "csm") && (
+          {(canManagePrograms || role === "csm") && publicConfig.isStaging && (
             <button onClick={() => setShowOnboard(true)} className="btn-primary">
               <UserPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
-              Onboard student
+              Onboard student (staging)
             </button>
           )}
         </div>

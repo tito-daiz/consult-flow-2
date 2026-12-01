@@ -67,10 +67,16 @@ weeks in a day).
 must arrive by email AND WhatsApp, and the student must be able to set
 a password and log in.**
 
+> **Onboarding is automatic.** In production, a contact moving to the
+> Closed stage in the CRM fires the `/api/onboard` webhook. For the
+> rehearsal, use the **staging-only "Onboard student" button** on the
+> Operations dashboard — it runs the exact same onboarding core as the
+> webhook, so you can test the full flow without the CRM workflow.
+
 | # | Step | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| 1.1 | As Ops, click "Onboard student" and enter a new student | Onboarding modal opens | |
-| 1.2 | Fill name, email, phone, goal, coach, CSM. Click Create | "Student created" message | |
+| 1.1 | **(CRM webhook test)** Trigger the CRM onboarding workflow (or, in staging, as Ops click "Onboard student (staging)") | Onboarding modal opens / webhook fires | |
+| 1.2 | Fill name, email, phone, goal, coach, CSM. Click Create (or the webhook sends the payload) | "Student created" message | |
 | 1.3 | Check the student's email — confirm the **welcome email** arrives | Welcome email with portal login link | |
 | 1.4 | Check the student's WhatsApp — confirm the **welcome WhatsApp** arrives | Welcome WhatsApp with portal login link | |
 | 1.5 | Check the student's email — confirm the **set-password email** arrives | Set-password email with the recovery link | |

@@ -42,6 +42,73 @@ Each event key is a distinct trigger. Create one workflow per event key
 
 ---
 
+## CRM onboarding webhook (CRM → app)
+
+Onboarding is **automatic**. When a contact's opportunity moves to the
+**Closed** stage (contract signed + payment confirmed), a CRM workflow
+fires a webhook to the portal, which creates the student account, assigns
+a coach and CSM, and fires the `student_welcome` and `student_set_password`
+events back to the CRM.
+
+### The inbound webhook
+
+| Field | Value |
+|-------|-------|
+| **URL** | `https://your-portal-domain/api/onboard` |
+| **Method** | `POST` |
+| **Header** | `x-webhook-secret: [your ONBOARDING_WEBHOOK_SECRET]` |
+| **Content-Type** | `application/json` |
+
+### Payload (CRM → app)
+
+```json
+{
+  "contactId": "the CRM contact ID",
+  "locationId": "your CRM location ID",
+  "name": "Student full name",
+  "email": "student@example.com",
+  "phone": "+9665XXXXXXXX",
+  "program": "Khallek Msaytar",
+  "goal": "optional — the student's goal",
+  "assignedCsmId": "optional — the CRM user ID of the assigned CSM",
+  "whatsappConsent": true
+}
+```
+
+**Required fields:** `contactId`, `name`, `email`. Everything else is
+optional — the app falls back to defaults (first available CSM,
+capacity-based coach assignment, the default program name).
+
+### CRM workflow setup
+
+1. **Trigger:** Opportunity stage changes to **Closed** (or your
+   "Enrolled – Ready for onboarding" pipeline stage).
+2. **Action:** Send a webhook POST to `/api/onboard` with the header
+   `x-webhook-secret` and the JSON body above. Map the contact's fields
+   into the payload.
+3. **The app responds** with `{ ok: true, coachName, csmName }` on success,
+   or `{ ok: true, duplicate: true }` if the student already exists.
+
+### What the app does on receipt
+
+1. Verifies the `x-webhook-secret` (constant-time comparison).
+2. Validates the payload with Zod.
+3. Deduplicates by `contactId` or email (case-insensitive).
+4. Creates the Cloud auth user + student record (`is_test=false`).
+5. Assigns a coach (capacity-based) and CSM.
+6. Fires `student_welcome` and `student_set_password` events back to the
+   CRM (so the CRM sends the welcome + set-password email/WhatsApp).
+
+### The manual onboarding button (staging only)
+
+The "Onboard student" button on the Operations dashboard is a
+**staging-only fallback** — it's hidden in production. It runs the exact
+same onboarding core as the webhook, so you can test the full flow without
+the CRM workflow. In production, onboarding is automatic via the webhook
+only.
+
+---
+
 ## Prerequisites
 
 | Setting | Where | Value |

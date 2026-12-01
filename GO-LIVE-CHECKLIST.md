@@ -52,6 +52,17 @@ student experience if not set.
 Every workflow below must be live and tested. See `SETUP-GUIDE.md` for
 the exact trigger, merge fields, and message for each.
 
+### 2a. Inbound: onboarding webhook (CRM → app) ⚠️ **PILOT BLOCKER**
+
+| # | Workflow | Status |
+|---|----------|--------|
+| 0 | CRM opportunity → Closed stage → fires webhook to `/api/onboard` (with `x-webhook-secret` header + contact payload) | ☐ |
+
+This is the **primary onboarding path**. Without it, no student accounts
+are created automatically. See `SETUP-GUIDE.md` → "CRM onboarding webhook".
+
+### 2b. Outbound: notification events (app → CRM)
+
 | # | Event key | What it sends | Live? |
 |---|-----------|---------------|-------|
 | 1 | `student_welcome` | Welcome email + WhatsApp with portal login link | ☐ |
@@ -91,20 +102,22 @@ confirmation only.
 The pilot runs with some processes handled manually. Communicate these
 to the staff team in plain language:
 
-### Onboarding
-- Onboard students **manually from the Operations dashboard** (the
-  "Onboard student" button). Do not rely on the CRM automation webhook
-  yet — it's wired but the team should verify it end-to-end before
-  trusting it.
+### Onboarding (automatic via CRM webhook)
+- Onboarding is **automatic**. When a contact's opportunity moves to the
+  **Closed** stage in the CRM, a CRM workflow fires a webhook to
+  `/api/onboard` — the portal creates the account, assigns the coach and
+  CSM, sets Week 1 to the next Monday, and fires the `student_welcome` +
+  `student_set_password` events back to the CRM. The CRM sends the email
+  and WhatsApp.
+- **The CRM onboarding webhook must be live and tested before go-live**
+  (see `SETUP-GUIDE.md` → "CRM onboarding webhook"). The "Onboard student"
+  button on the Operations dashboard is a **staging-only fallback** — it's
+  hidden in production.
 - **Use the same email as the student's CRM contact.** The portal trims
   spaces and compares case-insensitively, so spelling matters but case
   doesn't. The CRM uses this email to identify the right contact for welcome
   and set-password messages. If it doesn't match, the student won't receive
   their login link.
-- When you onboard a student, the portal creates their account, assigns
-  the coach and CSM, sets Week 1 to the next Monday, and fires the
-  welcome + set-password events to the CRM. The CRM sends the email and
-  WhatsApp.
 
 ### Payments
 - **Instalment status is NOT synced from the CRM yet.** The Payments
@@ -156,9 +169,9 @@ to the staff team in plain language:
 |------|------|-----------|
 | Operations (Rana) | | ☐ |
 | Head of CSMs (Farah) | | ☐ |
-| Head Coach (Hammad) | | ☐ |
+| Head of CSMs / Head Coach (Ahmed) | | ☐ |
 
-**The first real student can be invited only after all three sign off,
+**The first real student can be invited only after all sign off,
 every item above is checked, and the rehearsal results are attached.**
 
 ---
