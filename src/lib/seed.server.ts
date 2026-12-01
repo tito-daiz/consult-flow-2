@@ -52,6 +52,24 @@ export const SEED_STUDENTS: SeedStudent[] = [
   },
 ];
 
+/** Find an existing auth user by email, paging through all users so it
+ *  works beyond the first 1,000. Returns the user id or null. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function findUserByEmail(admin: any, email: string): Promise<string | null> {
+  const target = email.toLowerCase();
+  let page = 1;
+  while (true) {
+    const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (!list?.users || list.users.length === 0) return null;
+    const found = list.users.find(
+      (u: { email?: string; id: string }) => u.email?.toLowerCase() === target,
+    );
+    if (found) return found.id;
+    if (list.users.length < 1000) return null; // last page
+    page++;
+  }
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function getOrCreateAuthUser(
   admin: any,
@@ -66,12 +84,10 @@ export async function getOrCreateAuthUser(
     user_metadata: { name },
   });
   if (!error && data.user) return data.user.id;
-  // Likely already exists from a partial run — look it up by email.
-  const { data: list } = await admin.auth.admin.listUsers();
-  const existing = list?.users?.find(
-    (u: { email?: string }) => u.email?.toLowerCase() === email.toLowerCase(),
-  );
-  if (existing) return existing.id;
+  // Likely already exists from a partial run — look it up by email (pages
+  // through all users so it works beyond the first 1,000).
+  const existingId = await findUserByEmail(admin, email);
+  if (existingId) return existingId;
   throw new Error(`Could not create or find user ${email}: ${error?.message ?? "unknown"}`);
 }
 
@@ -123,15 +139,13 @@ export async function getOrCreateAuthUserWithResetLink(
   if (!error && data.user) {
     uid = data.user.id;
   } else {
-    // Already exists from a partial run — look it up by email.
-    const { data: list } = await admin.auth.admin.listUsers();
-    const existing = list?.users?.find(
-      (u: { email?: string }) => u.email?.toLowerCase() === email.toLowerCase(),
-    );
-    if (!existing) {
+    // Already exists from a partial run — look it up by email (pages
+    // through all users so it works beyond the first 1,000).
+    const existingId = await findUserByEmail(admin, email);
+    if (!existingId) {
       throw new Error(`Could not create or find user ${email}: ${error?.message ?? "unknown"}`);
     }
-    uid = existing.id;
+    uid = existingId;
   }
 
   // Generate a recovery link so the user can set their own password.

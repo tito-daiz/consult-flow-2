@@ -13,6 +13,7 @@ export function ConfigHealthPanel() {
 
   const items = (data ?? []) as ConfigItem[];
   const setCount = items.filter((i) => i.status === "set").length;
+  const warningCount = items.filter((i) => i.status === "warning").length;
   const missingCount = items.filter((i) => i.status === "missing").length;
   const placeholderCount = items.filter((i) => i.status === "placeholder").length;
 
@@ -28,6 +29,12 @@ export function ConfigHealthPanel() {
           <CheckCircle2 className="h-3.5 w-3.5 text-foreground" strokeWidth={1.75} />
           {setCount} set
         </span>
+        {warningCount > 0 && (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <AlertTriangle className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
+            {warningCount} warning
+          </span>
+        )}
         {missingCount > 0 && (
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <XCircle className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
@@ -67,7 +74,12 @@ export function ConfigHealthPanel() {
                 <span
                   className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                   style={{
-                    backgroundColor: item.status === "set" ? "var(--accent)" : "var(--secondary)",
+                    backgroundColor:
+                      item.status === "set"
+                        ? "var(--accent)"
+                        : item.status === "warning"
+                          ? "color-mix(in oklab, var(--primary) 18%, var(--card))"
+                          : "var(--secondary)",
                     color: "var(--foreground)",
                   }}
                 >

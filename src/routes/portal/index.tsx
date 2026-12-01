@@ -14,6 +14,13 @@ export const Route = createFileRoute("/portal/")({
         name: "description",
         content: "Your 12-week coaching roadmap, bookings, and homework.",
       },
+      { property: "og:title", content: "My Portal — Khallek Msaytar" },
+      {
+        property: "og:description",
+        content: "Your 12-week coaching roadmap, bookings, and homework.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   // Server-side route protection: redirect to /auth before the page renders

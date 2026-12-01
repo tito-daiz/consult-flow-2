@@ -10,7 +10,7 @@ import { publicConfig } from "./config";
 export interface ConfigItem {
   key: string;
   label: string;
-  status: "set" | "missing" | "placeholder";
+  status: "set" | "warning" | "missing" | "placeholder";
   hint: string;
   category: "client" | "server" | "secret";
 }
@@ -218,7 +218,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
     items.push({
       key: "VITE_ENV",
       label: "Environment Mode",
-      status: publicConfig.isStaging ? "set" : "set",
+      status: publicConfig.isStaging ? "warning" : "set",
       hint: publicConfig.isStaging
         ? "Staging mode — demo tooling and test students are visible. PILOT BLOCKER: set VITE_ENV=production before go-live to hide the demo seed panel, automation test panel, and is_test students."
         : "Production mode — demo tooling hidden, test students filtered out.",

@@ -90,9 +90,6 @@ export const publicConfig = {
    *  student's assigned coach. */
   coachCalendars: parseCsmCalendarMap(optionalEnv("VITE_COACH_CALENDARS", "")),
 
-  /** Domain used to generate per-appointment video links. Publishable. */
-  videoLinkDomain: optionalEnv("VITE_VIDEO_LINK_DOMAIN", "meet.northouse.co"),
-
   /** Which recording platform the app is wired to ("google" | "manual").
    *  When "google", booking creates real Google Calendar events and the
    *  /api/recording webhook ingests Drive-published recordings. Publishable. */
@@ -230,12 +227,6 @@ export function csmCalendarId(csmId: string): string {
 /** Resolve the coaching calendar id (alias for clarity at call sites). */
 export function coachingCalendarId(): string {
   return publicConfig.coachingCalendarId;
-}
-
-/** Build a per-appointment video link from config. */
-export function makeVideoLink(studentId: string, week: number): string {
-  const token = Math.random().toString(36).slice(2, 8);
-  return `https://${publicConfig.videoLinkDomain}/room/${studentId}-w${week}-${token}`;
 }
 
 /** Parse `csm-1=ID1,csm-2=ID2` into a record. Empty input → empty record. */

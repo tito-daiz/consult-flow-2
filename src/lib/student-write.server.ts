@@ -32,56 +32,71 @@ export async function persistStudentDiff(
   //    the row in the gap — signal a conflict so the caller retries.
   //    This closes the TOCTOU race: the check IS the save, not a separate
   //    read-then-write.
-  const studentFields: Record<string, unknown> = {
-    current_week: newStudent.currentWeek,
-    week_status: newStudent.weekStatus,
-    week_started_date: newStudent.weekStartedDate,
-    last_activity_date: newStudent.lastActivityDate,
-    last_login_date: newStudent.lastLoginDate,
-    weeks_completed: newStudent.weeksCompleted,
-    no_show_count: newStudent.noShowCount,
-    late_homework_count: newStudent.lateHomeworkCount,
-    last_session_rating: newStudent.lastSessionRating,
-    avg_session_rating: newStudent.avgSessionRating,
-    health_status: newStudent.healthStatus,
-    health_reason: newStudent.healthReason,
-    at_risk_since: newStudent.atRiskSince,
-    recovered_count: newStudent.recoveredCount,
-    health_signals: newStudent.healthSignals ?? null,
-    pipeline_stage: newStudent.pipelineStage,
-    program_status: newStudent.programStatus,
-    paused_until: newStudent.pausedUntil ?? null,
-    paused_at: newStudent.pausedAt ?? null,
-    onboarded: newStudent.onboarded ?? null,
-    onboarding_status: newStudent.onboardingStatus ?? null,
-    timezone: newStudent.timezone ?? null,
-    booked_call: newStudent.bookedCall,
-    coach_flag: newStudent.coachFlag,
-    manual_unlock: newStudent.manualUnlock,
-    pause_request: newStudent.pauseRequest,
-    onboarding_steps: newStudent.onboardingSteps ?? null,
-    closer_notes: newStudent.closerNotes ?? null,
-    onboarding_form_answers: newStudent.onboardingFormAnswers ?? null,
-    instalments: newStudent.instalments ?? null,
-    csm_calls: newStudent.csmCalls ?? null,
-    followups: newStudent.followups ?? null,
-    approvals: newStudent.approvals ?? null,
-    outcomes: newStudent.outcomes ?? null,
-    milestones: newStudent.milestones ?? null,
-    va_tasks: newStudent.vaTasks ?? null,
-    payment_escalation: newStudent.paymentEscalation ?? null,
-    graduation_report: newStudent.graduationReport ?? null,
-    additional_support: newStudent.additionalSupport ?? null,
-    offboarding_checklist: newStudent.offboardingChecklist ?? null,
-    consent_growth: newStudent.consentGrowth ?? null,
-    group_sessions: newStudent.groupSessions ?? null,
-    refund_cases: newStudent.refundCases ?? null,
-    // messages: deliberately omitted — now in student_messages table.
-    head_flags: newStudent.headFlags ?? null,
-    comments: newStudent.comments ?? null,
-    program_key: newStudent.programKey ?? null,
-  };
-  if (newStudent.goal !== undefined) studentFields["goal"] = newStudent.goal;
+  // 1. Update the students row — but ONLY the fields that actually changed
+  //    between oldStudent and newStudent. This prevents a concurrent write
+  //    from being silently overwritten: if two staff edit different JSONB
+  //    arrays on the same student at the same moment, each write only
+  //    touches its own field, so neither clobbers the other (Fix 3).
+  const FIELD_MAP: Array<[string, string]> = [
+    ["currentWeek", "current_week"],
+    ["weekStatus", "week_status"],
+    ["weekStartedDate", "week_started_date"],
+    ["lastActivityDate", "last_activity_date"],
+    ["lastLoginDate", "last_login_date"],
+    ["weeksCompleted", "weeks_completed"],
+    ["noShowCount", "no_show_count"],
+    ["lateHomeworkCount", "late_homework_count"],
+    ["lastSessionRating", "last_session_rating"],
+    ["avgSessionRating", "avg_session_rating"],
+    ["healthStatus", "health_status"],
+    ["healthReason", "health_reason"],
+    ["atRiskSince", "at_risk_since"],
+    ["recoveredCount", "recovered_count"],
+    ["healthSignals", "health_signals"],
+    ["pipelineStage", "pipeline_stage"],
+    ["programStatus", "program_status"],
+    ["pausedUntil", "paused_until"],
+    ["pausedAt", "paused_at"],
+    ["onboarded", "onboarded"],
+    ["onboardingStatus", "onboarding_status"],
+    ["timezone", "timezone"],
+    ["bookedCall", "booked_call"],
+    ["coachFlag", "coach_flag"],
+    ["manualUnlock", "manual_unlock"],
+    ["pauseRequest", "pause_request"],
+    ["onboardingSteps", "onboarding_steps"],
+    ["closerNotes", "closer_notes"],
+    ["onboardingFormAnswers", "onboarding_form_answers"],
+    ["instalments", "instalments"],
+    ["csmCalls", "csm_calls"],
+    ["followups", "followups"],
+    ["approvals", "approvals"],
+    ["outcomes", "outcomes"],
+    ["milestones", "milestones"],
+    ["vaTasks", "va_tasks"],
+    ["paymentEscalation", "payment_escalation"],
+    ["graduationReport", "graduation_report"],
+    ["additionalSupport", "additional_support"],
+    ["offboardingChecklist", "offboarding_checklist"],
+    ["consentGrowth", "consent_growth"],
+    ["groupSessions", "group_sessions"],
+    ["refundCases", "refund_cases"],
+    ["headFlags", "head_flags"],
+    ["comments", "comments"],
+    ["programKey", "program_key"],
+    ["goal", "goal"],
+  ];
+  const oldRec = oldStudent as unknown as Record<string, unknown>;
+  const newRec = newStudent as unknown as Record<string, unknown>;
+  const studentFields: Record<string, unknown> = {};
+  for (const [jsKey, dbCol] of FIELD_MAP) {
+    // goal: only write when explicitly set (undefined = leave the DB value alone)
+    if (jsKey === "goal" && newRec[jsKey] === undefined) continue;
+    if (JSON.stringify(oldRec[jsKey]) !== JSON.stringify(newRec[jsKey])) {
+      studentFields[dbCol] = newRec[jsKey] ?? null;
+    }
+  }
+  // coach_id / csm_id: only write on reassignment
   if (newStudent.coachId !== oldStudent.coachId) studentFields["coach_id"] = newStudent.coachId;
   if (newStudent.csmId !== oldStudent.csmId) studentFields["csm_id"] = newStudent.csmId;
   // Atomic optimistic-concurrency check: when we have a previous

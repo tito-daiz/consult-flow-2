@@ -91,13 +91,16 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
         }
       }
 
-      // Update lastActivityDate (skip the full JSONB diff — messages are in
-      // their own table and persistStudentDiff no longer writes the messages
-      // JSONB column).
-      await context.supabase
-        .from("students")
-        .update({ last_activity_date: new Date().toISOString() })
-        .eq("id", data.studentId);
+      // Route the last_activity_date update through the same safe-save path
+      // (persistStudentDiff) so it respects the optimistic-concurrency check
+      // and only writes the changed column (Fix 4). Best-effort — ignore
+      // conflict (another write already changed the row; the next load will
+      // re-derive the correct state).
+      const nowIso = new Date().toISOString();
+      await persistStudentDiff(context.supabase, oldStudent, {
+        ...newStudent,
+        lastActivityDate: nowIso,
+      });
 
       return newStudent as Student;
     }
