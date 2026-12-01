@@ -60,7 +60,10 @@ function AuthPage() {
   useEffect(() => {
     if (!ready || !user) return;
     if (recovery) return; // don't redirect while setting a password
-    if (user.role === "student" || user.role === "pending") void navigate({ to: "/portal" });
+    // Blocked accounts (e.g. test students in production) go to the portal,
+    // which shows the friendly "account pending" message instead of data.
+    if (user.blocked) void navigate({ to: "/portal" });
+    else if (user.role === "student" || user.role === "pending") void navigate({ to: "/portal" });
     else void navigate({ to: "/ops" });
   }, [user, ready, navigate, recovery]);
 

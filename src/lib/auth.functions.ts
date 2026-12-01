@@ -17,6 +17,9 @@ export interface ResolvedAuthUser {
   staffId?: string | undefined;
   /** All roles the user holds (for dual-role users who can switch dashboards). */
   roles?: AuthRole[] | undefined;
+  /** Set when the account is blocked from accessing the app (e.g. a test
+   *  student in production). The portal shows this message instead of data. */
+  blocked?: string | undefined;
 }
 
 function mapRole(r: string): AuthRole {
@@ -90,16 +93,18 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
     let studentId: string | undefined;
     let studentEmail = "";
     let studentName = "Student";
+    let studentIsTest = false;
     try {
       const { data: studentRow } = await db
         .from("students")
-        .select("id, email, name")
+        .select("id, email, name, is_test")
         .eq("user_id", userId)
         .maybeSingle();
       if (studentRow) {
         studentId = studentRow.id as string;
         studentEmail = (studentRow.email as string) ?? "";
         studentName = (studentRow.name as string) ?? "Student";
+        studentIsTest = Boolean(studentRow.is_test);
       }
     } catch {
       // not a student
@@ -126,6 +131,25 @@ export const resolveAuthUserFn = createServerFn({ method: "GET" })
 
     const email = (staffEmail || studentEmail || context.claims?.email) ?? "";
     const name = staffName || studentName || email.split("@")[0] || "User";
+
+    // PRODUCTION GUARD: when the app is in production mode, block any account
+    // linked to an is_test student. Staging is unaffected. The block is
+    // enforced server-side here (the verified session), not in the browser.
+    const isProduction =
+      (import.meta.env as Record<string, string | undefined>)["VITE_ENV"] === "production";
+    if (isProduction && studentIsTest) {
+      return {
+        id: userId,
+        name,
+        email,
+        role: "pending" as AuthRole,
+        studentId,
+        staffId,
+        blocked:
+          "This is a test account and cannot be used in the live program. " +
+          "If you believe this is a mistake, contact your program team.",
+      } satisfies ResolvedAuthUser;
+    }
 
     return {
       id: userId,

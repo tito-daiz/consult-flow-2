@@ -47,6 +47,12 @@ function PortalIndex() {
     return null;
   }
 
+  // Blocked account (e.g. a test student in production) — show a friendly
+  // message, never the data. Enforced server-side in resolveAuthUserFn.
+  if (user.blocked) {
+    return <BlockedAccount message={user.blocked} onSignOut={() => navigate({ to: "/auth" })} />;
+  }
+
   // Staff signed in here by mistake → send to ops.
   if (user.role !== "student" && user.role !== "pending") {
     void navigate({ to: "/ops" });
@@ -86,6 +92,23 @@ function PendingOnboarding({ loading, onSignOut }: { loading: boolean; onSignOut
       <p className="mt-2 text-[13px] text-muted-foreground">
         If you believe this is a mistake, contact your coach or support team.
       </p>
+      <button onClick={onSignOut} className="btn-secondary mt-8">
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+function BlockedAccount({ message, onSignOut }: { message: string; onSignOut: () => void }) {
+  return (
+    <div className="mx-auto flex min-h-[70vh] max-w-[460px] flex-col items-center justify-center px-5 text-center sm:px-6">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent">
+        <Compass className="h-7 w-7 text-foreground" strokeWidth={1.75} />
+      </div>
+      <h1 className="mt-6 font-display text-[28px] font-extrabold leading-tight text-foreground">
+        Your account is pending
+      </h1>
+      <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{message}</p>
       <button onClick={onSignOut} className="btn-secondary mt-8">
         Sign out
       </button>

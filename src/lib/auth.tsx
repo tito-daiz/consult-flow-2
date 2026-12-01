@@ -15,6 +15,9 @@ export interface AuthUser {
   staffId?: string | undefined;
   /** All roles the user holds (for dual-role users who can switch dashboards). */
   roles?: AuthRole[] | undefined;
+  /** Set when the account is blocked from accessing the app (e.g. a test
+   *  student in production). The portal shows this message instead of data. */
+  blocked?: string | undefined;
 }
 
 interface AuthCtx {
