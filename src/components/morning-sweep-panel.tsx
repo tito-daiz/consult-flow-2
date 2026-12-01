@@ -218,7 +218,7 @@ export function MorningSweepPanel({
                       className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-1.5"
                     >
                       <span className="text-[13px] font-medium text-foreground">
-                        {o.studentName}
+                        <StudentLink id={o.studentId} name={o.studentName} />
                       </span>
                       <span className="text-[12px] text-muted-foreground">
                         {o.reason.replace(/^Onboarding overdue:\s*/, "")}
@@ -242,7 +242,7 @@ export function MorningSweepPanel({
                       className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-1.5"
                     >
                       <span className="text-[13px] font-medium text-foreground">
-                        {p.studentName}
+                        <StudentLink id={p.studentId} name={p.studentName} />
                       </span>
                       <span className="text-[12px] text-muted-foreground">{p.reason}</span>
                     </li>
@@ -356,7 +356,13 @@ function PayGroup({
 }: {
   label: string;
   tone: "danger" | "warning" | "muted";
-  items: { studentName: string; instalmentLabel: string; amount: string; overdueDays: number }[];
+  items: {
+    studentId: string;
+    studentName: string;
+    instalmentLabel: string;
+    amount: string;
+    overdueDays: number;
+  }[];
 }) {
   const toneClass =
     tone === "danger"
@@ -372,10 +378,12 @@ function PayGroup({
       <ul className="space-y-1">
         {items.map((p, i) => (
           <li
-            key={`${p.studentName}-${i}`}
+            key={`${p.studentId}-${i}`}
             className="flex items-center justify-between rounded-lg bg-secondary/30 px-3 py-1.5"
           >
-            <span className="text-[13px] font-medium text-foreground">{p.studentName}</span>
+            <span className="text-[13px] font-medium text-foreground">
+              <StudentLink id={p.studentId} name={p.studentName} />
+            </span>
             <span className="text-[12px] text-muted-foreground">
               {p.instalmentLabel} · {p.amount}
               {p.overdueDays > 0 ? ` · ${p.overdueDays}d` : ""}

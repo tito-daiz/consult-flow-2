@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, AlertTriangle, Award, ChevronDown, Star } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
@@ -14,6 +15,18 @@ import { buildCoachEvaluations, type CoachEvaluation } from "@/lib/coach-evaluat
 import { cn } from "@/lib/utils";
 import type { Student, Staff } from "@/lib/types";
 import type { AuthRole } from "@/lib/auth";
+
+function StudentLink({ id, name }: { id: string; name: string }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      onClick={() => void navigate({ to: "/ops/student/$id", params: { id } })}
+      className="font-medium text-foreground transition-colors hover:text-primary hover:underline"
+    >
+      {name}
+    </button>
+  );
+}
 
 /* ---------- Student Health ---------- */
 
@@ -60,7 +73,9 @@ export function StudentHealth({
                   const csm = staff.find((x) => x.id === s.csmId);
                   return (
                     <tr key={s.id} className="border-b border-border/60">
-                      <td className="py-2.5 pr-3 font-medium text-foreground">{s.name}</td>
+                      <td className="py-2.5 pr-3 font-medium text-foreground">
+                        <StudentLink id={s.id} name={s.name} />
+                      </td>
                       <td className="py-2.5 pr-3">
                         <HealthBadge status={s.healthStatus} size="sm" />
                       </td>
@@ -115,7 +130,9 @@ export function StudentHealth({
                   key={s.id}
                   className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2"
                 >
-                  <span className="text-sm font-medium text-foreground">{s.name}</span>
+                  <span className="text-sm font-medium text-foreground">
+                    <StudentLink id={s.id} name={s.name} />
+                  </span>
                   <span className="text-xs text-muted-foreground">
                     {daysSince(s.lastActivityDate)}d ago · Week {s.currentWeek}
                   </span>
@@ -137,7 +154,7 @@ export function StudentHealth({
                 >
                   <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                     <CheckCircle2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-                    {s.name}
+                    <StudentLink id={s.id} name={s.name} />
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {s.recoveredCount} recovery · now Green
