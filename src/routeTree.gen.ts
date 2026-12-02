@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as ApiCrmTestFeedbackRouteImport } from './routes/api/crm-test-feedback'
 import { Route as ApiOnboardRouteImport } from './routes/api/onboard'
 import { Route as ApiRecordingRouteImport } from './routes/api/recording'
 import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
@@ -54,6 +55,11 @@ const OpsRoute = OpsRouteImport.update({
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCrmTestFeedbackRoute = ApiCrmTestFeedbackRouteImport.update({
+  id: '/api/crm-test-feedback',
+  path: '/api/crm-test-feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOnboardRoute = ApiOnboardRouteImport.update({
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
+  '/api/crm-test-feedback': typeof ApiCrmTestFeedbackRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/map': typeof MapRoute
+  '/api/crm-test-feedback': typeof ApiCrmTestFeedbackRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
+  '/api/crm-test-feedback': typeof ApiCrmTestFeedbackRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -213,6 +222,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/ops'
     | '/portal'
+    | '/api/crm-test-feedback'
     | '/api/onboard'
     | '/api/recording'
     | '/legal/privacy'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/map'
+    | '/api/crm-test-feedback'
     | '/api/onboard'
     | '/api/recording'
     | '/legal/privacy'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/ops'
     | '/portal'
+    | '/api/crm-test-feedback'
     | '/api/onboard'
     | '/api/recording'
     | '/legal/privacy'
@@ -281,6 +293,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   OpsRoute: typeof OpsRouteWithChildren
   PortalRoute: typeof PortalRouteWithChildren
+  ApiCrmTestFeedbackRoute: typeof ApiCrmTestFeedbackRoute
   ApiOnboardRoute: typeof ApiOnboardRoute
   ApiRecordingRoute: typeof ApiRecordingRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/crm-test-feedback': {
+      id: '/api/crm-test-feedback'
+      path: '/api/crm-test-feedback'
+      fullPath: '/api/crm-test-feedback'
+      preLoaderRoute: typeof ApiCrmTestFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/onboard': {
@@ -485,6 +505,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   OpsRoute: OpsRouteWithChildren,
   PortalRoute: PortalRouteWithChildren,
+  ApiCrmTestFeedbackRoute: ApiCrmTestFeedbackRoute,
   ApiOnboardRoute: ApiOnboardRoute,
   ApiRecordingRoute: ApiRecordingRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,

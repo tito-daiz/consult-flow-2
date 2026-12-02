@@ -8,6 +8,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   fetchStudent,
   fetchStaff,
+  fetchStaffById,
   fetchAllStudents,
   fetchActiveAnnouncements,
   setAnnouncement as dbSetAnnouncement,
@@ -197,11 +198,17 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
     };
 
     if (m === "addCoachFeedback") {
-      // Coach submitted feedback on homework → notify the student
+      // Coach submitted feedback on homework → notify the student.
+      // Include the coach's name (looked up from the verified caller's
+      // staff record) so the CRM message can name the coach.
       const week = (data.params as Record<string, unknown>)["week"] as number;
+      const coachName = identity.staffId
+        ? ((await fetchStaffById(context.supabase, identity.staffId))?.name ?? "")
+        : "";
       await trackEvent("feedback_ready", contactWithId, {
         week: String(week),
         student_name: newStudent.name,
+        coach_name: coachName,
         portal_url: `${portalBase}/portal/week/${week}`,
       });
     }

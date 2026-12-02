@@ -235,6 +235,7 @@ edited.
 | `phone` | Student's phone |
 | `week` | The week number (e.g. "3") |
 | `student_name` | Student's name |
+| `coach_name` | The coach who submitted the feedback |
 | `portal_url` | Direct link to the Week page |
 
 **Workflow:** Email + WhatsApp. The link goes straight to the week page,
