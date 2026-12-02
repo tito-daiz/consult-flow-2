@@ -99,7 +99,10 @@ confirmation only.
 | 3 | Reload the login page — confirm the demo-account seed panel is hidden | ☐ |
 | 4 | Confirm the "Automation test" button is hidden | ☐ |
 | 5 | Confirm `is_test` students are filtered out of every view | ☐ |
-| 6 | Publish the app | ☐ |
+| 6 | Delete or mark all test students as `is_test` (e.g. nhtitotest01, nhtitotest02) | ☐ |
+| 7 | Enable captcha on signup, login, and password reset in Cloud Auth settings | ☐ |
+| 8 | Enable rate limiting on signup, login, and password reset in Cloud Auth settings | ☐ |
+| 9 | Publish the app | ☐ |
 
 ---
 

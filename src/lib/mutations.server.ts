@@ -31,7 +31,6 @@ import {
   mutateResolveCoachFlag,
   mutateAddHeadFlag,
   mutateResolveHeadFlag,
-  mutateEditHomeworkReview,
   mutateAddProfileComment,
   mutateSetProgramStatus,
   mutateSetTimezone,
@@ -191,18 +190,6 @@ export function applyMutation(
         p["flagId"] as string,
         p["resolvedBy"] as string,
         p["resolutionNote"] as string | undefined,
-      );
-    case "editHomeworkReview":
-      return mutateEditHomeworkReview(
-        student,
-        p["week"] as number,
-        {
-          feedback: p["feedback"] as string,
-          focusPoint: p["focusPoint"] as string | undefined,
-          videoUrl: p["videoUrl"] as string | undefined,
-        },
-        p["editedBy"] as string | undefined,
-        p["editedByName"] as string | undefined,
       );
     case "addProfileComment":
       return mutateAddProfileComment(student, {

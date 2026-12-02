@@ -38,7 +38,6 @@ export const STAFF_MUTATIONS = new Set([
   "resolveCoachFlag",
   "addHeadFlag",
   "resolveHeadFlag",
-  "editHomeworkReview",
   "addProfileComment",
   "setProgramStatus",
   "decidePauseRequest",

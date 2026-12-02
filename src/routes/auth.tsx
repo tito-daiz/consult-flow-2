@@ -444,18 +444,6 @@ function AuthPage() {
               </button>
             </form>
 
-            <button
-              type="button"
-              onClick={() => {
-                setSignupOpen(true);
-                setError(null);
-                setInfo(null);
-              }}
-              className="mt-4 w-full text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              New here? Create an account
-            </button>
-
             <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
               <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
               Your progress is visible to your coach, your Customer Success Manager, and the

@@ -206,30 +206,6 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       });
     }
 
-    if (m === "editHomeworkReview") {
-      // A head edited the coach's feedback → notify the student (new
-      // feedback is ready) and the original coach (their feedback was
-      // edited by a head). Never include the feedback text — only the
-      // notice and a link.
-      const week = (data.params as Record<string, unknown>)["week"] as number;
-      const editedByName = (data.params as Record<string, unknown>)["editedByName"] as string;
-      await trackEvent("feedback_ready", contactWithId, {
-        week: String(week),
-        student_name: newStudent.name,
-        portal_url: `${portalBase}/portal/week/${week}`,
-      });
-      // Notify the original coach (internal — the CRM routes to the coach
-      // by the student's coach assignment, not the student's contact).
-      if (newStudent.coachId) {
-        await trackEvent("feedback_edited_by_head", contactWithId, {
-          week: String(week),
-          student_name: newStudent.name,
-          edited_by: editedByName,
-          portal_url: `${portalBase}/portal/week/${week}`,
-        });
-      }
-    }
-
     if (m === "bookCoachingCall") {
       // Coaching call booked → fire homework-due reminder + booking confirmation.
       // Homework is due at the end of the week (weekStartedDate + 7 days).
