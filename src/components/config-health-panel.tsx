@@ -15,9 +15,12 @@ export function ConfigHealthPanel() {
     queryFn: () => getConfigHealthFn({ data: undefined }),
   });
   const [testing, setTesting] = useState(false);
-  const [testResults, setTestResults] = useState<
-    Array<{ eventKey: string; envKey: string; status: "ok" | "missing" | "error"; detail?: string }> | null
-  >(null);
+  const [testResults, setTestResults] = useState<Array<{
+    eventKey: string;
+    envKey: string;
+    status: "ok" | "missing" | "error";
+    detail?: string;
+  }> | null>(null);
 
   const items = (data ?? []) as ConfigItem[];
   const setCount = items.filter((i) => i.status === "set").length;
@@ -94,11 +97,14 @@ export function ConfigHealthPanel() {
                   ) : r.status === "missing" ? (
                     <XCircle className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
                   ) : (
-                    <AlertTriangle className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
+                    <AlertTriangle
+                      className="h-3.5 w-3.5 text-muted-foreground"
+                      strokeWidth={1.75}
+                    />
                   )}
                   <span className="font-medium text-foreground">{r.eventKey}</span>
                   <span className="text-muted-foreground">
-                    {r.status === "missing" ? "URL not set" : r.detail ?? r.status}
+                    {r.status === "missing" ? "URL not set" : (r.detail ?? r.status)}
                   </span>
                 </div>
               ))}

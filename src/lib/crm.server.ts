@@ -27,18 +27,16 @@ export const WEBHOOK_ENV_KEYS: Record<string, string> = {
 export async function trackEvent(
   eventKey: string,
   contact: {
-    email?: string;
-    name?: string;
-    phone?: string;
+    email?: string | undefined;
+    name?: string | undefined;
+    phone?: string | undefined;
     contactId?: string | null | undefined;
   },
   fields: Record<string, string> = {},
 ): Promise<void> {
   const envKey = WEBHOOK_ENV_KEYS[eventKey];
   if (!envKey) {
-    console.error(
-      `[crm-bridge] Unknown event key "${eventKey}" — no webhook URL configured.`,
-    );
+    console.error(`[crm-bridge] Unknown event key "${eventKey}" — no webhook URL configured.`);
     return;
   }
   // Read the webhook URL inside the function (env is injected at call time).
