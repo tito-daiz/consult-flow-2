@@ -145,33 +145,47 @@ export async function persistStudentDiff(
     ensureOk(await supa.from("students").update(studentFields).eq("id", id), "student update");
   }
 
-  // 2. Homework — upsert every week that changed.
+  // 2. Homework — upsert NEW weeks (student submission), UPDATE-only existing
+  //    weeks (staff feedback). A coach/CSM must never CREATE a homework row the
+  //    student didn't submit. If the row already exists in oldStudent, we
+  //    update it (feedback can land on a real submission); if it's new, we
+  //    upsert (the student owns the row and is allowed to create it). This
+  //    closes the gap where a staff upsert could fabricate a submission.
   for (const week of Object.keys(newStudent.homework).map(Number)) {
     const hw = newStudent.homework[week];
     if (!hw) continue;
     const oldHw = oldStudent.homework[week];
     if (oldHw && JSON.stringify(oldHw) === JSON.stringify(hw)) continue;
-    const hwRes = await supa.from("homework").upsert(
-      {
-        student_id: id,
-        week,
-        written: hw.written,
-        link: hw.link,
-        stuck_on: hw.stuckOn,
-        file_name: hw.fileName ?? null,
-        submitted_at: hw.submittedAt,
-        review_status: hw.reviewStatus ?? "Submitted",
-        coach_feedback: hw.coachFeedback ?? null,
-        feedback_at: hw.feedbackAt ?? null,
-        feedback_viewed_at: hw.feedbackViewedAt ?? null,
-        feedback_focus_point: hw.feedbackFocusPoint ?? null,
-        feedback_video_url: hw.feedbackVideoUrl ?? null,
-        feedback_edited_by: hw.feedbackEditedBy ?? null,
-        feedback_edited_at: hw.feedbackEditedAt ?? null,
-        feedback_edited_by_name: hw.feedbackEditedByName ?? null,
-      },
-      { onConflict: "student_id,week" },
-    );
+
+    const payload = {
+      student_id: id,
+      week,
+      written: hw.written,
+      link: hw.link,
+      stuck_on: hw.stuckOn,
+      file_name: hw.fileName ?? null,
+      submitted_at: hw.submittedAt,
+      review_status: hw.reviewStatus ?? "Submitted",
+      coach_feedback: hw.coachFeedback ?? null,
+      feedback_at: hw.feedbackAt ?? null,
+      feedback_viewed_at: hw.feedbackViewedAt ?? null,
+      feedback_focus_point: hw.feedbackFocusPoint ?? null,
+      feedback_video_url: hw.feedbackVideoUrl ?? null,
+      feedback_edited_by: hw.feedbackEditedBy ?? null,
+      feedback_edited_at: hw.feedbackEditedAt ?? null,
+      feedback_edited_by_name: hw.feedbackEditedByName ?? null,
+    };
+
+    let hwRes;
+    if (oldHw) {
+      // Existing row → UPDATE only. Never create a homework row the student
+      // didn't submit. If the row was deleted between load and save, the
+      // update returns 0 rows — surface a clear error, not a silent create.
+      hwRes = await supa.from("homework").update(payload).eq("student_id", id).eq("week", week);
+    } else {
+      // New row → the student is creating their own submission.
+      hwRes = await supa.from("homework").upsert(payload, { onConflict: "student_id,week" });
+    }
     ensureOk(hwRes, `homework week ${week}`);
   }
 
