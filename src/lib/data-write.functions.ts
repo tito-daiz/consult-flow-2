@@ -73,20 +73,56 @@ export const mutateStudentFn = createServerFn({ method: "POST" })
       if (msgErr) throw new Error(`message insert: ${msgErr.message}`);
 
       // Fire CRM notification (notice + link only, never the message text).
-      // Link to the Support page (the message thread) — not the login page.
+      // Student → staff get a link to the student's page in the STAFF
+      // workspace (/ops/student/:id), plus the assigned CSM and coach's
+      // name/email so the CRM can route the notification to the right staff.
+      // Staff → student get a link to the Support page (the message thread).
       const isFromStudent = msgP.senderRole === "student";
       const portalBase = (publicConfig.portalLoginUrl || "/auth").replace(/\/auth$/, "");
-      await trackEvent(
-        isFromStudent ? "new_message_for_staff" : "new_message_for_student",
-        { ...contact, contactId: newStudent.ghlContactId ?? undefined },
-        {
-          student_name: newStudent.name,
-          from_name: msgP.senderName,
-          portal_url: isFromStudent
-            ? `${portalBase}/portal/support`
-            : `${publicConfig.portalLoginUrl || "/auth"}`,
-        },
-      );
+      if (isFromStudent) {
+        // Look up the assigned CSM and coach so the CRM can notify them.
+        let csmName = "";
+        let csmEmail = "";
+        let coachName = "";
+        let coachEmail = "";
+        if (newStudent.csmId) {
+          const csmStaff = await fetchStaffById(context.supabase, newStudent.csmId);
+          if (csmStaff) {
+            csmName = csmStaff.name;
+            csmEmail = csmStaff.email;
+          }
+        }
+        if (newStudent.coachId) {
+          const coachStaff = await fetchStaffById(context.supabase, newStudent.coachId);
+          if (coachStaff) {
+            coachName = coachStaff.name;
+            coachEmail = coachStaff.email;
+          }
+        }
+        await trackEvent(
+          "new_message_for_staff",
+          { ...contact, contactId: newStudent.ghlContactId ?? undefined },
+          {
+            student_name: newStudent.name,
+            from_name: msgP.senderName,
+            csm_name: csmName,
+            csm_email: csmEmail,
+            coach_name: coachName,
+            coach_email: coachEmail,
+            staff_student_url: `${portalBase}/ops/student/${newStudent.id}`,
+          },
+        );
+      } else {
+        await trackEvent(
+          "new_message_for_student",
+          { ...contact, contactId: newStudent.ghlContactId ?? undefined },
+          {
+            student_name: newStudent.name,
+            from_name: msgP.senderName,
+            portal_url: `${publicConfig.portalLoginUrl || "/auth"}`,
+          },
+        );
+      }
 
       // Auto-detect reply: a student message after a sent follow-up = replied.
       // Marks all "sent" follow-ups as "replied" so the 48-hour tracker updates

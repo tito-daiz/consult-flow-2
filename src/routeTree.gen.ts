@@ -15,6 +15,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as ApiCrmTestFeedbackRouteImport } from './routes/api/crm-test-feedback'
+import { Route as ApiCrmTestStaffMsgRouteImport } from './routes/api/crm-test-staff-msg'
 import { Route as ApiOnboardRouteImport } from './routes/api/onboard'
 import { Route as ApiRecordingRouteImport } from './routes/api/recording'
 import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
@@ -60,6 +61,11 @@ const PortalRoute = PortalRouteImport.update({
 const ApiCrmTestFeedbackRoute = ApiCrmTestFeedbackRouteImport.update({
   id: '/api/crm-test-feedback',
   path: '/api/crm-test-feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCrmTestStaffMsgRoute = ApiCrmTestStaffMsgRouteImport.update({
+  id: '/api/crm-test-staff-msg',
+  path: '/api/crm-test-staff-msg',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOnboardRoute = ApiOnboardRouteImport.update({
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/api/crm-test-feedback': typeof ApiCrmTestFeedbackRoute
+  '/api/crm-test-staff-msg': typeof ApiCrmTestStaffMsgRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/map': typeof MapRoute
   '/api/crm-test-feedback': typeof ApiCrmTestFeedbackRoute
+  '/api/crm-test-staff-msg': typeof ApiCrmTestStaffMsgRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/ops': typeof OpsRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/api/crm-test-feedback': typeof ApiCrmTestFeedbackRoute
+  '/api/crm-test-staff-msg': typeof ApiCrmTestStaffMsgRoute
   '/api/onboard': typeof ApiOnboardRoute
   '/api/recording': typeof ApiRecordingRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/ops'
     | '/portal'
     | '/api/crm-test-feedback'
+    | '/api/crm-test-staff-msg'
     | '/api/onboard'
     | '/api/recording'
     | '/legal/privacy'
@@ -245,6 +255,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/map'
     | '/api/crm-test-feedback'
+    | '/api/crm-test-staff-msg'
     | '/api/onboard'
     | '/api/recording'
     | '/legal/privacy'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/ops'
     | '/portal'
     | '/api/crm-test-feedback'
+    | '/api/crm-test-staff-msg'
     | '/api/onboard'
     | '/api/recording'
     | '/legal/privacy'
@@ -294,6 +306,7 @@ export interface RootRouteChildren {
   OpsRoute: typeof OpsRouteWithChildren
   PortalRoute: typeof PortalRouteWithChildren
   ApiCrmTestFeedbackRoute: typeof ApiCrmTestFeedbackRoute
+  ApiCrmTestStaffMsgRoute: typeof ApiCrmTestStaffMsgRoute
   ApiOnboardRoute: typeof ApiOnboardRoute
   ApiRecordingRoute: typeof ApiRecordingRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       path: '/api/crm-test-feedback'
       fullPath: '/api/crm-test-feedback'
       preLoaderRoute: typeof ApiCrmTestFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/crm-test-staff-msg': {
+      id: '/api/crm-test-staff-msg'
+      path: '/api/crm-test-staff-msg'
+      fullPath: '/api/crm-test-staff-msg'
+      preLoaderRoute: typeof ApiCrmTestStaffMsgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/onboard': {
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   OpsRoute: OpsRouteWithChildren,
   PortalRoute: PortalRouteWithChildren,
   ApiCrmTestFeedbackRoute: ApiCrmTestFeedbackRoute,
+  ApiCrmTestStaffMsgRoute: ApiCrmTestStaffMsgRoute,
   ApiOnboardRoute: ApiOnboardRoute,
   ApiRecordingRoute: ApiRecordingRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
