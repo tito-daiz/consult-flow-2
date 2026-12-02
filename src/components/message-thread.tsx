@@ -98,16 +98,16 @@ export function MessageThread({
   const headerSub = isStaffView ? t("support.studentLabel", "Student") : t("support.responseTime");
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-border bg-card">
-      {/* Conversation header */}
-      <div className="flex items-center gap-3 border-b border-border bg-secondary/40 px-5 py-4">
-        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-[var(--lime)]">
+    <div className="overflow-hidden rounded-[18px] border border-border bg-card shadow-sm">
+      {/* Sticky conversation header */}
+      <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-secondary/60 px-5 py-3.5 backdrop-blur-sm">
+        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-[var(--lime)]">
           {isStaffView ? (
             initials(student.name)
           ) : (
             <MessageSquare className="h-4 w-4" strokeWidth={1.75} />
           )}
-          <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-[var(--success)]" />
+          <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-[var(--success)]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] font-semibold text-foreground">{headerTitle}</div>
@@ -117,7 +117,10 @@ export function MessageThread({
                 {headerSub}
               </span>
             )}
-            <span>{t("support.activeNow", "Active now")}</span>
+            <span className="flex items-center gap-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+              {t("support.activeNow", "Active now")}
+            </span>
           </div>
         </div>
       </div>
@@ -127,12 +130,12 @@ export function MessageThread({
         ref={scrollRef}
         role="log"
         aria-live="polite"
-        className="max-h-[360px] space-y-1 overflow-y-auto bg-background px-4 py-4"
+        className="max-h-[420px] space-y-1.5 overflow-y-auto bg-background px-4 py-5"
       >
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
-              <MessageSquare className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+          <div className="flex flex-col items-center justify-center py-14 text-center">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-secondary">
+              <MessageSquare className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
             </div>
             <p className="text-[14px] font-medium text-foreground">
               {t("support.startConversation", "Start the conversation")}
@@ -143,9 +146,9 @@ export function MessageThread({
           </div>
         ) : (
           grouped.map((group) => (
-            <div key={group.day} className="space-y-1">
+            <div key={group.day} className="space-y-1.5">
               {/* Date separator */}
-              <div className="flex items-center justify-center py-2">
+              <div className="flex items-center justify-center py-2.5">
                 <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-muted-foreground">
                   {group.day}
                 </span>
@@ -163,10 +166,10 @@ export function MessageThread({
         )}
       </div>
 
-      {/* Compose */}
-      <div className="border-t border-border bg-card px-4 py-3">
+      {/* Compose bar pinned to bottom */}
+      <div className="border-t border-border bg-card px-4 py-3.5">
         <div
-          className="flex items-end gap-2 rounded-[12px] border border-border bg-background p-1.5 transition-colors focus-within:border-foreground"
+          className="flex items-end gap-2 rounded-[14px] border border-border bg-background p-1.5 transition-colors focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground/20"
           dir={isRTL ? "rtl" : "ltr"}
         >
           <textarea
@@ -175,8 +178,8 @@ export function MessageThread({
             placeholder={t("support.placeholder")}
             rows={1}
             aria-label={t("support.placeholder")}
-            className="max-h-[120px] flex-1 resize-none bg-transparent px-3 py-2 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
-            style={{ minHeight: "40px" }}
+            className="max-h-[120px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+            style={{ minHeight: "42px" }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -190,20 +193,20 @@ export function MessageThread({
             disabled={!draft.trim() || sending}
             aria-label={t("support.send")}
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] transition-all",
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all",
               draft.trim() && !sending
-                ? "bg-ink text-[var(--lime)] hover:bg-[var(--ink-hover)] active:scale-95"
+                ? "bg-ink text-[var(--lime)] shadow-sm hover:bg-[var(--ink-hover)] active:scale-90"
                 : "bg-secondary text-muted-foreground",
             )}
           >
             {sending ? (
               <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
             ) : (
-              <Send className="h-4 w-4" strokeWidth={2} />
+              <Send className="h-[18px] w-[18px]" strokeWidth={2} />
             )}
           </button>
         </div>
-        <div className="mt-1.5 flex items-center justify-between px-1">
+        <div className="mt-2 flex items-center justify-between px-1">
           <p className="text-[11px] text-muted-foreground">{t("support.privacyNotice")}</p>
           <p className="text-[11px] text-muted-foreground">
             <kbd className="rounded border border-border bg-secondary px-1 text-[10px]">Enter</kbd>{" "}
@@ -233,21 +236,22 @@ function MessageBubble({
   const fromStudent = msg.senderRole === "student";
 
   return (
-    <div className={cn("flex gap-2.5", isOwn ? "flex-row-reverse" : "flex-row")}>
-      <div
-        className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
-          isOwn
-            ? "bg-ink text-[var(--lime)]"
-            : fromStudent && isStaffView
+    <div className={cn("flex gap-2", isOwn ? "justify-end" : "justify-start")}>
+      {/* Avatar only on the OTHER person's messages — own messages sit flush with no avatar (Messenger style) */}
+      {!isOwn && (
+        <div
+          className={cn(
+            "flex h-8 w-8 shrink-0 items-center justify-center self-end rounded-full text-[11px] font-semibold",
+            fromStudent && isStaffView
               ? "bg-accent text-accent-foreground"
               : "bg-secondary text-foreground",
-        )}
-      >
-        {initials(msg.senderName)}
-      </div>
+          )}
+        >
+          {initials(msg.senderName)}
+        </div>
+      )}
       <div className={cn("flex max-w-[78%] flex-col", isOwn ? "items-end" : "items-start")}>
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-baseline gap-2 px-1">
           <span className="text-[12px] font-semibold text-foreground">
             {isOwn ? t("support.you") : msg.senderName}
           </span>
@@ -260,18 +264,44 @@ function MessageBubble({
             {formatMessageTime(msg.at)}
           </span>
         </div>
-        <p
-          className={cn(
-            "mt-1 rounded-[14px] px-3.5 py-2 text-[14px] leading-relaxed",
-            isOwn
-              ? "rounded-tr-[4px] bg-ink text-[var(--lime)]"
-              : fromStudent && isStaffView
-                ? "rounded-tl-[4px] border border-accent/40 bg-accent/15 text-foreground"
-                : "rounded-tl-[4px] bg-secondary text-foreground",
+        {/* Bubble with a tail pointing toward the sender */}
+        <div className="relative mt-1">
+          {/* Tail */}
+          {isOwn ? (
+            <span
+              className="absolute -right-[5px] bottom-0 h-0 w-0"
+              style={{
+                borderBottom: "8px solid var(--ink)",
+                borderRight: "8px solid transparent",
+              }}
+            />
+          ) : (
+            <span
+              className={cn(
+                "absolute -left-[5px] bottom-0 h-0 w-0",
+                fromStudent && isStaffView ? "" : "",
+              )}
+              style={{
+                borderBottom: "8px solid",
+                borderBottomColor:
+                  fromStudent && isStaffView ? "var(--accent)" : "var(--secondary)",
+                borderLeft: "8px solid transparent",
+              }}
+            />
           )}
-        >
-          {msg.text}
-        </p>
+          <p
+            className={cn(
+              "relative rounded-[16px] px-3.5 py-2.5 text-[14px] leading-relaxed",
+              isOwn
+                ? "rounded-br-[4px] bg-ink text-[var(--lime)]"
+                : fromStudent && isStaffView
+                  ? "rounded-bl-[4px] border border-accent/40 bg-accent/15 text-foreground"
+                  : "rounded-bl-[4px] bg-secondary text-foreground",
+            )}
+          >
+            {msg.text}
+          </p>
+        </div>
       </div>
     </div>
   );
