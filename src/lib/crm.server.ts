@@ -13,7 +13,6 @@ export const WEBHOOK_ENV_KEYS: Record<string, string> = {
   student_welcome: "GHL_WEBHOOK_STUDENT_WELCOME",
   student_set_password: "GHL_WEBHOOK_STUDENT_SET_PASSWORD",
   feedback_ready: "GHL_WEBHOOK_FEEDBACK_READY",
-  feedback_edited_by_head: "GHL_WEBHOOK_FEEDBACK_EDITED_BY_HEAD",
   homework_due_reminder: "GHL_WEBHOOK_HOMEWORK_DUE_REMINDER",
   call_booked: "GHL_WEBHOOK_CALL_BOOKED",
   new_message_for_student: "GHL_WEBHOOK_NEW_MESSAGE_FOR_STUDENT",

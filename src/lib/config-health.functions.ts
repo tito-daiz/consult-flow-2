@@ -100,6 +100,15 @@ export const getConfigHealth = createServerFn({ method: "GET" })
     );
     items.push(
       checkValue(
+        "VITE_COACH_CALENDARS",
+        "Per-Coach Calendars",
+        "client",
+        env["VITE_COACH_CALENDARS"] ?? "",
+        "Per-coach coaching calendars (coach-1=ID,coach-2=ID). PILOT BLOCKER when there is more than one coach and this is empty — bookings would all land on the round-robin calendar with whichever coach is free, not the student's assigned coach.",
+      ),
+    );
+    items.push(
+      checkValue(
         "VITE_PROGRAM_NAME",
         "Program Name",
         "client",
@@ -131,7 +140,7 @@ export const getConfigHealth = createServerFn({ method: "GET" })
         "WhatsApp Business Number",
         "client",
         env["VITE_WHATSAPP_BUSINESS_NUMBER"] ?? "",
-        "PILOT BLOCKER: WhatsApp Business number for 1:1 support (wa.me deep links). Replace the demo number before go-live.",
+        "WhatsApp Business number for 1:1 support (wa.me deep links). Not a pilot blocker — student support goes through the portal chat. Set when ready to enable WhatsApp deep links.",
       ),
     );
     items.push(
@@ -197,7 +206,6 @@ export const getConfigHealth = createServerFn({ method: "GET" })
       ["GHL_WEBHOOK_STUDENT_WELCOME", "Webhook: student_welcome"],
       ["GHL_WEBHOOK_STUDENT_SET_PASSWORD", "Webhook: student_set_password"],
       ["GHL_WEBHOOK_FEEDBACK_READY", "Webhook: feedback_ready"],
-      ["GHL_WEBHOOK_FEEDBACK_EDITED_BY_HEAD", "Webhook: feedback_edited_by_head"],
       ["GHL_WEBHOOK_HOMEWORK_DUE_REMINDER", "Webhook: homework_due_reminder"],
       ["GHL_WEBHOOK_CALL_BOOKED", "Webhook: call_booked"],
       ["GHL_WEBHOOK_NEW_MESSAGE_FOR_STUDENT", "Webhook: new_message_for_student"],
