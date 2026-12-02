@@ -130,12 +130,13 @@ only.
 |---------|-------|-------|
 | `VITE_LOCATION_ID` | `.env` | Your CRM sub-account location ID |
 | `VITE_PORTAL_LOGIN_URL` | `.env` | Full portal URL (e.g. `https://portal.northouse.co/auth`) |
-| WhatsApp Business number | CRM | Connected and verified in the sub-account |
+| WhatsApp Business number | CRM | Connected and verified in the sub-account — **not a pilot blocker** (student support goes through the in-portal chat); needed only if WhatsApp messages are wired |
 | Community group link | CRM / `.env` | `VITE_COMMUNITY_GROUP_LINK` — real WhatsApp invite link |
+| Per-coach calendars | `.env` | `VITE_COACH_CALENDARS` — a pilot blocker when there is more than one coach |
+| Sub-account time zone | CRM | Must be set to **Asia/Riyadh** before go-live (default may be UTC−12) |
 
 If a webhook URL is empty, that event is **logged as an error** (not
-skipped silently) and flagged as missing in the Configuration Health
-panel.
+skipped silently) and flagged as missing in the Configuration Health panel.
 
 ---
 
@@ -221,9 +222,9 @@ student, alongside `student_welcome`.
 
 **Webhook URL secret:** `GHL_WEBHOOK_FEEDBACK_READY`
 
-**When it fires:** A coach submits feedback on a student's homework, or a
-head edits existing feedback. Fires each time feedback is submitted or
-edited.
+**When it fires:** A coach submits feedback on a student's homework. Fires
+each time feedback is submitted. (Heads are view-only and cannot edit
+feedback.)
 
 **Payload fields:**
 | Field | Description |
@@ -345,11 +346,17 @@ they know to reply.
 | `first_name` | Student's name |
 | `phone` | Student's phone |
 | `student_name` | Student's name |
-| `portal_url` | Direct link to the portal login page |
+| `from_name` | Name of the student who sent the message |
+| `csm_name` | Assigned CSM's name |
+| `csm_email` | Assigned CSM's email — the CRM Internal Notification goes here |
+| `coach_name` | Assigned coach's name |
+| `coach_email` | Assigned coach's email |
+| `staff_student_url` | Direct link to the student's page in the staff workspace (`/ops/student/:id`), not the student portal |
 
-**Workflow:** Internal notification (CRM task or email to the CSM).
-**Message:** "[student_name] sent a message in the portal. Read it:
-[portal_url]"
+**Workflow:** Internal notification — CRM task or email to the assigned
+CSM (and coach). Uses `csm_email` / `coach_email` as the recipient.
+**Message:** "[student_name] sent a message in the portal. Open it:
+[staff_student_url]"
 **Note:** Never include the message text — only the notice and the link.
 
 ---
