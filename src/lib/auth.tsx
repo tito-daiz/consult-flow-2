@@ -23,6 +23,14 @@ export interface AuthUser {
 interface AuthCtx {
   user: AuthUser | null;
   ready: boolean;
+  /** True when the user arrived via a password-recovery link and hasn't set
+   *  a new password yet. Set by the PASSWORD_RECOVERY auth event (reliable
+   *  even after Cloud clears the URL hash). The auth page uses this to keep
+   *  the user on the set-password card instead of redirecting to the portal. */
+  recoveryMode: boolean;
+  /** Clear recovery mode after the user has set a new password, so the
+   *  post-login redirect can proceed. */
+  clearRecovery: () => void;
   login: (email: string, password: string) => Promise<{ error?: string }>;
   signup: (
     name: string,
@@ -44,6 +52,7 @@ const Ctx = createContext<AuthCtx | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const resolveAuthUser = useServerFn(resolveAuthUserFn);
 
   useEffect(() => {
@@ -63,11 +72,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
+      // PASSWORD_RECOVERY fires when the user clicks their set-password link.
+      // Cloud clears the URL hash after processing, so we can't rely on the
+      // hash alone — capture the event here to gate the redirect.
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+      }
+      if (event === "SIGNED_OUT") {
+        setUser(null);
+        setRecoveryMode(false);
+        return;
+      }
+      if (!session) {
         setUser(null);
         return;
       }
-      if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
+      if (
+        event === "SIGNED_IN" ||
+        event === "USER_UPDATED" ||
+        event === "INITIAL_SESSION" ||
+        event === "PASSWORD_RECOVERY"
+      ) {
         void resolveAuthUser({ data: undefined }).then((u) => setUser(u));
       }
     });
@@ -129,9 +154,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const clearRecovery: AuthCtx["clearRecovery"] = () => setRecoveryMode(false);
+
   return (
     <Ctx.Provider
-      value={{ user, ready, login, signup, logout, resetPassword, updatePassword, switchRole }}
+      value={{
+        user,
+        ready,
+        recoveryMode,
+        clearRecovery,
+        login,
+        signup,
+        logout,
+        resetPassword,
+        updatePassword,
+        switchRole,
+      }}
     >
       {children}
     </Ctx.Provider>

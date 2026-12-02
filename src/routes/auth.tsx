@@ -39,7 +39,8 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user, ready, login, signup, resetPassword, updatePassword } = useAuth();
+  const { user, ready, login, signup, resetPassword, updatePassword, recoveryMode, clearRecovery } =
+    useAuth();
   const navigate = useNavigate();
 
   const [recovery, setRecovery] = useState(false);
@@ -57,15 +58,20 @@ function AuthPage() {
     setRecovery(isRecoveryMode());
   }, []);
 
+  // recoveryMode (from the PASSWORD_RECOVERY auth event) is the reliable
+  // signal; the local `recovery` (URL hash) is a fallback for the first
+  // render before the event fires.
+  const isRecovery = recoveryMode || recovery;
+
   useEffect(() => {
     if (!ready || !user) return;
-    if (recovery) return; // don't redirect while setting a password
+    if (isRecovery) return; // don't redirect while setting a password
     // Blocked accounts (e.g. test students in production) go to the portal,
     // which shows the friendly "account pending" message instead of data.
     if (user.blocked) void navigate({ to: "/portal" });
     else if (user.role === "student" || user.role === "pending") void navigate({ to: "/portal" });
     else void navigate({ to: "/ops" });
-  }, [user, ready, navigate, recovery]);
+  }, [user, ready, navigate, isRecovery]);
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,6 +125,12 @@ function AuthPage() {
       return;
     }
     setInfo("Your password is set. Signing you in…");
+    // Clear both recovery signals so the redirect effect can proceed.
+    clearRecovery();
+    setRecovery(false);
+    if (typeof window !== "undefined" && window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -174,7 +186,7 @@ function AuthPage() {
 
       {/* Card overlaps the band */}
       <div className="mx-auto -mt-12 w-full max-w-[480px] px-5 pb-16 sm:px-6">
-        {recovery ? (
+        {isRecovery ? (
           <SetPasswordCard
             password={password}
             setPassword={setPassword}
