@@ -50,33 +50,39 @@ student experience if not set.
 ## 2. CRM workflows
 
 Every workflow below must be live and tested. See `SETUP-GUIDE.md` for
-the exact trigger, merge fields, and message for each.
+the exact trigger, merge fields, and message for each. Each event has
+its own inbound webhook URL (a server secret listed below).
 
-### 2a. Inbound: onboarding webhook (CRM → app) ⚠️ **PILOT BLOCKER**
+### 2a. Inbound: onboarding webhook (CRM → app)
 
 | # | Workflow | Status |
 |---|----------|--------|
 | 0 | CRM opportunity → Closed stage → fires webhook to `/api/onboard` (with `x-webhook-secret` header + contact payload) | ☐ |
 
 This is the **primary onboarding path**. Without it, no student accounts
-are created automatically. See `SETUP-GUIDE.md` → "CRM onboarding webhook".
+are created automatically.
 
 ### 2b. Outbound: notification events (app → CRM)
 
-| # | Event key | What it sends | Live? |
-|---|-----------|---------------|-------|
-| 1 | `student_welcome` | Welcome email + WhatsApp with portal login link | ☐ |
-| 2 | `student_set_password` | Password set link (email + WhatsApp) | ☐ |
-| 3 | `feedback_ready` | "Your coach has feedback" (email + WhatsApp) — links to the Week page | ☐ |
-| 4 | `homework_due_reminder` | Homework due reminder (scheduled for `due_date` — end of week) | ☐ |
-| 5 | `call_booked` | Booking confirmation only — NO duplicate reminder | ☐ |
-| 6 | `new_message_for_student` | "[Name] sent you a message" (WhatsApp + email) — links to Support page | ☐ |
-| 7 | `new_message_for_staff` | "[Student] sent a message" (internal to CSM) | ☐ |
-| 8 | `student_onboarded` | Pipeline stage update (internal) | ☐ |
+Each event fires to its own inbound webhook URL. Set each URL as a
+server secret.
+
+| # | Event key | Webhook URL secret | Live? |
+|---|-----------|---------------------|-------|
+| 1 | `student_welcome` | `GHL_WEBHOOK_STUDENT_WELCOME` | ☐ |
+| 2 | `student_set_password` | `GHL_WEBHOOK_STUDENT_SET_PASSWORD` | ☐ |
+| 3 | `feedback_ready` | `GHL_WEBHOOK_FEEDBACK_READY` | ☐ |
+| 4 | `homework_due_reminder` | `GHL_WEBHOOK_HOMEWORK_DUE_REMINDER` | ☐ |
+| 5 | `call_booked` | `GHL_WEBHOOK_CALL_BOOKED` | ☐ |
+| 6 | `new_message_for_student` (required) | `GHL_WEBHOOK_NEW_MESSAGE_FOR_STUDENT` | ☐ |
+| 7 | `new_message_for_staff` | `GHL_WEBHOOK_NEW_MESSAGE_FOR_STAFF` | ☐ |
+| 8 | `student_onboarded` | `GHL_WEBHOOK_STUDENT_ONBOARDED` | ☐ |
+| 9 | `staff_set_password` | `GHL_WEBHOOK_STAFF_SET_PASSWORD` | ☐ |
 
 **WhatsApp templates:** Every WhatsApp message must use a
 Meta-approved template. Submit all templates for Meta approval early
 (24–48h lead time) in the language students prefer. See `SETUP-GUIDE.md`.
+`new_message_for_student` is **required** — submit it before go-live.
 
 **Calendar reminders:** Use the CRM's built-in calendar reminders. Do
 NOT create a duplicate reminder from `call_booked` — it's a

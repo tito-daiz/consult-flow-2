@@ -1,20 +1,22 @@
 # Khallek Msaytar — CRM Setup Guide
 
 > How to wire the portal's notification events to your CRM workflows.
-> The app fires tracking events to the CRM; the CRM listens for each
-> event key and sends the email / WhatsApp message. The app never sends
-> messages directly.
+> The app fires one tracking event per notification to its own inbound
+> webhook URL (one URL per event). The CRM listens on each URL and sends
+> the email / WhatsApp message. The app never sends messages directly.
 
 ---
 
 ## How it works
 
-1. The app fires an event to the CRM external-tracking endpoint
-   (`eventKey` + `contact` + `fields`).
-2. A CRM workflow listens for that `eventKey`.
-3. The workflow sends an email and/or WhatsApp message using merge fields
-   from the event payload.
-4. The message includes a direct portal link so the student can click
+1. The app fires an event to a dedicated **inbound webhook URL** (one per
+   event key). The URL is a server secret (e.g.
+   `GHL_WEBHOOK_STUDENT_WELCOME`).
+2. A CRM workflow listens on that webhook URL (Inbound Webhook trigger).
+3. The workflow maps the JSON fields from the payload into merge fields.
+4. The workflow sends an email and/or WhatsApp message using those merge
+   fields.
+5. The message includes a direct portal link so the student can click
    through to the right page.
 
 **Never include message content in the event.** The event carries a
@@ -22,23 +24,36 @@ notice and a link only — the CRM workflow writes the message body.
 
 ### How the CRM identifies the right contact
 
-Every event includes a `contact` object with the student's `email`,
-`name`, and `phone`. The CRM workflow uses the **email** to match the
-event to the right CRM contact (the email is the unique key). The `name`
-and `phone` are included for the message body but the email is what
-identifies the contact.
+Every event payload includes a flat JSON object with these fields:
+
+| Field | Description |
+|-------|-------------|
+| `event` | The event key (e.g. `student_welcome`) |
+| `email` | The student's email, **trimmed and lowercased** — this is the key the CRM uses to match the contact |
+| `contact_id` | The CRM contact ID, whenever the app has it (the app includes it in every event when available) |
+| `first_name` | The student's name |
+| `phone` | The student's phone |
+
+The CRM workflow uses the **email** to match the event to the right CRM
+contact (the email is the unique key). The `contact_id` is included
+whenever the app has it so the CRM can identify the exact contact without
+relying on email matching alone.
+
+**Use the same email as the student's CRM contact.** The app trims spaces
+and compares case-insensitively, so spelling matters but case doesn't.
+The CRM uses this email to identify the right contact for welcome and
+set-password messages. If it doesn't match, the student won't receive
+their login link.
 
 ### Which CRM workflow trigger to use
 
-For every event below, create a workflow with this trigger:
+For every event below, create a workflow with an **Inbound Webhook
+trigger**. Each event key has its own webhook URL (a server secret). Copy
+the URL from the secrets configuration and paste it into the trigger.
 
-> **Workflow trigger:** External Event — when the event key equals the
-> `eventKey` value shown below.
-
-Each event key is a distinct trigger. Create one workflow per event key
-(`student_welcome`, `student_set_password`, `feedback_ready`,
-`homework_due_reminder`, `call_booked`, `new_message_for_student`,
-`new_message_for_staff`, `student_onboarded`).
+After saving the trigger, send a test payload from the **Configuration
+Health panel** (staging only — "Test CRM webhooks" button) so the CRM
+can sample the JSON fields and you can map them.
 
 ---
 
@@ -114,16 +129,13 @@ only.
 | Setting | Where | Value |
 |---------|-------|-------|
 | `VITE_LOCATION_ID` | `.env` | Your CRM sub-account location ID |
-| `TRACKING_ID` | secrets | Your CRM publishable tracking ID |
-| `VITE_TRACKING_ENDPOINT` | `.env` | `https://backend.leadconnectorhq.com/external-tracking/events` |
 | `VITE_PORTAL_LOGIN_URL` | `.env` | Full portal URL (e.g. `https://portal.northouse.co/auth`) |
 | WhatsApp Business number | CRM | Connected and verified in the sub-account |
 | Community group link | CRM / `.env` | `VITE_COMMUNITY_GROUP_LINK` — real WhatsApp invite link |
 
-If `TRACKING_ID` is empty, events are **logged as an error** (not
-skipped silently) and flagged as a pilot blocker in the Configuration
-Health panel. New students won't get their welcome or set-password
-message until it's set.
+If a webhook URL is empty, that event is **logged as an error** (not
+skipped silently) and flagged as missing in the Configuration Health
+panel.
 
 ---
 
@@ -143,181 +155,246 @@ template with the merge fields shown, then submit it for Meta
 approval in the WhatsApp Manager. The CRM workflow references the
 approved template.
 
+**`new_message_for_student` is required.** It is the essential
+notification that tells a student they have a new message in the
+portal chat. Submit this template before go-live.
+
 ---
 
 ## Events to wire
 
+Each event has its own inbound webhook URL (a server secret). Set
+each one in the secrets configuration. The payload is a flat JSON
+object with the fields below.
+
 ### 1. `student_welcome` — Welcome message
+
+**Webhook URL secret:** `GHL_WEBHOOK_STUDENT_WELCOME`
 
 **When it fires:** A student is onboarded (manually or via the CRM
 onboarding webhook). Fires once per student.
 
-**How the CRM identifies the contact:** by the student's email in the
-`contact.email` field.
-
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
+| `event` | `student_welcome` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
 | `portal_login_url` | Direct link to the portal login page |
 | `coach_name` | Assigned coach's name |
 | `csm_name` | Assigned CSM's name |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `student_welcome`
-- **Channel:** Email + WhatsApp (use a Meta-approved template)
-- **Message:** "Welcome to Khallek Msaytar! Your coach is [coach_name] and your Customer Success Manager is [csm_name]. Log in here: [portal_login_url]"
+**Workflow:** Email + WhatsApp (use a Meta-approved template).
+**Message:** "Welcome to Khallek Msaytar! Your coach is [coach_name] and
+your Customer Success Manager is [csm_name]. Log in here: [portal_login_url]"
 
 ---
 
 ### 2. `student_set_password` — Set your password
 
+**Webhook URL secret:** `GHL_WEBHOOK_STUDENT_SET_PASSWORD`
+
 **When it fires:** A new student account is created. Fires once per
 student, alongside `student_welcome`.
 
-**How the CRM identifies the contact:** by the student's email.
-
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
-| `set_password_url` | The CRM recovery link (pre-filled) |
+| `event` | `student_set_password` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
+| `set_password_url` | The recovery link (pre-filled) |
 | `portal_login_url` | Direct link to the portal login page |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `student_set_password`
-- **Channel:** Email + WhatsApp (use a Meta-approved template)
-- **Message:** "Set your password for the Khallek Msaytar portal: [set_password_url]. Once set, log in here: [portal_login_url]"
-- **Note:** Never send the password itself — only the recovery link.
+**Workflow:** Email + WhatsApp (use a Meta-approved template).
+**Message:** "Set your password for the Khallek Msaytar portal:
+[set_password_url]. Once set, log in here: [portal_login_url]"
+**Note:** Never send the password itself — only the recovery link.
 
 ---
 
 ### 3. `feedback_ready` — Coach feedback is ready
 
-**When it fires:** A coach submits feedback on a student's homework.
-Fires each time feedback is submitted.
+**Webhook URL secret:** `GHL_WEBHOOK_FEEDBACK_READY`
 
-**How the CRM identifies the contact:** by the student's email.
+**When it fires:** A coach submits feedback on a student's homework, or a
+head edits existing feedback. Fires each time feedback is submitted or
+edited.
 
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
+| `event` | `feedback_ready` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
 | `week` | The week number (e.g. "3") |
 | `student_name` | Student's name |
-| `portal_url` | Direct link to the **Week page** for that week (e.g. `https://portal.northouse.co/portal/week/3`) |
+| `portal_url` | Direct link to the Week page |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `feedback_ready`
-- **Channel:** Email + WhatsApp (use a Meta-approved template)
-- **Message:** "Your coach has feedback ready for Week [week]. Read it here: [portal_url]"
-- **Note:** The link goes straight to the week page, not the login page.
+**Workflow:** Email + WhatsApp. The link goes straight to the week page,
+not the login page.
 
 ---
 
 ### 4. `homework_due_reminder` — Homework is due soon
 
+**Webhook URL secret:** `GHL_WEBHOOK_HOMEWORK_DUE_REMINDER`
+
 **When it fires:** A student books their coaching call. The app
-calculates the homework due date — **the end of the week**
-(`weekStartedDate + 7 days`) — and fires this event so the CRM can
-schedule a reminder for the day before that due date.
+calculates the homework due date (end of the week = weekStartedDate +
+7 days) and fires this event so the CRM can schedule a reminder.
 
-**How the CRM identifies the contact:** by the student's email.
-
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
+| `event` | `homework_due_reminder` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
 | `week` | The week number |
 | `next_week` | The next week number |
 | `student_name` | Student's name |
-| `portal_url` | Direct link to the Week page for that week |
-| `due_date` | ISO date the homework is due (end of week: weekStartedDate + 7 days) |
+| `portal_url` | Direct link to the Week page |
+| `due_date` | ISO date the homework is due |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `homework_due_reminder`
-- **Channel:** Email + WhatsApp (use a Meta-approved template)
-- **Timing:** Schedule to send **the day before** the `due_date`
-  (i.e. day 6 of the week)
-- **Message:** "Your Week [week] homework is due [due_date]. Submit it here: [portal_url]"
+**Workflow:** Schedule to send the day before the `due_date` (day 6 of
+the week). Email + WhatsApp.
 
 ---
 
-### 5. `call_booked` — Coaching call booked (confirmation only)
+### 5. `call_booked` — Coaching or CSM call booked (confirmation only)
 
-**When it fires:** A student books a coaching call or a CSM call. This
-is a **booking confirmation only** — calendar reminders are handled by
-the CRM's built-in calendar notifications, so do NOT send a duplicate
-reminder from this event.
+**Webhook URL secret:** `GHL_WEBHOOK_CALL_BOOKED`
 
-**How the CRM identifies the contact:** by the student's email.
+**When it fires:** A student books a coaching call or a CSM support call.
+This is a **booking confirmation only** — calendar reminders are handled
+by the CRM's built-in calendar notifications, so do NOT send a duplicate
+reminder.
 
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
+| `event` | `call_booked` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
 | `call_type` | "coaching" or "csm" |
 | `week` | The week number |
 | `slot` | The booked time slot |
-| `video_link` | The video call link (may be empty — see below) |
+| `video_link` | The video call link (may be empty) |
 | `student_name` | Student's name |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `call_booked`
-- **Channel:** Email (confirmation only)
-- **Message:** If `video_link` is set: "Your [call_type] call for Week [week] is booked for [slot]. Join here: [video_link]"
-- **If `video_link` is empty:** "Your [call_type] call for Week [week] is booked for [slot]. Your join link is in your calendar invite."
-- **IMPORTANT:** Do not add a reminder schedule — the CRM calendar already sends reminders. This is a confirmation receipt only.
+**Workflow:** Email (confirmation only). If `video_link` is set: "Your
+[call_type] call for Week [week] is booked for [slot]. Join here:
+[video_link]". If empty: "Your join link is in your calendar invite."
+**IMPORTANT:** Do not add a reminder schedule — the CRM calendar already
+sends reminders.
 
 ---
 
 ### 6. `new_message_for_student` — Staff replied in the portal chat
 
+**Webhook URL secret:** `GHL_WEBHOOK_NEW_MESSAGE_FOR_STUDENT`
+
 **When it fires:** A coach or CSM sends a message in the in-portal chat
-thread. Fires for each message sent by staff.
+thread. Fires for each message sent by staff. **Required** — this is the
+essential notification that tells a student they have a new message.
 
-**How the CRM identifies the contact:** by the student's email.
-
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
+| `event` | `new_message_for_student` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
 | `student_name` | Student's name |
 | `from_name` | Name of the staff member who replied |
-| `portal_url` | Direct link to the Support page (`https://portal.northouse.co/portal/support`) |
+| `portal_url` | Direct link to the Support page |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `new_message_for_student`
-- **Channel:** WhatsApp (quick nudge) + Email (backup)
-- **Message:** "[from_name] sent you a message in the Khallek Msaytar portal. Read it: [portal_url]"
-- **Note:** Never include the message text — only the notice and the link. The link goes to the Support page (the message thread).
+**Workflow:** WhatsApp (quick nudge) + Email (backup).
+**Message:** "[from_name] sent you a message in the Khallek Msaytar
+portal. Read it: [portal_url]"
+**Note:** Never include the message text — only the notice and the link.
 
 ---
 
 ### 7. `new_message_for_staff` — Student sent a message
 
+**Webhook URL secret:** `GHL_WEBHOOK_NEW_MESSAGE_FOR_STAFF`
+
 **When it fires:** A student sends a message in the in-portal chat
-thread. Fires for each message sent by the student.
+thread. Fires for each message sent by the student. Staff need this so
+they know to reply.
 
-**How the CRM identifies the contact:** by the student's email.
-
-**Merge fields:**
+**Payload fields:**
 | Field | Description |
 |-------|-------------|
+| `event` | `new_message_for_staff` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
 | `student_name` | Student's name |
 | `portal_url` | Direct link to the portal login page |
 
-**Workflow:**
-- **Trigger:** External Event — event key = `new_message_for_staff`
-- **Channel:** Internal notification (CRM task or email to the CSM)
-- **Message:** "[student_name] sent a message in the portal. Read it: [portal_url]"
-- **Note:** Never include the message text — only the notice and the link.
+**Workflow:** Internal notification (CRM task or email to the CSM).
+**Message:** "[student_name] sent a message in the portal. Read it:
+[portal_url]"
+**Note:** Never include the message text — only the notice and the link.
 
 ---
 
 ### 8. `student_onboarded` — Onboarding completed (internal)
 
+**Webhook URL secret:** `GHL_WEBHOOK_STUDENT_ONBOARDED`
+
 **When it fires:** A student record is created (manual or automated
 onboarding). Internal tracking event — no student-facing message.
 
-**Fields:** `program`, `coachId`, `csmId`, `week`
+**Payload fields:**
+| Field | Description |
+|-------|-------------|
+| `event` | `student_onboarded` |
+| `email` | Student's email (trimmed, lowercased) |
+| `contact_id` | CRM contact ID |
+| `first_name` | Student's name |
+| `phone` | Student's phone |
+| `program` | The program key |
+| `coachId` | The assigned coach's staff ID |
+| `csmId` | The assigned CSM's staff ID |
+| `week` | "1" |
 
 **Use:** CRM smart list / pipeline update — move the contact to the
 "Week 1" pipeline stage.
+
+---
+
+### 9. `staff_set_password` — Staff member set password
+
+**Webhook URL secret:** `GHL_WEBHOOK_STAFF_SET_PASSWORD`
+
+**When it fires:** A new staff member is added (onboarded) by leadership.
+Fires once per staff member.
+
+**Payload fields:**
+| Field | Description |
+|-------|-------------|
+| `event` | `staff_set_password` |
+| `email` | Staff member's email (trimmed, lowercased) |
+| `first_name` | Staff member's name |
+| `set_password_url` | The recovery link (pre-filled) |
+| `portal_login_url` | Direct link to the portal login page |
+
+**Workflow:** Email. Same pattern as `student_set_password`.
 
 ---
 
@@ -332,11 +409,10 @@ automatically. The app fires `call_booked` as a **confirmation only**
 
 ## Testing events
 
-Use the **Automation test panel** (staging only, hidden in production)
-to simulate an enrolment and verify the events fire. Check the CRM
-event log to confirm each `eventKey` arrives with the correct merge
-fields.
+Use the **"Test CRM webhooks"** button in the Configuration Health panel
+(staging only, hidden in production) to send a test POST to every
+configured webhook URL. The panel shows which fired (HTTP status) and
+which are missing (URL not set).
 
-For date-based alerts (stalled stage, no-activity, "behind" message),
-use the **Advance date** tool in the same panel to shift a student's
-week-start date by N days without waiting in real time.
+Check the CRM event log to confirm each event arrives with the correct
+merge fields.

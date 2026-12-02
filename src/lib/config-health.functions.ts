@@ -181,17 +181,6 @@ export const getConfigHealth = createServerFn({ method: "GET" })
     );
 
     // --- Server secrets ---
-    const trackingId = process.env["TRACKING_ID"] ?? "";
-    items.push(
-      checkValue(
-        "TRACKING_ID",
-        "CRM Tracking ID",
-        "server",
-        trackingId,
-        "PILOT BLOCKER: the publishable tracking ID for CRM event submission. Without it, every CRM notification (welcome, set-password, feedback-ready, message nudges) is skipped — new students won't get their welcome or set-password message. Set this before go-live.",
-      ),
-    );
-
     const recordingSecret = process.env["RECORDING_WEBHOOK_SECRET"] ?? "";
     items.push(
       checkValue(
@@ -203,16 +192,31 @@ export const getConfigHealth = createServerFn({ method: "GET" })
       ),
     );
 
-    const onboardingSecret = process.env["ONBOARDING_WEBHOOK_SECRET"] ?? "";
-    items.push(
-      checkValue(
-        "ONBOARDING_WEBHOOK_SECRET",
-        "Onboarding Webhook Secret",
-        "secret",
-        onboardingSecret,
-        "Shared secret for the /api/onboard webhook (CRM enrolment verification).",
-      ),
-    );
+    // --- CRM inbound webhook URLs (one per event) ---
+    const webhookKeys: Array<[string, string]> = [
+      ["GHL_WEBHOOK_STUDENT_WELCOME", "Webhook: student_welcome"],
+      ["GHL_WEBHOOK_STUDENT_SET_PASSWORD", "Webhook: student_set_password"],
+      ["GHL_WEBHOOK_FEEDBACK_READY", "Webhook: feedback_ready"],
+      ["GHL_WEBHOOK_FEEDBACK_EDITED_BY_HEAD", "Webhook: feedback_edited_by_head"],
+      ["GHL_WEBHOOK_HOMEWORK_DUE_REMINDER", "Webhook: homework_due_reminder"],
+      ["GHL_WEBHOOK_CALL_BOOKED", "Webhook: call_booked"],
+      ["GHL_WEBHOOK_NEW_MESSAGE_FOR_STUDENT", "Webhook: new_message_for_student"],
+      ["GHL_WEBHOOK_NEW_MESSAGE_FOR_STAFF", "Webhook: new_message_for_staff"],
+      ["GHL_WEBHOOK_STUDENT_ONBOARDED", "Webhook: student_onboarded"],
+      ["GHL_WEBHOOK_STAFF_SET_PASSWORD", "Webhook: staff_set_password"],
+    ];
+    for (const [envKey, label] of webhookKeys) {
+      const url = process.env[envKey] ?? "";
+      items.push(
+        checkValue(
+          envKey,
+          label,
+          "secret",
+          url,
+          `The CRM inbound webhook URL for this event. Without it, this notification will not fire.`,
+        ),
+      );
+    }
 
     // --- Staging / production mode (PILOT BLOCKER) ---
     items.push({
