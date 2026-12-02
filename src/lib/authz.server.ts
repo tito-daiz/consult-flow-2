@@ -45,6 +45,7 @@ export const STAFF_MUTATIONS = new Set([
   "decidePauseRequest",
   "reassignStaff",
   "setOnboardingStatus",
+  "bookCsmCall",
   "completeCsmCall",
   "waiveCsmCall",
   "saveCallNotes",
