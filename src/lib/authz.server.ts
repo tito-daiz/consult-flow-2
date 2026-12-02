@@ -27,6 +27,8 @@ export const STUDENT_MUTATIONS = new Set([
 ]);
 
 // Mutations a staff member may perform on assigned students (leadership/heads: any).
+// sendMessage is also in STUDENT_MUTATIONS — a student writes to their own
+// thread, and staff write to their assigned student's thread.
 export const STAFF_MUTATIONS = new Set([
   "addCoachFeedback",
   "logSessionNote",
@@ -74,6 +76,7 @@ export const STAFF_MUTATIONS = new Set([
   "openRefundCase",
   "addRefundCaseEntry",
   "closeRefundCase",
+  "sendMessage",
 ]);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -117,26 +120,45 @@ export async function loadCallerIdentity(
 }
 
 /** Authorize a mutation. Throws if the caller may not act on this student
- *  with this mutation. */
+ *  with this mutation.
+ *
+ *  A mutation may be valid for both students and staff (e.g. sendMessage:
+ *  a student writes to their own thread, staff write to their assigned
+ *  student's thread). In that case the caller is authorized if EITHER the
+ *  student-self check OR the staff-assigned check passes. */
 export function authorizeMutation(
   identity: Awaited<ReturnType<typeof loadCallerIdentity>>,
   student: Student,
   mutation: string,
 ): void {
-  if (STUDENT_MUTATIONS.has(mutation)) {
-    if (student.id !== identity.myStudentId) {
-      throw new Error("Unauthorized: you can only act on your own record.");
-    }
-  } else if (STAFF_MUTATIONS.has(mutation)) {
-    if (!identity.isLeadership && !identity.isHead) {
-      const isAssigned =
+  const isStudentMutation = STUDENT_MUTATIONS.has(mutation);
+  const isStaffMutation = STAFF_MUTATIONS.has(mutation);
+
+  if (!isStudentMutation && !isStaffMutation) {
+    throw new Error(`Unknown mutation: ${mutation}`);
+  }
+
+  // Student-self check: the caller is the student on their own record.
+  const studentSelfOk = isStudentMutation && student.id === identity.myStudentId;
+
+  // Staff-assigned check: leadership/heads act on any student; other staff
+  // only on students assigned to them.
+  let staffOk = false;
+  if (isStaffMutation) {
+    if (identity.isLeadership || identity.isHead) {
+      staffOk = true;
+    } else {
+      staffOk =
         (identity.staffId !== undefined && student.coachId === identity.staffId) ||
         student.csmId === identity.staffId;
-      if (!isAssigned) {
-        throw new Error("Unauthorized: this student is not assigned to you.");
-      }
     }
-  } else {
-    throw new Error(`Unknown mutation: ${mutation}`);
+  }
+
+  if (!studentSelfOk && !staffOk) {
+    // Give the most relevant error message for the caller's situation.
+    if (isStaffMutation && !identity.isLeadership && !identity.isHead) {
+      throw new Error("Unauthorized: this student is not assigned to you.");
+    }
+    throw new Error("Unauthorized: you can only act on your own record.");
   }
 }
